@@ -31,6 +31,9 @@ mod task_dialogs;
 mod task_list;
 mod task_row;
 mod task_row_body;
+mod titlebar;
+mod titlebar_controls;
+mod titlebar_resize;
 mod toolbar;
 mod toolbar_fit;
 mod toolbar_trigger;
@@ -38,3 +41,4 @@ mod view_switch;
 
 pub use shell::view;
 pub(crate) use storage_recovery::boot_gate_layer;
+pub(crate) use titlebar::window_shell_view;

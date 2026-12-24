@@ -161,6 +161,7 @@ impl RelayApp {
             recovery: None,
             close_flush_failed: None,
             exit_requested: false,
+            window_chrome: Default::default(),
         };
 
         if let Some(state) = initial_state {

@@ -73,6 +73,9 @@ mod tests {
         assert_eq!(zh.document.title, "Relay — 把工作向前推进");
         assert_eq!(en.document.title, "Relay — Move work forward");
         assert_eq!((zh.common.subtask_progress)(2, 5), "2/5 子任务");
+        assert_eq!((zh.topbar.titlebar_count)(3), "3 项");
+        assert_eq!((en.topbar.titlebar_count)(1), "1 task");
+        assert_eq!((en.topbar.titlebar_count)(4), "4 tasks");
         assert_eq!((en.common.subtask_progress)(1, 1), "1/1 subtask");
         assert_eq!((en.common.subtask_progress)(1, 2), "1/2 subtasks");
         assert_eq!(
@@ -112,6 +115,10 @@ mod tests {
             assert!(!m.settings.theme_options.system.is_empty());
             assert!(!m.sidebar.lists.is_empty());
             assert!(!m.topbar.search_aria.is_empty());
+            assert!(!m.topbar.window_minimize.is_empty());
+            assert!(!m.topbar.window_maximize.is_empty());
+            assert!(!m.topbar.window_restore.is_empty());
+            assert!(!m.topbar.window_close.is_empty());
             assert!(!m.workspace.search_title.is_empty());
             assert!(!m.task_list.empty_title.is_empty());
             assert!(!m.calendar.unscheduled.is_empty());

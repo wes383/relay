@@ -134,16 +134,15 @@ fn sidebar_body<'a>(app: &'a RelayApp, p: &Palette, sheet: bool) -> Element<'a, 
         reveal_height(lists_scroll(app, m, p, sheet), app.lists_section_progress());
 
     let new_task = new_task_button(m, p, sheet);
-    column![
-        top_actions(m, p, sheet),
-        new_task,
-        nav,
-        lists_header(app, m, p),
-        lists_body
-    ]
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .into()
+    let mut sections: Vec<Element<'a, Message>> = Vec::new();
+    if sheet {
+        sections.push(top_actions(m, p, true));
+    }
+    sections.extend([new_task, nav.into(), lists_header(app, m, p), lists_body]);
+    column(sections)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
 }
 
 fn nav_row<'a>(

@@ -134,7 +134,16 @@ pub const TOPBAR: TopbarMessages = TopbarMessages {
     group_aria,
     search_aria: "搜索",
     new_task_aria: "新建待办",
+    window_minimize: "最小化",
+    window_maximize: "最大化",
+    window_restore: "还原",
+    window_close: "关闭窗口",
+    titlebar_count,
 };
+
+fn titlebar_count(count: usize) -> String {
+    format!("{count} 项")
+}
 
 pub const WORKSPACE: WorkspaceMessages = WorkspaceMessages {
     resize_inspector: "调整待办详情宽度",

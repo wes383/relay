@@ -64,18 +64,29 @@ pub fn get_group_by_options(locale: Locale) -> Vec<GroupByOption> {
     .collect()
 }
 
+pub fn nav_label(id: NavId, locale: Locale) -> &'static str {
+    match (id, locale) {
+        (NavId::Today, Locale::Zh) => "今天",
+        (NavId::MyTasks, Locale::Zh) => "全部",
+        (NavId::Completed, Locale::Zh) => "已完成",
+        (NavId::Today, Locale::En) => "Today",
+        (NavId::MyTasks, Locale::En) => "All",
+        (NavId::Completed, Locale::En) => "Completed",
+    }
+}
+
 pub fn get_workspace_nav(locale: Locale) -> Vec<NavItemMeta> {
-    let labels: [&'static str; 3] = match locale {
-        Locale::Zh => ["今天", "全部", "已完成"],
-        Locale::En => ["Today", "All", "Completed"],
-    };
     [
-        (NavId::Today, labels[0], NavIconKey::Today),
-        (NavId::MyTasks, labels[1], NavIconKey::Tasks),
-        (NavId::Completed, labels[2], NavIconKey::Completed),
+        (NavId::Today, NavIconKey::Today),
+        (NavId::MyTasks, NavIconKey::Tasks),
+        (NavId::Completed, NavIconKey::Completed),
     ]
     .into_iter()
-    .map(|(id, label, icon)| NavItemMeta { id, label, icon })
+    .map(|(id, icon)| NavItemMeta {
+        id,
+        label: nav_label(id, locale),
+        icon,
+    })
     .collect()
 }
 

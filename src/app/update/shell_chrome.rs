@@ -44,7 +44,7 @@ impl RelayApp {
                 if self.tier() != crate::logic::layout::LayoutTier::Narrow {
                     self.close_mobile_nav();
                 }
-                Task::none()
+                self.query_window_maximized()
             }
             Message::SidebarHover(hovered) => {
                 self.sidebar_hovered = hovered;

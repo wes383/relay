@@ -21,7 +21,7 @@ pub use format::{
 pub use options::{
     GroupByOption, PEOPLE, PriorityOption, SortOption, get_completed_sort_options,
     get_group_by_options, get_person, get_priority_option, get_priority_options, get_sort_options,
-    get_workspace_nav,
+    get_workspace_nav, nav_label,
 };
 pub use seed::{create_initial_data, create_initial_data_with_clock, localize_seed_data};
 pub(crate) use sort::compare_tasks;

@@ -1,8 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 
-use iced::window;
+use iced::{Size, window};
 use relay_desktop::app::RelayApp;
+use relay_desktop::logic::layout;
 use relay_desktop::theme;
 
 fn main() -> std::process::ExitCode {
@@ -31,7 +32,13 @@ fn run_workspace() -> iced::Result {
     iced::application(RelayApp::boot, RelayApp::update, RelayApp::view)
         .title(RelayApp::window_title)
         .window(window::Settings {
+            decorations: false,
             icon: theme::window_icon(),
+            min_size: Some(Size::new(layout::CARD_MIN_WIDTH, 480.0)),
+            platform_specific: window::settings::PlatformSpecific {
+                undecorated_shadow: true,
+                ..window::settings::PlatformSpecific::default()
+            },
             ..window::Settings::default()
         })
         .window_size(RelayApp::window_size())

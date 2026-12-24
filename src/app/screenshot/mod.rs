@@ -40,7 +40,12 @@ pub fn run(options: ScreenshotOptions) -> Result<ExitCode, String> {
     )
     .title("Relay — Screenshot Harness")
     .window(window::Settings {
+        decorations: false,
         icon: theme::window_icon(),
+        platform_specific: window::settings::PlatformSpecific {
+            undecorated_shadow: true,
+            ..window::settings::PlatformSpecific::default()
+        },
         ..window::Settings::default()
     })
     .window_size(initial_size)

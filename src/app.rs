@@ -37,6 +37,7 @@ mod time_picker;
 mod toast;
 mod today;
 mod update;
+mod window_chrome;
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -50,6 +51,7 @@ use self::inspector::InspectorState;
 use self::list_drag::ListDrag;
 use self::resize::ResizeDrag;
 use self::toast::ToastQueue;
+use self::window_chrome::WindowChromeState;
 use crate::logic::calendar::CalendarMode;
 use crate::logic::persistence::SaveCoordinator;
 use crate::logic::workspace_data::{AppData, GroupBy, NavId, SortKey, TabId, ViewMode};
@@ -147,4 +149,5 @@ pub struct RelayApp {
     pub(crate) recovery: Option<RecoveryState>,
     pub(crate) close_flush_failed: Option<String>,
     pub(crate) exit_requested: bool,
+    pub(crate) window_chrome: WindowChromeState,
 }

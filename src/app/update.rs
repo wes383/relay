@@ -39,6 +39,9 @@ impl RelayApp {
         if shell_chrome::handles(&message) {
             return self.shell_chrome_message(message);
         }
+        if super::window_chrome::handles(&message) {
+            return self.window_chrome_message(message);
+        }
         if persistence::handles(&message) {
             return self.persistence_message(message);
         }

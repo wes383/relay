@@ -136,7 +136,20 @@ pub const TOPBAR: TopbarMessages = TopbarMessages {
     group_aria,
     search_aria: "Search",
     new_task_aria: "New task",
+    window_minimize: "Minimize",
+    window_maximize: "Maximize",
+    window_restore: "Restore",
+    window_close: "Close window",
+    titlebar_count,
 };
+
+fn titlebar_count(count: usize) -> String {
+    if count == 1 {
+        "1 task".to_owned()
+    } else {
+        format!("{count} tasks")
+    }
+}
 
 pub const WORKSPACE: WorkspaceMessages = WorkspaceMessages {
     resize_inspector: "Resize task details",

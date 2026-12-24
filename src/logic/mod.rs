@@ -27,6 +27,7 @@ pub mod task_row;
 pub mod task_search;
 pub mod theme;
 pub mod time_format;
+pub mod titlebar;
 pub mod week_start;
 pub mod workspace_data;
 pub mod workspace_view;

@@ -19,6 +19,7 @@ mod task_row;
 mod task_search;
 mod theme;
 mod time_format;
+mod titlebar;
 mod week_start;
 mod workspace_data;
 mod workspace_view;

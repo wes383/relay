@@ -3,7 +3,7 @@
 Screenshots of the **current Rust + Iced release build**, captured via the built-in `--screenshot` harness on Windows.
 
 - Source: `cargo build --release` of this working tree, captured through `scripts/capture_screenshots.py`.
-- Frozen conditions: `today = 2026-12-23` (clock wall time pinned to `2026-12-23T04:00:00Z`), fresh in-memory seed data (`persist: false`, `storage_path: None`, so the developer's real `state.json` is never read or written), locale `zh-CN` / `en-US`, theme `System` resolved via pinned `system_mode` (`Light` or `Dark`), default layout and fonts.
+- Frozen conditions: `today = 2026-12-23` (clock wall time pinned to `2026-12-23T04:00:00Z`), fresh in-memory seed data (`persist: false`, `storage_path: None`, so the developer's real `state.json` is never read or written), locale `zh-CN` / `en-US`, theme `System` resolved via pinned `system_mode` (`Light` or `Dark`), default layout and fonts. Client area includes the custom 38 px undecorated window title bar at the top (`window::screenshot` captures client pixels only, not OS/DWM frame chrome).
 - Viewports (logical pixels): `1440x900` (desktop/dark/en/board/calendar/settings), `1100x800` (tablet), `430x932` (mobile).
 - Pixel format: physical-pixel PNG (`RGBA8`) recorded by `iced::window::screenshot`. On the machine that generated this baseline the Windows display scale factor was `2.0`, so PNG dimensions are `2880x1800` / `2200x1600` / `860x1864`; `manifest.json` records `logical_width`, `logical_height`, `physical_width`, `physical_height`, and `scale_factor` for every capture.
 - Determinism verified: two independent release runs produced byte-identical PNGs for all 8 scenes (MAE 0.000, 0 changed pixels).

@@ -3,7 +3,6 @@ use crate::logic::calendar::{CalendarDropTarget, CalendarMode};
 use crate::logic::layout::{self, LayoutTier};
 use crate::logic::workspace_data::ViewMode;
 use crate::logic::workspace_view;
-use crate::strings::messages;
 use crate::theme::{self, ResolvedTheme, resolve_theme};
 use crate::ui::workspace;
 use iced::{Element, Size, Subscription, system, window};
@@ -12,16 +11,19 @@ use std::time::Duration;
 impl RelayApp {
     pub fn view(&self) -> Element<'_, Message> {
         let p = theme::palette(self.is_dark());
-        if let Some(gate) = workspace::boot_gate_layer(self, &p) {
-            return gate;
-        }
-        workspace::view(self)
+        let body = if let Some(gate) = workspace::boot_gate_layer(self, &p) {
+            gate
+        } else {
+            workspace::view(self)
+        };
+        workspace::window_shell_view(self, &p, body)
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
         let mut subscriptions = vec![
             system::theme_changes().map(Message::SystemTheme),
             window::resize_events().map(|(_, size)| Message::WindowResized(size)),
+            crate::app::window_chrome::subscription(self.window_chrome_drag_pressing()),
         ];
         subscriptions.push(frames::subscription());
         // Save debounce and toast expiry are deadline checks, not motion.
@@ -70,7 +72,7 @@ impl RelayApp {
     }
 
     pub fn window_title(&self) -> String {
-        messages(self.settings.locale).document.title.to_owned()
+        self.window_title_text()
     }
 
     pub fn is_dark(&self) -> bool {

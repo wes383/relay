@@ -124,6 +124,11 @@ pub struct TopbarMessages {
     pub group_aria: fn(&str) -> String,
     pub search_aria: &'static str,
     pub new_task_aria: &'static str,
+    pub window_minimize: &'static str,
+    pub window_maximize: &'static str,
+    pub window_restore: &'static str,
+    pub window_close: &'static str,
+    pub titlebar_count: fn(usize) -> String,
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -5,49 +5,51 @@ use super::{Message, RelayApp};
 impl RelayApp {
     pub(super) fn gate_allows(&self, message: &Message) -> bool {
         if !self.bootstrapped {
-            return matches!(
-                message,
-                Message::SystemTheme(_)
-                    | Message::WindowResized(_)
-                    | Message::InitialStateLoaded(_)
-                    | Message::CloseRequested
-                    | Message::FrameTick
-                    | Message::RefreshToday
-                    | Message::TodayTimer
-                    | Message::CalendarNowTick
-                    | Message::ImeInput(_)
-            );
+            return super::window_chrome::gate_allowed(message)
+                || matches!(
+                    message,
+                    Message::SystemTheme(_)
+                        | Message::WindowResized(_)
+                        | Message::InitialStateLoaded(_)
+                        | Message::CloseRequested
+                        | Message::FrameTick
+                        | Message::RefreshToday
+                        | Message::TodayTimer
+                        | Message::CalendarNowTick
+                        | Message::ImeInput(_)
+                );
         }
         if self.recovery.is_some() || self.close_flush_failed.is_some() {
-            return matches!(
-                message,
-                Message::SystemTheme(_)
-                    | Message::WindowResized(_)
-                    | Message::FrameTick
-                    | Message::PersistFinished(_, _)
-                    | Message::InitialStateLoaded(_)
-                    | Message::CloseRequested
-                    | Message::Escape
-                    | Message::EscapeKey { .. }
-                    | Message::ImeInput(_)
-                    | Message::PointerDragCancelled
-                    | Message::RetrySaveNow
-                    | Message::RetryCloseSave
-                    | Message::CancelCloseSave
-                    | Message::DiscardAndExit
-                    | Message::RefreshToday
-                    | Message::TodayTimer
-                    | Message::CalendarNowTick
-                    | Message::RecoveryRetryLoad
-                    | Message::RecoveryRestoreBackup
-                    | Message::RecoveryRequestFreshStart
-                    | Message::RecoveryCancelFreshStart
-                    | Message::RecoveryConfirmFreshStart
-                    | Message::RecoveryExportRaw
-                    | Message::RecoveryBackupRestored(_)
-                    | Message::RecoveryFreshStarted(_)
-                    | Message::RecoveryRawExported(_)
-            );
+            return super::window_chrome::gate_allowed(message)
+                || matches!(
+                    message,
+                    Message::SystemTheme(_)
+                        | Message::WindowResized(_)
+                        | Message::FrameTick
+                        | Message::PersistFinished(_, _)
+                        | Message::InitialStateLoaded(_)
+                        | Message::CloseRequested
+                        | Message::Escape
+                        | Message::EscapeKey { .. }
+                        | Message::ImeInput(_)
+                        | Message::PointerDragCancelled
+                        | Message::RetrySaveNow
+                        | Message::RetryCloseSave
+                        | Message::CancelCloseSave
+                        | Message::DiscardAndExit
+                        | Message::RefreshToday
+                        | Message::TodayTimer
+                        | Message::CalendarNowTick
+                        | Message::RecoveryRetryLoad
+                        | Message::RecoveryRestoreBackup
+                        | Message::RecoveryRequestFreshStart
+                        | Message::RecoveryCancelFreshStart
+                        | Message::RecoveryConfirmFreshStart
+                        | Message::RecoveryExportRaw
+                        | Message::RecoveryBackupRestored(_)
+                        | Message::RecoveryFreshStarted(_)
+                        | Message::RecoveryRawExported(_)
+                );
         }
         true
     }
