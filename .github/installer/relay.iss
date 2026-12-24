@@ -9,7 +9,7 @@
 
 #define MyAppName "Relay"
 #define MyAppExeName "relay-desktop.exe"
-#define MyAppPublisher "wes383"
+#define MyAppPublisher "Relay"
 #define MyAppURL "https://github.com/wes383/relay"
 
 [Setup]
