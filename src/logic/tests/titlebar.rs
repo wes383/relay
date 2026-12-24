@@ -1,14 +1,6 @@
 use crate::logic::i18n::Locale;
-use crate::logic::titlebar::{
-    TitlebarDragTracker, context_label, shows_wide_search, window_title_for,
-};
+use crate::logic::titlebar::{TitlebarDragTracker, context_label, window_title_for};
 use crate::logic::workspace_data::NavId;
-
-#[test]
-fn wide_search_shows_only_above_narrow_tier() {
-    assert!(!shows_wide_search(1023.99));
-    assert!(shows_wide_search(1024.0));
-}
 
 #[test]
 fn context_label_prefers_settings_then_list_then_nav() {

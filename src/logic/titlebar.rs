@@ -5,14 +5,8 @@ use super::i18n::Locale;
 use super::workspace_data::{NavId, nav_label};
 
 pub const TITLEBAR_HEIGHT: f32 = 38.0;
-pub const SEARCH_PILL_WIDTH: f32 = 280.0;
 pub const RESIZE_EDGE_PX: f32 = 4.0;
 pub const RESIZE_CORNER_PX: f32 = 12.0;
-
-/// Below `COMPACT_MIN_WIDTH` the narrow top bar already renders its own search entry.
-pub fn shows_wide_search(window_width: f32) -> bool {
-    window_width >= super::layout::COMPACT_MIN_WIDTH
-}
 
 pub fn context_label<'a>(
     settings_open: bool,

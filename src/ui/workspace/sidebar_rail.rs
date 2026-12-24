@@ -1,6 +1,6 @@
-//! Collapsed sidebar rail: centered icon buttons for expand, New Task, nav, and lists.
+//! Collapsed sidebar rail: centered icon buttons for New Task, nav, and lists.
 
-use iced::alignment::{Horizontal, Vertical};
+use iced::alignment::Horizontal;
 use iced::widget::scrollable::{Direction, Scrollbar};
 use iced::widget::{button as iced_button, column, container, scrollable, space};
 use iced::{Background, Element, Length, Padding};
@@ -16,21 +16,6 @@ use crate::ui::icons::{Icon, icon, icon_inherit};
 pub(super) fn sidebar_rail<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
     let m = messages(app.settings.locale);
     let palette = *p;
-    let expand = tooltip_with_shortcut(
-        icon_button(
-            icon_inherit(Icon::PanelLeft, 14.0, 1.9),
-            32.0,
-            8.0,
-            palette.ink.c200,
-            palette.ink.c700,
-            palette.ink.c950,
-            Message::ToggleSidebar,
-        ),
-        m.sidebar.expand,
-        None,
-        iced::widget::tooltip::Position::Right,
-        p,
-    );
     let new_task = tooltip_with_shortcut(
         icon_button(
             icon_inherit(Icon::SquarePen, 14.0, 1.9),
@@ -46,12 +31,6 @@ pub(super) fn sidebar_rail<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Me
         iced::widget::tooltip::Position::Right,
         p,
     );
-    let header = container(expand)
-        .width(Length::Fill)
-        .height(Length::Fixed(48.0))
-        .align_x(Horizontal::Center)
-        .align_y(Vertical::Center);
-
     let mut items: Vec<Element<'a, Message>> = get_workspace_nav(app.settings.locale)
         .into_iter()
         .map(|item| {
@@ -101,11 +80,11 @@ pub(super) fn sidebar_rail<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Me
     .style(scrollable_style_with_visibility(*p, false));
 
     column![
-        header,
         container(new_task)
             .width(Length::Fill)
             .padding(Padding {
-                bottom: 4.0,
+                top: 4.0,
+                bottom: 8.0,
                 ..Padding::ZERO
             })
             .align_x(Horizontal::Center),

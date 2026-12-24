@@ -6,11 +6,11 @@ use iced::widget::{Stack, column, container, mouse_area, row, space, text};
 use iced::{Background, Element, Length, Padding};
 
 use super::titlebar_controls::{
-    WindowControlKind, icon_action, search_pill, window_control_button,
+    WindowControlKind, icon_action, left_action_icons, window_control_button,
 };
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::LayoutTier;
-use crate::logic::titlebar::{TITLEBAR_HEIGHT, shows_wide_search};
+use crate::logic::titlebar::TITLEBAR_HEIGHT;
 use crate::strings::{APP_NAME, Messages, messages};
 use crate::theme::{self, Palette};
 use crate::ui::icons::Icon;
@@ -55,13 +55,9 @@ fn titlebar_bar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     let m = messages(app.settings.locale);
     let bar_row = container(
-        row![
-            left_section(app, m, p),
-            center_section(app, m, p),
-            right_section(app, m, p)
-        ]
-        .align_y(Vertical::Center)
-        .width(Length::Fill),
+        row![left_section(app, m, p), right_section(app, m, p)]
+            .align_y(Vertical::Center)
+            .width(Length::Fill),
     )
     .width(Length::Fill)
     .height(Length::Fixed(TITLEBAR_HEIGHT - 1.0))
@@ -158,9 +154,21 @@ fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Ele
             ..Padding::ZERO
         });
 
-    let content = row![toggle, brand, separator, context]
-        .spacing(8.0)
-        .align_y(Vertical::Center);
+    let actions = left_action_icons(app, m, p);
+    let mut items: Vec<Element<'a, Message>> =
+        vec![toggle, brand.into(), separator.into(), actions];
+    if !narrow {
+        let trailing_divider = container(space())
+            .width(Length::Fixed(1.0))
+            .height(Length::Fixed(12.0))
+            .style(move |_| container::Style {
+                background: Some(Background::Color(palette.ink.c250)),
+                ..Default::default()
+            });
+        items.push(trailing_divider.into());
+        items.push(context.into());
+    }
+    let content = row(items).spacing(8.0).align_y(Vertical::Center);
     container(content)
         .width(Length::Fill)
         .align_x(Horizontal::Left)
@@ -168,23 +176,9 @@ fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Ele
         .into()
 }
 
-fn center_section<'a>(
-    app: &'a RelayApp,
-    m: &'static Messages,
-    p: &Palette,
-) -> Element<'a, Message> {
-    if shows_wide_search(app.window_width()) {
-        search_pill(app, m, p)
-    } else {
-        space().width(Length::Shrink).into()
-    }
-}
-
 fn right_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Element<'a, Message> {
     let maximized = app.window_maximized();
     let controls = row![
-        icon_action(Icon::Settings, m.settings.title, Message::OpenSettings, p),
-        space().width(Length::Fixed(8.0)),
         window_control_button(WindowControlKind::Minimize, maximized, m, p),
         window_control_button(WindowControlKind::Maximize, maximized, m, p),
         window_control_button(WindowControlKind::Close, maximized, m, p),

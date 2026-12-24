@@ -1,7 +1,7 @@
 {
   "captures": [
     {
-      "bytes": 633927,
+      "bytes": 627313,
       "dark": false,
       "file": "preview-desktop.png",
       "locale": "zh-CN",
@@ -14,7 +14,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 640093,
+      "bytes": 632883,
       "dark": true,
       "file": "preview-desktop-dark.png",
       "locale": "zh-CN",
@@ -27,7 +27,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 762956,
+      "bytes": 755497,
       "dark": false,
       "file": "preview-desktop-en.png",
       "locale": "en-US",
@@ -40,7 +40,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 684206,
+      "bytes": 677592,
       "dark": false,
       "file": "preview-board.png",
       "locale": "zh-CN",
@@ -53,7 +53,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 633747,
+      "bytes": 627133,
       "dark": false,
       "file": "preview-calendar.png",
       "locale": "zh-CN",
@@ -66,7 +66,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 277843,
+      "bytes": 271229,
       "dark": false,
       "file": "preview-settings.png",
       "locale": "zh-CN",
@@ -79,7 +79,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 410664,
+      "bytes": 404085,
       "dark": false,
       "file": "preview-tablet.png",
       "locale": "zh-CN",
@@ -92,7 +92,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 248201,
+      "bytes": 247090,
       "dark": false,
       "file": "preview-mobile.png",
       "locale": "zh-CN",
