@@ -87,6 +87,7 @@ pub use crate::logic::clock::Clock;
 
 pub struct RelayApp {
     pub data: AppData,
+    pub(crate) data_epoch: u64,
     pub settings: UserSettings,
     pub layout: WorkspaceLayout,
     pub today: String,

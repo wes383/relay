@@ -13,15 +13,15 @@ impl RelayApp {
     ) {
         let mobile_open = self.mobile_nav_open();
         let task_open = self.task_sheet_open();
-        let selected = self.selected_task_id.clone();
-        let calendar_day = self.calendar_day.clone();
         let sidebar_open = !self.layout.sidebar_collapsed;
         let inspector_open = crate::logic::layout::inspector_docked(self.tier())
-            && (selected.is_some() || calendar_day.is_some())
+            && (self.selected_task_id.is_some() || self.calendar_day.is_some())
             && !self.inspector_closing;
         let anchored_signature = self.anchored_overlay_signature();
         self.animations
             .watch_anchored_overlays(anchored_signature, now);
+        let selected = self.selected_task_id.as_deref();
+        let calendar_day = self.calendar_day.as_deref();
         let finished = self.animations.sync(
             AnimationInputs {
                 mobile_open,
@@ -29,9 +29,9 @@ impl RelayApp {
                 lists_collapsed: self.lists_collapsed,
                 sidebar_open,
                 inspector_open,
-                selected_task: selected.as_deref(),
+                selected_task: selected,
                 previous_task,
-                calendar_day: calendar_day.as_deref(),
+                calendar_day,
                 was_sheet_open,
                 overlays: [
                     (OverlayKind::ListDialog, self.list_dialog.is_some()),

@@ -8,7 +8,7 @@ use super::Message;
 use super::RelayApp;
 use super::animation::OverlayKind;
 use crate::logic::command_palette::{list_scroll_offset, palette_geometry};
-use crate::logic::task_search::search_tasks;
+use crate::logic::task_search::{search_task_indices, search_tasks};
 use crate::logic::workspace_data::{NavId, TabId};
 
 pub const COMMAND_PALETTE_INPUT_ID: &str = "command-palette-search";
@@ -27,6 +27,8 @@ pub struct CommandPaletteState {
     pub query: String,
     pub selected: usize,
     scroll_offset: f32,
+    results: Option<Vec<usize>>,
+    results_epoch: u64,
 }
 
 fn scroll_list_to(offset: f32) -> Task<Message> {
@@ -70,17 +72,49 @@ impl RelayApp {
         let Some(state) = self.command_palette.as_mut() else {
             return Task::none();
         };
+        state.results = None;
         state.query = query;
         state.selected = 0;
         state.scroll_offset = 0.0;
         scroll_list_to(0.0)
     }
 
+    pub(super) fn refresh_command_palette_results(&mut self) {
+        let epoch = self.data_epoch;
+        let query = match self.command_palette.as_ref() {
+            Some(state) if state.results.is_none() || state.results_epoch != epoch => {
+                state.query.clone()
+            }
+            _ => return,
+        };
+        let indices = search_task_indices(&self.data.tasks, &query);
+        if let Some(state) = self.command_palette.as_mut() {
+            state.results = Some(indices);
+            state.results_epoch = epoch;
+        }
+    }
+
+    pub fn command_palette_results(&self) -> Vec<&crate::logic::workspace_data::Task> {
+        let Some(state) = self.command_palette.as_ref() else {
+            return Vec::new();
+        };
+        if let Some(indices) = &state.results
+            && state.results_epoch == self.data_epoch
+        {
+            return indices
+                .iter()
+                .filter_map(|&index| self.data.tasks.get(index))
+                .collect();
+        }
+        search_tasks(&self.data.tasks, &state.query)
+    }
+
     pub(super) fn hover_command_palette(&mut self, index: usize) {
+        self.refresh_command_palette_results();
         let Some(state) = self.command_palette.as_mut() else {
             return;
         };
-        let count = search_tasks(&self.data.tasks, &state.query).len();
+        let count = state.results.as_ref().map_or(0, Vec::len);
         if count > 0 {
             state.selected = index.min(count - 1);
         }
@@ -88,10 +122,11 @@ impl RelayApp {
 
     pub(super) fn move_command_palette_selection(&mut self, delta: i32) -> Task<Message> {
         let geometry = palette_geometry(self.window_width, self.window_height);
+        self.refresh_command_palette_results();
         let Some(state) = self.command_palette.as_mut() else {
             return Task::none();
         };
-        let count = search_tasks(&self.data.tasks, &state.query).len();
+        let count = state.results.as_ref().map_or(0, Vec::len);
         if count == 0 {
             state.selected = 0;
             return Task::none();
@@ -111,17 +146,20 @@ impl RelayApp {
         if self.animations.overlay_closing(OverlayKind::CommandPalette) {
             return Task::none();
         }
+        self.refresh_command_palette_results();
         let Some(state) = self.command_palette.as_ref() else {
             return Task::none();
         };
-        let results = search_tasks(&self.data.tasks, &state.query);
-        let Some(task) = results
-            .get(state.selected.min(results.len().saturating_sub(1)))
-            .map(|task| task.id.clone())
-        else {
+        let task_id = state.results.as_ref().and_then(|indices| {
+            let selected = state.selected.min(indices.len().saturating_sub(1));
+            indices
+                .get(selected)
+                .and_then(|&index| self.data.tasks.get(index))
+        });
+        let Some(task_id) = task_id.map(|task| task.id.clone()) else {
             return Task::none();
         };
-        self.select_command_palette_task(&task)
+        self.select_command_palette_task(&task_id)
     }
 
     pub(super) fn select_command_palette_task(&mut self, task_id: &str) -> Task<Message> {

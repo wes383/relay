@@ -20,6 +20,7 @@ impl RelayApp {
     /// the load-failure recovery page is active, when disk persistence is
     /// unavailable, or after the user chose to discard changes on exit.
     pub fn mark_dirty(&mut self) {
+        self.data_epoch = self.data_epoch.wrapping_add(1);
         if self.autosave_allowed && self.bootstrapped {
             self.persistence
                 .mark_dirty(self.boot_config.clock.now_instant());
@@ -83,6 +84,7 @@ impl RelayApp {
     /// overlay/animation state that may belong to a previous dataset.
     pub(crate) fn apply_loaded_snapshot(&mut self, state: StoredState) {
         self.data = state.data;
+        self.data_epoch = self.data_epoch.wrapping_add(1);
         self.settings = state.settings;
         self.layout = state.layout;
         self.today = self

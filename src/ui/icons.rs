@@ -10,6 +10,7 @@ use crate::logic::workspace_data::ListIconKey;
 
 macro_rules! define_icons {
     ($($name:ident => $slug:literal),* $(,)?) => {
+        #[repr(usize)]
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         pub enum Icon {
             $($name),*
@@ -35,7 +36,18 @@ macro_rules! define_icons {
             }
 
             pub fn handle(self) -> Handle {
-                Handle::from_memory(self.bytes())
+                // `Handle::from_memory` re-hashes the full SVG bytes and allocates an Arc
+                // on every call, so cache the 62 static handles once per process.
+                static HANDLES: std::sync::OnceLock<Vec<Handle>> =
+                    std::sync::OnceLock::new();
+                HANDLES
+                    .get_or_init(|| {
+                        Icon::ALL
+                            .iter()
+                            .map(|icon| Handle::from_memory(icon.bytes()))
+                            .collect()
+                    })[self as usize]
+                    .clone()
             }
         }
     };
@@ -212,6 +224,13 @@ mod tests {
                     .expect("utf8 svg")
                     .contains("<svg")
             );
+        }
+    }
+
+    #[test]
+    fn cached_handles_match_icon_bytes() {
+        for &icon in Icon::ALL {
+            assert_eq!(icon.handle().id(), Handle::from_memory(icon.bytes()).id());
         }
     }
 

@@ -20,8 +20,6 @@ use crate::logic::command_palette::{
     PALETTE_GROUP_PADDING, PALETTE_HEADING_HEIGHT, PALETTE_LIST_PADDING, palette_geometry,
 };
 
-use crate::logic::task_search::search_tasks;
-
 use crate::logic::workspace_data::Task;
 
 use crate::strings::{Messages, messages};
@@ -54,7 +52,7 @@ pub(super) fn command_palette_layer<'a>(
     let motion = app.command_palette_motion();
     let palette = *p;
     let m = messages(app.settings.locale);
-    let results = search_tasks(&app.data.tasks, &state.query);
+    let results = app.command_palette_results();
     let selected = if results.is_empty() {
         0
     } else {
@@ -196,14 +194,24 @@ fn command_list<'a>(
             ..Padding::ZERO
         })
         .align_y(Vertical::Center);
+        let lists_by_id: std::collections::HashMap<&str, &str> = app
+            .data
+            .lists
+            .iter()
+            .map(|list| (list.id.as_str(), list.name.as_str()))
+            .collect();
         let mut items: Vec<Element<'a, Message>> = vec![heading.into()];
         for (index, task) in results.iter().enumerate() {
+            let list_name = lists_by_id
+                .get(task.list_id.as_str())
+                .copied()
+                .unwrap_or(m.common.uncategorized);
             items.push(command_item(
                 task,
+                list_name,
                 app,
                 index == selected,
                 index,
-                m,
                 &palette,
             ));
         }

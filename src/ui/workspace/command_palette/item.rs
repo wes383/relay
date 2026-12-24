@@ -2,7 +2,6 @@ use super::*;
 use crate::app::{Message, RelayApp};
 use crate::logic::command_palette::PALETTE_ITEM_HEIGHT;
 use crate::logic::workspace_data::{Task, format_due_short};
-use crate::strings::Messages;
 use crate::theme::{self, Palette};
 use crate::ui::controls::{ellipsis_text, hover_select};
 use iced::alignment::Vertical;
@@ -13,21 +12,14 @@ use iced::widget::{button, container, row, text, text_input};
 use iced::{Background, Border, Element, Length, Padding, Shadow, Theme};
 
 pub(in crate::ui::workspace::command_palette) fn command_item<'a>(
-    task: &'a Task,
-    app: &'a RelayApp,
+    task: &Task,
+    list_name: &str,
+    app: &RelayApp,
     selected: bool,
     index: usize,
-    m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
-    let list_name = app
-        .data
-        .lists
-        .iter()
-        .find(|list| list.id == task.list_id)
-        .map(|list| list.name.clone())
-        .unwrap_or_else(|| m.common.uncategorized.to_owned());
     let due = format_due_short(
         task,
         &app.today,

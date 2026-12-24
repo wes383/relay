@@ -18,9 +18,14 @@ mod task_dialog;
 impl RelayApp {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let now = Instant::now();
-        let previous_task = self.selected_task_id.clone();
         let was_sheet_open = self.task_sheet_open();
+        let previous_task = if was_sheet_open {
+            self.selected_task_id.clone()
+        } else {
+            None
+        };
         let task = self.update_inner(message);
+        self.refresh_command_palette_results();
         self.sync_animations(now, previous_task.as_deref(), was_sheet_open);
         let frame_ticks_active = self.toasts.is_animating(now) || self.animations.is_animating();
         super::frames::set_enabled(frame_ticks_active);

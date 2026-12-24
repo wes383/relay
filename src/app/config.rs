@@ -101,6 +101,7 @@ impl RelayApp {
         let persist = config.persist;
         let mut app = Self {
             data,
+            data_epoch: 0,
             settings: fallback_settings,
             layout,
             today: today.clone(),

@@ -80,7 +80,9 @@ impl AnimationState {
         self.task_backdrop
             .sync(task, now, task_backdrop_duration, Curve::Linear);
         if inputs.task_open {
-            self.task_sheet_task_id = inputs.selected_task.map(str::to_owned);
+            if self.task_sheet_task_id.as_deref() != inputs.selected_task {
+                self.task_sheet_task_id = inputs.selected_task.map(str::to_owned);
+            }
         } else if inputs.was_sheet_open && self.task_sheet_task_id.is_none() {
             self.task_sheet_task_id = inputs.previous_task.map(str::to_owned);
         }
@@ -119,10 +121,14 @@ impl AnimationState {
         self.inspector_panel
             .sync(inspector, now, inspector_duration, Curve::Sidebar);
         if let Some(day) = inputs.calendar_day {
-            self.inspector_calendar_day = Some(day.to_owned());
+            if self.inspector_calendar_day.as_deref() != Some(day) {
+                self.inspector_calendar_day = Some(day.to_owned());
+            }
             self.inspector_task_id = None;
         } else if let Some(task) = inputs.selected_task {
-            self.inspector_task_id = Some(task.to_owned());
+            if self.inspector_task_id.as_deref() != Some(task) {
+                self.inspector_task_id = Some(task.to_owned());
+            }
             self.inspector_calendar_day = None;
         }
         if !self.inspector_panel.is_animating() && self.inspector_panel.value <= 0.0 {
