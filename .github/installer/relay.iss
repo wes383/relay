@@ -28,7 +28,6 @@ PrivilegesRequiredOverridesAllowed=commandline
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-LicenseFile=..\..\LICENSE
 ; Paths here are relative to this script's directory (.github/installer).
 OutputDir=..\..\target\installer
 OutputBaseFilename=Relay-Setup-{#AppVersion}
