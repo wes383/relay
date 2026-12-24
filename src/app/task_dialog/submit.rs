@@ -8,7 +8,7 @@ use crate::logic::recurrence::{
     clamp_recurrence_interval, clamp_recurrence_occurrences, rule_for_preset,
     with_recurrence_anchor, with_recurrence_stop,
 };
-use crate::logic::task_mutations::{create_task, edit_task};
+use crate::logic::task_mutations::{create_task_in_place, edit_task_in_place};
 use crate::logic::time_format::normalize_time_input;
 use crate::logic::workspace_data::{NavId, TabId, TaskDraft, new_id};
 use crate::strings::messages;
@@ -191,9 +191,8 @@ impl RelayApp {
     ) {
         match mode {
             TaskDialogMode::Create => {
-                let (data, task) =
-                    create_task(&self.data, new_id("task"), draft, self.now_millis());
-                self.data = data;
+                let now = self.now_millis();
+                let task = create_task_in_place(&mut self.data, new_id("task"), draft, now);
                 if self.active_list_id.is_none() && self.active_nav == NavId::Completed {
                     self.active_nav = NavId::MyTasks;
                 }
@@ -209,8 +208,7 @@ impl RelayApp {
                     self.close_task_dialog();
                     return;
                 };
-                if let Some(next) = edit_task(&self.data, target_id, draft) {
-                    self.data = next;
+                if edit_task_in_place(&mut self.data, target_id, draft) {
                     self.mark_dirty();
                 }
             }

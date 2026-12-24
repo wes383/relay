@@ -2,7 +2,7 @@ use super::*;
 use crate::app::animation::OverlayKind;
 use crate::app::{Message, RelayApp};
 use crate::logic::limits::{MAX_LIST_NAME_CHARS, clamp_chars};
-use crate::logic::task_mutations::{add_list, edit_list, remove_list};
+use crate::logic::task_mutations::{add_list_in_place, edit_list_in_place, remove_list_in_place};
 use crate::logic::workspace_data::{ListIconKey, ListMeta, NavId, TabId, new_id};
 use crate::strings::messages;
 use iced::Task;
@@ -76,8 +76,8 @@ impl RelayApp {
         match mode {
             ListDialogMode::Create => {
                 let id = new_id("list");
-                self.data = add_list(
-                    &self.data,
+                add_list_in_place(
+                    &mut self.data,
                     ListMeta {
                         id: id.clone(),
                         name,
@@ -95,8 +95,7 @@ impl RelayApp {
                     self.close_list_dialog();
                     return;
                 };
-                if let Some(next) = edit_list(&self.data, target_id, &name, icon) {
-                    self.data = next;
+                if edit_list_in_place(&mut self.data, target_id, &name, icon) {
                     self.mark_dirty();
                 }
             }
@@ -161,10 +160,9 @@ impl RelayApp {
             .as_deref()
             .and_then(|selected_id| self.data.tasks.iter().find(|task| task.id == selected_id))
             .is_some_and(|task| task.list_id == target_id);
-        let Some(next) = remove_list(&self.data, &target_id) else {
+        if !remove_list_in_place(&mut self.data, &target_id) {
             return;
-        };
-        self.data = next;
+        }
         self.mark_dirty();
         self.toolbar_menu = None;
         if self.active_list_id.as_deref() == Some(target_id.as_str()) {

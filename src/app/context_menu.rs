@@ -8,7 +8,7 @@ use super::animation::OverlayKind;
 use super::inspector::InspectorState;
 use super::task_dialog::task_dialog_title_id;
 use super::{Message, RelayApp, TaskDialogState};
-use crate::logic::task_mutations::{set_task_list, set_task_priority};
+use crate::logic::task_mutations::{set_task_list_in_place, set_task_priority_in_place};
 use crate::logic::workspace_data::TaskPriority;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,8 +132,7 @@ impl RelayApp {
     }
 
     fn apply_task_priority(&mut self, task_id: &str, priority: TaskPriority) {
-        if let Some(next) = set_task_priority(&self.data, task_id, priority) {
-            self.data = next;
+        if set_task_priority_in_place(&mut self.data, task_id, priority) {
             self.mark_dirty();
         }
     }
@@ -142,8 +141,7 @@ impl RelayApp {
         if !self.data.lists.iter().any(|list| list.id == list_id) {
             return;
         }
-        if let Some(next) = set_task_list(&self.data, task_id, list_id) {
-            self.data = next;
+        if set_task_list_in_place(&mut self.data, task_id, list_id) {
             self.mark_dirty();
         }
     }

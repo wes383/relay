@@ -4,7 +4,7 @@ use iced::Point;
 
 use super::RelayApp;
 use crate::logic::drag::{Point2, exceeds_drag_threshold};
-use crate::logic::task_mutations::apply_task_group_drop;
+use crate::logic::task_mutations::apply_task_group_drop_in_place;
 use crate::logic::workspace_data::ViewMode;
 
 #[derive(Debug, Clone)]
@@ -110,18 +110,25 @@ impl RelayApp {
         let Some(group_id) = drag.hover_group_id else {
             return;
         };
-        let view = self.workspace_view();
-        let Some(group) = view.groups.iter().find(|group| group.id == group_id) else {
+        let target = {
+            let view = self.workspace_view();
+            view.groups
+                .iter()
+                .find(|group| group.id == group_id)
+                .and_then(|group| {
+                    group
+                        .drop_update
+                        .clone()
+                        .map(|update| (update, group.label.clone()))
+                })
+        };
+        let Some((update, label)) = target else {
             return;
         };
-        let Some(update) = group.drop_update.clone() else {
+        let Some(outcome) = apply_task_group_drop_in_place(&mut self.data, &drag.task_id, &update)
+        else {
             return;
         };
-        let Some(outcome) = apply_task_group_drop(&self.data, &drag.task_id, &update) else {
-            return;
-        };
-        let label = group.label.clone();
-        self.data = outcome.data.clone();
         self.mark_dirty();
         self.push_group_drop_toast(outcome, &label);
     }

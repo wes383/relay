@@ -1,27 +1,26 @@
 use crate::app::RelayApp;
 use crate::logic::date_key::{format_date_key, parse_date_key};
 use crate::logic::date_picker::{month_or_today, shift_month};
-use crate::logic::task_mutations::{set_task_due, set_task_list, set_task_priority};
+use crate::logic::task_mutations::{
+    set_task_due_in_place, set_task_list_in_place, set_task_priority_in_place,
+};
 use crate::logic::time_format::normalize_time_input;
-use crate::logic::workspace_data::{AppData, TaskPriority};
+use crate::logic::workspace_data::TaskPriority;
 
 impl RelayApp {
-    pub(in crate::app) fn apply_inspector_change(&mut self, next: Option<AppData>) -> bool {
-        if let Some(next) = next {
-            self.data = next;
+    pub(in crate::app) fn apply_inspector_change(&mut self, changed: bool) -> bool {
+        if changed {
             self.mark_dirty();
-            true
-        } else {
-            false
         }
+        changed
     }
 
     pub(in crate::app) fn select_inspector_list(&mut self, list_id: String) {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_list(&self.data, &task_id, &list_id);
-        self.apply_inspector_change(next);
+        let changed = set_task_list_in_place(&mut self.data, &task_id, &list_id);
+        self.apply_inspector_change(changed);
         self.inspector.popover = None;
     }
 
@@ -29,8 +28,8 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_priority(&self.data, &task_id, priority);
-        self.apply_inspector_change(next);
+        let changed = set_task_priority_in_place(&mut self.data, &task_id, priority);
+        self.apply_inspector_change(changed);
         self.inspector.popover = None;
     }
 
@@ -41,8 +40,8 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_due(&self.data, &task_id, Some(&date), time.as_deref());
-        if self.apply_inspector_change(next) {
+        let changed = set_task_due_in_place(&mut self.data, &task_id, Some(&date), time.as_deref());
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }
@@ -64,13 +63,13 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_due(
-            &self.data,
+        let changed = set_task_due_in_place(
+            &mut self.data,
             &task_id,
             Some(&normalized_date),
             time.as_deref(),
         );
-        if self.apply_inspector_change(next) {
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }
@@ -79,8 +78,8 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_due(&self.data, &task_id, None, None);
-        if self.apply_inspector_change(next) {
+        let changed = set_task_due_in_place(&mut self.data, &task_id, None, None);
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }

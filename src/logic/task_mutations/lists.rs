@@ -87,29 +87,43 @@ pub fn restore_list_order<S: AsRef<str>>(lists: &[ListMeta], order: &[S]) -> Vec
 }
 
 /// Appends a newly created list to the workspace.
-pub fn add_list(data: &AppData, mut list: ListMeta) -> AppData {
+pub fn add_list_in_place(data: &mut AppData, mut list: ListMeta) {
     list.name = clamp_chars(&list.name, MAX_LIST_NAME_CHARS);
+    data.lists.push(list);
+}
+
+pub fn add_list(data: &AppData, list: ListMeta) -> AppData {
     let mut next = data.clone();
-    next.lists.push(list);
+    add_list_in_place(&mut next, list);
     next
+}
+
+pub fn edit_list_in_place(data: &mut AppData, id: &str, name: &str, icon: ListIconKey) -> bool {
+    let Some(index) = data.lists.iter().position(|list| list.id == id) else {
+        return false;
+    };
+    data.lists[index].name = clamp_chars(name, MAX_LIST_NAME_CHARS);
+    data.lists[index].icon = icon;
+    true
 }
 
 /// Renames and re-icons an existing list. Returns `None` when the id is unknown.
 pub fn edit_list(data: &AppData, id: &str, name: &str, icon: ListIconKey) -> Option<AppData> {
-    let index = data.lists.iter().position(|list| list.id == id)?;
     let mut next = data.clone();
-    next.lists[index].name = clamp_chars(name, MAX_LIST_NAME_CHARS);
-    next.lists[index].icon = icon;
-    Some(next)
+    edit_list_in_place(&mut next, id, name, icon).then_some(next)
+}
+
+pub fn remove_list_in_place(data: &mut AppData, id: &str) -> bool {
+    if data.lists.len() <= 1 || !data.lists.iter().any(|list| list.id == id) {
+        return false;
+    }
+    data.lists.retain(|list| list.id != id);
+    data.tasks.retain(|task| task.list_id != id);
+    true
 }
 
 /// Removes a list together with its tasks. Refuses to remove the last list.
 pub fn remove_list(data: &AppData, id: &str) -> Option<AppData> {
-    if data.lists.len() <= 1 || !data.lists.iter().any(|list| list.id == id) {
-        return None;
-    }
     let mut next = data.clone();
-    next.lists.retain(|list| list.id != id);
-    next.tasks.retain(|task| task.list_id != id);
-    Some(next)
+    remove_list_in_place(&mut next, id).then_some(next)
 }

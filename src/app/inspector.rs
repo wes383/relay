@@ -8,7 +8,8 @@ use super::{Message, RelayApp};
 use crate::logic::date_key::format_date_key;
 use crate::logic::date_picker::month_or_today;
 use crate::logic::task_mutations::{
-    add_subtask, delete_subtask, set_task_description, set_task_title, toggle_subtask,
+    add_subtask_in_place, delete_subtask_in_place, set_task_description_in_place,
+    set_task_title_in_place, toggle_subtask_in_place,
 };
 use crate::logic::workspace_data::{Subtask, new_id};
 
@@ -115,10 +116,9 @@ impl RelayApp {
         if unchanged {
             return false;
         }
-        let Some(next) = set_task_title(&self.data, &task_id, trimmed) else {
+        if !set_task_title_in_place(&mut self.data, &task_id, trimmed) {
             return false;
-        };
-        self.data = next;
+        }
         self.mark_dirty();
         true
     }
@@ -160,8 +160,7 @@ impl RelayApp {
         if unchanged {
             return;
         }
-        if let Some(next) = set_task_description(&self.data, &task_id, trimmed) {
-            self.data = next;
+        if set_task_description_in_place(&mut self.data, &task_id, trimmed) {
             self.mark_dirty();
         }
     }
@@ -188,8 +187,7 @@ impl RelayApp {
             title,
             done: false,
         };
-        if let Some(next) = add_subtask(&self.data, &task_id, subtask) {
-            self.data = next;
+        if add_subtask_in_place(&mut self.data, &task_id, subtask) {
             self.inspector.subtask_title.clear();
             self.mark_dirty();
         }
@@ -205,8 +203,7 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        if let Some(next) = toggle_subtask(&self.data, &task_id, subtask_id) {
-            self.data = next;
+        if toggle_subtask_in_place(&mut self.data, &task_id, subtask_id) {
             self.mark_dirty();
         }
     }
@@ -215,8 +212,7 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        if let Some(next) = delete_subtask(&self.data, &task_id, subtask_id) {
-            self.data = next;
+        if delete_subtask_in_place(&mut self.data, &task_id, subtask_id) {
             self.mark_dirty();
         }
     }

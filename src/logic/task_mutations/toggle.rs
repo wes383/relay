@@ -1,9 +1,21 @@
 //! Completion toggling and undo for regular and recurring tasks.
 
-use super::with_tasks;
 use crate::logic::date_key::to_date_key_local;
 use crate::logic::recurrence::get_next_occurrence;
 use crate::logic::workspace_data::{AppData, Subtask, Task, new_id};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TaskToggleChange {
+    pub task_id: String,
+    pub task_title: String,
+    pub completed: bool,
+    pub completed_at: Option<i64>,
+    pub previous_completed_at: Option<i64>,
+    pub previous_series_id: Option<String>,
+    pub generated_task_id: Option<String>,
+    pub next_due_date: Option<String>,
+    pub recurrence_ended: bool,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskToggleOutcome {
@@ -19,13 +31,52 @@ pub struct TaskToggleOutcome {
     pub recurrence_ended: bool,
 }
 
-pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<TaskToggleOutcome> {
-    let target = data.tasks.iter().find(|task| task.id == task_id)?;
+impl TaskToggleChange {
+    fn with_data(self, data: AppData) -> TaskToggleOutcome {
+        TaskToggleOutcome {
+            data,
+            task_id: self.task_id,
+            task_title: self.task_title,
+            completed: self.completed,
+            completed_at: self.completed_at,
+            previous_completed_at: self.previous_completed_at,
+            previous_series_id: self.previous_series_id,
+            generated_task_id: self.generated_task_id,
+            next_due_date: self.next_due_date,
+            recurrence_ended: self.recurrence_ended,
+        }
+    }
+}
+
+impl From<&TaskToggleOutcome> for TaskToggleChange {
+    fn from(outcome: &TaskToggleOutcome) -> Self {
+        Self {
+            task_id: outcome.task_id.clone(),
+            task_title: outcome.task_title.clone(),
+            completed: outcome.completed,
+            completed_at: outcome.completed_at,
+            previous_completed_at: outcome.previous_completed_at,
+            previous_series_id: outcome.previous_series_id.clone(),
+            generated_task_id: outcome.generated_task_id.clone(),
+            next_due_date: outcome.next_due_date.clone(),
+            recurrence_ended: outcome.recurrence_ended,
+        }
+    }
+}
+
+pub fn toggle_task_in_place(
+    data: &mut AppData,
+    task_id: &str,
+    now: i64,
+) -> Option<TaskToggleChange> {
+    let index = data.tasks.iter().position(|task| task.id == task_id)?;
+    let target = &data.tasks[index];
 
     let next_done = !target.done;
     let previous_completed_at = target.completed_at;
     let previous_series_id = target.series_id.clone();
     let completed_at = next_done.then_some(now);
+    let task_title = target.title.clone();
 
     let mut generated_task: Option<Task> = None;
     let mut next_due_date: Option<String> = None;
@@ -64,10 +115,6 @@ pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<Ta
                 .clone()
                 .unwrap_or_else(|| new_id("series"));
             shared_series_id = Some(series_id.clone());
-            let mut next_recurrence = recurrence.clone();
-            if let Some(weekdays) = &recurrence.weekdays {
-                next_recurrence.weekdays = Some(weekdays.clone());
-            }
             let subtasks: Vec<Subtask> = target
                 .subtasks
                 .iter()
@@ -86,7 +133,7 @@ pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<Ta
                 due_time: target.due_time.clone(),
                 priority: target.priority,
                 subtasks,
-                recurrence: Some(next_recurrence),
+                recurrence: Some(recurrence.clone()),
                 recurrence_index: Some(occurrence_index),
                 series_id: Some(series_id),
                 done: false,
@@ -96,39 +143,23 @@ pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<Ta
         }
     }
 
-    let tasks: Vec<Task> = data
-        .tasks
-        .iter()
-        .map(|task| {
-            if task.id != task_id {
-                return task.clone();
-            }
-            let mut next_task = task.clone();
-            next_task.done = next_done;
-            next_task.completed_at = completed_at;
-            if let Some(series_id) = &shared_series_id
-                && task.series_id.as_deref() != Some(series_id.as_str())
-            {
-                next_task.series_id = Some(series_id.clone());
-            }
-            next_task
-        })
-        .collect();
+    let task = &mut data.tasks[index];
+    task.done = next_done;
+    task.completed_at = completed_at;
+    if let Some(series_id) = &shared_series_id
+        && task.series_id.as_deref() != Some(series_id.as_str())
+    {
+        task.series_id = Some(series_id.clone());
+    }
 
     let generated_task_id = generated_task.as_ref().map(|task| task.id.clone());
-    let tasks = if let Some(generated) = generated_task {
-        let mut next = Vec::with_capacity(tasks.len() + 1);
-        next.push(generated);
-        next.extend(tasks);
-        next
-    } else {
-        tasks
-    };
+    if let Some(generated) = generated_task {
+        data.tasks.insert(0, generated);
+    }
 
-    Some(TaskToggleOutcome {
-        data: with_tasks(data, tasks),
+    Some(TaskToggleChange {
         task_id: task_id.to_string(),
-        task_title: target.title.clone(),
+        task_title,
         completed: next_done,
         completed_at,
         previous_completed_at,
@@ -139,42 +170,37 @@ pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<Ta
     })
 }
 
-pub fn undo_task_toggle(data: &AppData, outcome: &TaskToggleOutcome, now: i64) -> AppData {
-    let remaining: Vec<Task> = match &outcome.generated_task_id {
-        Some(generated_id) => data
-            .tasks
-            .iter()
-            .filter(|task| task.id != *generated_id)
-            .cloned()
-            .collect(),
-        None => data.tasks.clone(),
-    };
+pub fn undo_task_toggle_in_place(data: &mut AppData, change: &TaskToggleChange, now: i64) {
+    if let Some(generated_id) = &change.generated_task_id {
+        data.tasks.retain(|task| task.id != *generated_id);
+    }
+    for task in data
+        .tasks
+        .iter_mut()
+        .filter(|task| task.id == change.task_id)
+    {
+        if change.completed {
+            if !task.done || task.completed_at != change.completed_at {
+                continue;
+            }
+            task.done = false;
+            task.completed_at = None;
+            task.series_id = change.previous_series_id.clone();
+        } else if !task.done {
+            task.done = true;
+            task.completed_at = Some(change.previous_completed_at.unwrap_or(now));
+        }
+    }
+}
 
-    let tasks = remaining
-        .into_iter()
-        .map(|task| {
-            if task.id != outcome.task_id {
-                return task;
-            }
-            if outcome.completed {
-                if !task.done || task.completed_at != outcome.completed_at {
-                    return task;
-                }
-                let mut restored = task;
-                restored.done = false;
-                restored.completed_at = None;
-                restored.series_id = outcome.previous_series_id.clone();
-                return restored;
-            }
-            if !task.done {
-                let mut restored = task;
-                restored.done = true;
-                restored.completed_at = Some(outcome.previous_completed_at.unwrap_or(now));
-                restored
-            } else {
-                task
-            }
-        })
-        .collect();
-    with_tasks(data, tasks)
+pub fn toggle_task_in_data(data: &AppData, task_id: &str, now: i64) -> Option<TaskToggleOutcome> {
+    let mut next = data.clone();
+    let change = toggle_task_in_place(&mut next, task_id, now)?;
+    Some(change.with_data(next))
+}
+
+pub fn undo_task_toggle(data: &AppData, outcome: &TaskToggleOutcome, now: i64) -> AppData {
+    let mut next = data.clone();
+    undo_task_toggle_in_place(&mut next, &TaskToggleChange::from(outcome), now);
+    next
 }

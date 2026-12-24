@@ -14,7 +14,7 @@ use crate::logic::calendar::{
     timeline_scroll_top,
 };
 use crate::logic::drag::{Point2, exceeds_drag_threshold};
-use crate::logic::task_mutations::apply_task_group_drop;
+use crate::logic::task_mutations::apply_task_group_drop_in_place;
 use crate::logic::workspace_data::{TaskPriority, ViewMode};
 
 pub(crate) const CALENDAR_TIMELINE_ID: &str = "calendar-timeline";
@@ -263,11 +263,11 @@ impl RelayApp {
             return;
         };
         let update = drop_calendar_task(&target);
-        let Some(outcome) = apply_task_group_drop(&self.data, &drag.task_id, &update) else {
+        let label = toast::calendar_toast_label(self, &target);
+        let Some(outcome) = apply_task_group_drop_in_place(&mut self.data, &drag.task_id, &update)
+        else {
             return;
         };
-        let label = toast::calendar_toast_label(self, &target);
-        self.data = outcome.data.clone();
         self.calendar_unscheduled_open = false;
         self.mark_dirty();
         self.push_group_drop_toast(outcome, &label);

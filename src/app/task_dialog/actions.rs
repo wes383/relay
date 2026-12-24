@@ -1,6 +1,6 @@
 use crate::app::animation::OverlayKind;
 use crate::app::{InspectorState, RelayApp};
-use crate::logic::task_mutations::delete_task;
+use crate::logic::task_mutations::delete_task_in_place;
 use crate::logic::workspace_data::TaskPriority;
 
 impl RelayApp {
@@ -73,10 +73,9 @@ impl RelayApp {
             return;
         };
         let was_selected = self.selected_task_id.as_deref() == Some(target_id.as_str());
-        let Some(next) = delete_task(&self.data, &target_id) else {
+        if !delete_task_in_place(&mut self.data, &target_id) {
             return;
-        };
-        self.data = next;
+        }
         self.mark_dirty();
         if was_selected {
             let view = self.workspace_view();

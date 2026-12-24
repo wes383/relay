@@ -7,16 +7,16 @@ use crate::logic::animation::{TOAST_EXIT_DURATION, TOAST_MOTION_DURATION};
 use crate::logic::date_format::{DateMonthStyle, format_date_with_optional_year};
 use crate::logic::date_key::to_date_key_local;
 use crate::logic::task_mutations::{
-    TaskGroupDropOutcome, TaskToggleOutcome, toggle_task_in_data, undo_task_group_drop,
-    undo_task_toggle,
+    TaskGroupDropChange, TaskToggleChange, toggle_task_in_place, undo_task_group_drop_in_place,
+    undo_task_toggle_in_place,
 };
 use crate::strings::messages;
 use crate::ui::overlay::{TOAST_DURATION_MS, ToastEntry};
 
 #[derive(Clone)]
 enum ToastUndo {
-    Toggle(TaskToggleOutcome),
-    GroupDrop(TaskGroupDropOutcome),
+    Toggle(TaskToggleChange),
+    GroupDrop(TaskGroupDropChange),
 }
 
 #[derive(Default)]
@@ -106,10 +106,9 @@ impl RelayApp {
     /// Toggles completion and pushes the undoable status toast.
     pub(super) fn toggle_task(&mut self, task_id: &str) {
         let now = self.now_millis();
-        let Some(outcome) = toggle_task_in_data(&self.data, task_id, now) else {
+        let Some(outcome) = toggle_task_in_place(&mut self.data, task_id, now) else {
             return;
         };
-        self.data = outcome.data.clone();
         self.mark_dirty();
 
         let locale = self.settings.locale;
@@ -144,7 +143,7 @@ impl RelayApp {
         self.toasts.push(entry, Some(ToastUndo::Toggle(outcome)));
     }
 
-    pub(super) fn push_group_drop_toast(&mut self, outcome: TaskGroupDropOutcome, label: &str) {
+    pub(super) fn push_group_drop_toast(&mut self, outcome: TaskGroupDropChange, label: &str) {
         let m = messages(self.settings.locale);
         let title = if outcome.updated_priority {
             (m.toast.priority_changed)(label)
@@ -168,10 +167,10 @@ impl RelayApp {
         let now = self.now_millis();
         match undo {
             ToastUndo::Toggle(outcome) => {
-                self.data = undo_task_toggle(&self.data, &outcome, now);
+                undo_task_toggle_in_place(&mut self.data, &outcome, now);
             }
             ToastUndo::GroupDrop(outcome) => {
-                self.data = undo_task_group_drop(&self.data, &outcome);
+                undo_task_group_drop_in_place(&mut self.data, &outcome);
             }
         }
         self.toasts.remove(id);

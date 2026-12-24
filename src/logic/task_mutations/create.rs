@@ -1,11 +1,9 @@
 //! Task creation (from the create branch of `handleTaskSubmit` in `todo-workspace.tsx`).
 
-use super::with_tasks;
 use crate::logic::limits::{MAX_TASK_DESCRIPTION_CHARS, MAX_TASK_TITLE_CHARS, clamp_chars};
 use crate::logic::workspace_data::{AppData, Task, TaskDraft};
 
-/// Prepends a newly created task with web-compatible defaults.
-pub fn create_task(data: &AppData, id: String, draft: TaskDraft, now: i64) -> (AppData, Task) {
+pub fn create_task_in_place(data: &mut AppData, id: String, draft: TaskDraft, now: i64) -> Task {
     let task = Task {
         id,
         title: clamp_chars(&draft.title, MAX_TASK_TITLE_CHARS),
@@ -22,10 +20,15 @@ pub fn create_task(data: &AppData, id: String, draft: TaskDraft, now: i64) -> (A
         completed_at: None,
         created_at: now,
     };
-    let mut tasks = Vec::with_capacity(data.tasks.len() + 1);
-    tasks.push(task.clone());
-    tasks.extend(data.tasks.iter().cloned());
-    (with_tasks(data, tasks), task)
+    data.tasks.insert(0, task.clone());
+    task
+}
+
+/// Prepends a newly created task with web-compatible defaults.
+pub fn create_task(data: &AppData, id: String, draft: TaskDraft, now: i64) -> (AppData, Task) {
+    let mut next = data.clone();
+    let task = create_task_in_place(&mut next, id, draft, now);
+    (next, task)
 }
 
 #[cfg(test)]

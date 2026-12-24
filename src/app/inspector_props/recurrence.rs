@@ -7,15 +7,16 @@ use crate::logic::recurrence::{
     clamp_recurrence_interval, clamp_recurrence_occurrences, get_weekday_of_date_key,
     recurrence_freq_for_preset, rule_for_preset, toggle_weekday_selection, with_recurrence_stop,
 };
-use crate::logic::task_mutations::{set_task_completed_at, set_task_recurrence};
+use crate::logic::task_mutations::{set_task_completed_at_in_place, set_task_recurrence_in_place};
 
 impl RelayApp {
     pub(in crate::app) fn set_inspector_completed_now(&mut self) {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_completed_at(&self.data, &task_id, self.now_millis());
-        if self.apply_inspector_change(next) {
+        let now = self.now_millis();
+        let changed = set_task_completed_at_in_place(&mut self.data, &task_id, now);
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }
@@ -31,8 +32,8 @@ impl RelayApp {
             return;
         }
         let timestamp = local_timestamp_for_date_key(&date, hour, minute);
-        let next = set_task_completed_at(&self.data, &task_id, timestamp);
-        if self.apply_inspector_change(next) {
+        let changed = set_task_completed_at_in_place(&mut self.data, &task_id, timestamp);
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }
@@ -170,8 +171,8 @@ impl RelayApp {
         let Some(task_id) = self.selected_task_id.clone() else {
             return;
         };
-        let next = set_task_recurrence(&self.data, &task_id, rule, &self.today);
-        if self.apply_inspector_change(next) {
+        let changed = set_task_recurrence_in_place(&mut self.data, &task_id, rule, &self.today);
+        if self.apply_inspector_change(changed) {
             self.inspector.popover = None;
         }
     }
