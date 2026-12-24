@@ -1,0 +1,89 @@
+//! Deterministic repair of valid JSON payloads with broken relational invariants.
+
+use std::collections::HashSet;
+
+use crate::logic::workspace_data::{ListMeta, create_initial_data, new_id};
+
+use super::types::{STORAGE_VERSION, StoredState};
+
+pub fn sanitize_loaded_state(state: &mut StoredState, today: &str, now_ms: i64) -> bool {
+    let mut changed = false;
+    if state.version != STORAGE_VERSION {
+        state.version = STORAGE_VERSION;
+        changed = true;
+    }
+    let normalized_layout = state.layout.normalized();
+    if normalized_layout != state.layout {
+        state.layout = normalized_layout;
+        changed = true;
+    }
+
+    if state.data.lists.is_empty() {
+        state
+            .data
+            .lists
+            .push(default_list_meta(today, state.settings.locale));
+        changed = true;
+    }
+
+    let mut list_ids: HashSet<String> = HashSet::new();
+    for list in &mut state.data.lists {
+        if list.id.trim().is_empty() || list_ids.contains(&list.id) {
+            list.id = unique_id("list", &list_ids);
+            changed = true;
+        }
+        list_ids.insert(list.id.clone());
+        if list.name.trim().is_empty() {
+            list.name = crate::strings::messages(state.settings.locale)
+                .common
+                .uncategorized
+                .to_string();
+            changed = true;
+        }
+    }
+
+    let fallback_list_id = state.data.lists[0].id.clone();
+    let mut task_ids: HashSet<String> = HashSet::new();
+    for task in &mut state.data.tasks {
+        if task.id.trim().is_empty() || task_ids.contains(&task.id) {
+            task.id = unique_id("task", &task_ids);
+            changed = true;
+        }
+        task_ids.insert(task.id.clone());
+        if !list_ids.contains(&task.list_id) {
+            task.list_id = fallback_list_id.clone();
+            changed = true;
+        }
+        if task.created_at <= 0 {
+            task.created_at = now_ms;
+            changed = true;
+        }
+        let mut subtask_ids: HashSet<String> = HashSet::new();
+        for subtask in &mut task.subtasks {
+            if subtask.id.trim().is_empty() || subtask_ids.contains(&subtask.id) {
+                subtask.id = unique_id("subtask", &subtask_ids);
+                changed = true;
+            }
+            subtask_ids.insert(subtask.id.clone());
+        }
+    }
+
+    changed
+}
+
+fn default_list_meta(today: &str, locale: crate::logic::i18n::Locale) -> ListMeta {
+    create_initial_data(today, locale)
+        .lists
+        .into_iter()
+        .next()
+        .unwrap_or_default()
+}
+
+fn unique_id(prefix: &str, taken: &HashSet<String>) -> String {
+    loop {
+        let candidate = new_id(prefix);
+        if !taken.contains(&candidate) {
+            return candidate;
+        }
+    }
+}

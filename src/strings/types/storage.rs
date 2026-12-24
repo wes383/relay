@@ -1,0 +1,31 @@
+//! Storage bootstrap, save-failure banner, and close-flush recovery copy types.
+
+#[derive(Debug, Clone, Copy)]
+pub struct StorageMessages {
+    pub loading: &'static str,
+    pub retry: &'static str,
+    pub restore_backup: &'static str,
+    pub export_raw: &'static str,
+    pub start_fresh: &'static str,
+    pub confirm_fresh_title: &'static str,
+    pub confirm_fresh_desc: &'static str,
+    pub confirm_fresh_action: &'static str,
+    pub read_failed_title: &'static str,
+    pub read_failed_desc: &'static str,
+    pub corrupt_title: &'static str,
+    pub corrupt_desc: &'static str,
+    pub unsupported_title: &'static str,
+    pub unsupported_desc: fn(u32, u32) -> String,
+    pub backup_available_note: &'static str,
+    pub original_untouched_note: &'static str,
+    pub no_path_banner: &'static str,
+    pub storage_path_unavailable: &'static str,
+    pub save_failed_banner: &'static str,
+    pub close_failed_title: &'static str,
+    pub close_failed_desc: &'static str,
+    pub close_retry: &'static str,
+    pub close_discard: &'static str,
+    pub close_cancel: &'static str,
+    pub export_saved: fn(&str) -> String,
+    pub action_failed: fn(&str) -> String,
+}

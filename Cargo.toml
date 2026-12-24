@@ -1,0 +1,36 @@
+[package]
+name = "relay-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "Relay — a Linear-style personal todo app (Rust + Iced)"
+license = "MIT"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+directories = "6.0.0"
+iced = { version = "0.14.0", features = ["svg", "canvas", "sysinfo", "advanced", "smol"] }
+png = "0.17"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sys-locale = "0.3"
+tempfile = "3.27"
+
+[features]
+default = []
+gallery = []
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[patch.crates-io]
+cosmic-text = { path = "vendor/cosmic-text" }
+iced_widget = { path = "vendor/iced_widget" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

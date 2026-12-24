@@ -1,0 +1,112 @@
+{
+  "captures": [
+    {
+      "bytes": 623457,
+      "dark": false,
+      "file": "preview-desktop.png",
+      "locale": "zh-CN",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "desktop",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 628778,
+      "dark": true,
+      "file": "preview-desktop-dark.png",
+      "locale": "zh-CN",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "desktop-dark",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 751437,
+      "dark": false,
+      "file": "preview-desktop-en.png",
+      "locale": "en-US",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "desktop-en",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 676520,
+      "dark": false,
+      "file": "preview-board.png",
+      "locale": "zh-CN",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "board",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 611038,
+      "dark": false,
+      "file": "preview-calendar.png",
+      "locale": "zh-CN",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "calendar",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 268537,
+      "dark": false,
+      "file": "preview-settings.png",
+      "locale": "zh-CN",
+      "logical_height": 900,
+      "logical_width": 1440,
+      "physical_height": 1800,
+      "physical_width": 2880,
+      "scale_factor": 2.0,
+      "scene": "settings",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 399490,
+      "dark": false,
+      "file": "preview-tablet.png",
+      "locale": "zh-CN",
+      "logical_height": 800,
+      "logical_width": 1100,
+      "physical_height": 1600,
+      "physical_width": 2200,
+      "scale_factor": 2.0,
+      "scene": "tablet",
+      "today": "2026-12-23"
+    },
+    {
+      "bytes": 238107,
+      "dark": false,
+      "file": "preview-mobile.png",
+      "locale": "zh-CN",
+      "logical_height": 932,
+      "logical_width": 430,
+      "physical_height": 1864,
+      "physical_width": 860,
+      "scale_factor": 2.0,
+      "scene": "mobile",
+      "today": "2026-12-23"
+    }
+  ],
+  "errors": [],
+  "format": 1,
+  "pixel_unit": "physical pixels from window::screenshot; see scale_factor per capture",
+  "today": "2026-12-23"
+}

@@ -1,0 +1,40 @@
+//! Workspace views for the desktop app.
+
+mod board;
+mod board_card;
+mod board_preview;
+mod board_preview_card;
+mod board_preview_text;
+mod calendar;
+mod command_palette;
+mod content;
+mod context_menu;
+pub(crate) mod date_picker;
+mod inspector;
+mod list_actions;
+mod list_dialogs;
+mod mobile_nav;
+mod mobile_topbar;
+mod settings;
+mod shell;
+mod sidebar;
+mod sidebar_header;
+mod sidebar_lists;
+mod sidebar_rail;
+mod sidebar_style;
+mod status_icon;
+mod storage_recovery;
+mod storage_status;
+mod task_dialog_fields;
+mod task_dialog_recurrence;
+mod task_dialogs;
+mod task_list;
+mod task_row;
+mod task_row_body;
+mod toolbar;
+mod toolbar_fit;
+mod toolbar_trigger;
+mod view_switch;
+
+pub use shell::view;
+pub(crate) use storage_recovery::boot_gate_layer;

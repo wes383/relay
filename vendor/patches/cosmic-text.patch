@@ -1,0 +1,103 @@
+diff --git a/vendor/cosmic-text/src/font/fallback/macos.rs b/vendor/cosmic-text/src/font/fallback/macos.rs
+--- a/vendor/cosmic-text/src/font/fallback/macos.rs
++++ b/vendor/cosmic-text/src/font/fallback/macos.rs
+@@ -43,6 +43,7 @@
+ }
+ 
+ fn han_unification(locale: &str) -> &'static [&'static str] {
++    // Relay patch: Simplified Chinese fallback mirrors the web font stack.
+     match locale {
+         // Japan
+         "ja" => &["Hiragino Sans"],
+@@ -53,7 +54,12 @@
+         // Taiwan
+         "zh-TW" => &["PingFang TC"],
+         // Simplified Chinese is the default (also catches "zh-CN" for China)
+-        _ => &["PingFang SC"],
++        _ => &[
++            "PingFang SC",
++            "Microsoft YaHei UI",
++            "Microsoft YaHei",
++            "Noto Sans SC",
++        ],
+     }
+ }
+ 
+diff --git a/vendor/cosmic-text/src/font/fallback/mod.rs b/vendor/cosmic-text/src/font/fallback/mod.rs
+--- a/vendor/cosmic-text/src/font/fallback/mod.rs
++++ b/vendor/cosmic-text/src/font/fallback/mod.rs
+@@ -296,11 +296,12 @@
+             }
+         }
+ 
+-        let font_match_keys_iter = |is_mono| {
+-            self.font_match_keys
+-                .iter()
+-                .filter(move |m_key| m_key.font_weight_diff == 0 || is_mono)
+-        };
++        // Relay patch: consider every weight so script/common fallback families
++        // can use their nearest face when the requested weight has no exact cut
++        // (e.g. Semibold/Medium against Microsoft YaHei UI's 400/700 faces).
++        // Otherwise those weights skip the configured family and fall through
++        // to arbitrary system fonts.
++        let font_match_keys_iter = |_is_mono: bool| self.font_match_keys.iter();
+ 
+         'DEF_FAM: while self.default_i < self.default_families.len() {
+             self.default_i += 1;
+diff --git a/vendor/cosmic-text/src/font/fallback/unix.rs b/vendor/cosmic-text/src/font/fallback/unix.rs
+--- a/vendor/cosmic-text/src/font/fallback/unix.rs
++++ b/vendor/cosmic-text/src/font/fallback/unix.rs
+@@ -54,6 +54,8 @@
+ }
+ 
+ fn han_unification(locale: &str) -> &'static [&'static str] {
++    // Relay patch: Simplified Chinese fallback mirrors the web font stack,
++    // with Noto Sans CJK SC as the Linux fallback before generic sans-serif.
+     match locale {
+         // Japan
+         "ja" => &["Noto Sans CJK JP"],
+@@ -64,7 +66,13 @@
+         // Taiwan
+         "zh-TW" => &["Noto Sans CJK TC"],
+         // Simplified Chinese is the default (also catches "zh-CN" for China)
+-        _ => &["Noto Sans CJK SC"],
++        _ => &[
++            "PingFang SC",
++            "Microsoft YaHei UI",
++            "Microsoft YaHei",
++            "Noto Sans SC",
++            "Noto Sans CJK SC",
++        ],
+     }
+ }
+ 
+diff --git a/vendor/cosmic-text/src/font/fallback/windows.rs b/vendor/cosmic-text/src/font/fallback/windows.rs
+--- a/vendor/cosmic-text/src/font/fallback/windows.rs
++++ b/vendor/cosmic-text/src/font/fallback/windows.rs
+@@ -44,18 +44,23 @@
+ }
+ 
+ fn han_unification(locale: &str) -> &'static [&'static str] {
+-    //TODO!
++    // Relay patch: Simplified Chinese fallback mirrors the web font stack.
+     match locale {
+         // Japan
+         "ja" => &["Yu Gothic"],
+         // Korea
+         "ko" => &["Malgun Gothic"],
+-        // Hong Kong"
++        // Hong Kong
+         "zh-HK" => &["MingLiU_HKSCS"],
+         // Taiwan
+         "zh-TW" => &["Microsoft JhengHei UI"],
+         // Simplified Chinese is the default (also catches "zh-CN" for China)
+-        _ => &["Microsoft YaHei UI"],
++        _ => &[
++            "PingFang SC",
++            "Microsoft YaHei UI",
++            "Microsoft YaHei",
++            "Noto Sans SC",
++        ],
+     }
+ }
+ 

@@ -1,0 +1,129 @@
+//! Task create/edit dialog state, entry points, field handlers, and deletion.
+
+use iced::widget::{Id, text_editor};
+
+use super::{RecurrenceDraft, RelayApp};
+
+use crate::logic::recurrence::RecurrenceFreq;
+
+use crate::logic::workspace_data::{ListMeta, Task as DataTask, TaskPriority};
+
+mod handlers;
+
+mod actions;
+
+mod open;
+
+mod recurrence;
+
+mod submit;
+
+pub const TASK_DIALOG_TITLE_ID: &str = "task-dialog-title";
+
+pub const TASK_DIALOG_DESCRIPTION_ID: &str = "task-dialog-description";
+
+pub fn task_dialog_title_id() -> Id {
+    Id::new(TASK_DIALOG_TITLE_ID)
+}
+
+pub fn task_dialog_description_id() -> Id {
+    Id::new(TASK_DIALOG_DESCRIPTION_ID)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskDialogMode {
+    Create,
+    Edit,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskDialogDropdown {
+    List,
+    Repeat,
+    DueDate,
+    DueTime,
+    RepeatEndDate,
+}
+
+pub struct TaskDialogState {
+    pub mode: TaskDialogMode,
+    pub task_id: Option<String>,
+    pub title: String,
+    pub description: text_editor::Content,
+    pub list_id: String,
+    pub due_date: String,
+    pub due_time: String,
+    pub due_picker_month: String,
+    pub priority: TaskPriority,
+    pub recurrence: RecurrenceDraft,
+    pub repeat_end_picker_month: String,
+    pub weekdays_touched: bool,
+    pub initial_due_date: String,
+    pub open_dropdown: Option<TaskDialogDropdown>,
+    pub error: Option<&'static str>,
+}
+
+pub(in crate::app) struct TaskDialogSeed {
+    pub list_id: Option<String>,
+    pub due_date: Option<String>,
+    pub due_time: Option<String>,
+    pub priority: TaskPriority,
+}
+
+impl TaskDialogState {
+    fn create(seed: TaskDialogSeed, lists: &[ListMeta], today: &str) -> Self {
+        let list_id = seed
+            .list_id
+            .filter(|id| lists.iter().any(|list| &list.id == id))
+            .or_else(|| lists.first().map(|list| list.id.clone()))
+            .unwrap_or_default();
+        let due_date = seed.due_date.unwrap_or_default();
+        let due_ref = (!due_date.trim().is_empty()).then_some(due_date.as_str());
+        let recurrence = RecurrenceDraft::new(None, due_ref, today);
+        let due_time = seed.due_time.unwrap_or_default();
+        Self {
+            mode: TaskDialogMode::Create,
+            task_id: None,
+            title: String::new(),
+            description: text_editor::Content::default(),
+            list_id,
+            initial_due_date: due_date.clone(),
+            due_date,
+            due_time,
+            due_picker_month: String::new(),
+            priority: seed.priority,
+            recurrence,
+            repeat_end_picker_month: String::new(),
+            weekdays_touched: false,
+            open_dropdown: None,
+            error: None,
+        }
+    }
+
+    pub(super) fn edit(task: &DataTask, today: &str) -> Self {
+        let due_date = task.due_date.clone().unwrap_or_default();
+        let due_ref = (!due_date.trim().is_empty()).then_some(due_date.as_str());
+        let recurrence = RecurrenceDraft::new(task.recurrence.as_ref(), due_ref, today);
+        let weekdays_touched = task.recurrence.as_ref().is_some_and(|rule| {
+            rule.freq == RecurrenceFreq::Weekly
+                && rule.weekdays.as_ref().is_some_and(|days| !days.is_empty())
+        });
+        Self {
+            mode: TaskDialogMode::Edit,
+            task_id: Some(task.id.clone()),
+            title: task.title.clone(),
+            description: text_editor::Content::with_text(&task.description),
+            list_id: task.list_id.clone(),
+            initial_due_date: due_date.clone(),
+            due_date,
+            due_time: task.due_time.clone().unwrap_or_default(),
+            due_picker_month: String::new(),
+            priority: task.priority,
+            recurrence,
+            repeat_end_picker_month: String::new(),
+            weekdays_touched,
+            open_dropdown: None,
+            error: None,
+        }
+    }
+}

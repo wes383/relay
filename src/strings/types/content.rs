@@ -1,0 +1,92 @@
+//! Dialogs, date picker, recurrence controls, context menu, and toast copy types.
+
+#[derive(Debug, Clone, Copy)]
+pub struct DialogsMessages {
+    pub create_title: &'static str,
+    pub edit_title: &'static str,
+    pub create_desc: &'static str,
+    pub edit_desc: &'static str,
+    pub title_label: &'static str,
+    pub title_placeholder: &'static str,
+    pub description_label: &'static str,
+    pub description_placeholder: &'static str,
+    pub list_label: &'static str,
+    pub list_placeholder: &'static str,
+    pub repeat_label: &'static str,
+    pub repeat_placeholder: &'static str,
+    pub select_days: &'static str,
+    pub stop_condition: &'static str,
+    pub repeat_no_due_hint: &'static str,
+    pub priority_label: &'static str,
+    pub create_submit: &'static str,
+    pub save_submit: &'static str,
+    pub title_required_error: &'static str,
+    pub select_end_date_error: &'static str,
+    pub end_date_before_due_error: &'static str,
+    pub check_repeat_stop_error: &'static str,
+    pub invalid_due_error: &'static str,
+    pub create_list_title: &'static str,
+    pub edit_list_title: &'static str,
+    pub list_desc: &'static str,
+    pub list_name_label: &'static str,
+    pub list_name_placeholder: &'static str,
+    pub list_name_required_error: &'static str,
+    pub icon_label: &'static str,
+    pub create_list_submit: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct DatePickerMessages {
+    pub clear_date: &'static str,
+    pub time: &'static str,
+    pub clear_time: &'static str,
+    pub due_date: &'static str,
+    pub select_date: &'static str,
+    pub period_am: &'static str,
+    pub period_pm: &'static str,
+    pub hour_column_label: &'static str,
+    pub minute_column_label: &'static str,
+    pub quick_today: &'static str,
+    pub quick_tomorrow: &'static str,
+    pub quick_day_after_tomorrow: &'static str,
+    pub quick_weekend: &'static str,
+    pub quick_next_monday: &'static str,
+    pub quick_yesterday: &'static str,
+    pub quick_two_days_ago: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct RecurrenceControlsMessages {
+    pub unit_picker_aria: &'static str,
+    pub weekdays_aria: &'static str,
+    pub stop_aria: &'static str,
+    pub end_date_aria: &'static str,
+    pub select_end_date_placeholder: &'static str,
+    pub end_date_hint: &'static str,
+    pub count_before: &'static str,
+    pub count_after: &'static str,
+    pub count_aria: &'static str,
+    pub count_hint: &'static str,
+    pub every: &'static str,
+    pub interval_aria: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ContextMenuMessages {
+    pub set_priority: &'static str,
+    pub move_to_list: &'static str,
+    pub choose_list: &'static str,
+    pub no_lists: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ToastMessages {
+    pub undo: &'static str,
+    pub completed_next: fn(&str) -> String,
+    pub completed_recurrence_ended: &'static str,
+    pub completed: &'static str,
+    pub marked_incomplete: &'static str,
+    pub priority_changed: fn(&str) -> String,
+    pub moved_to_list: fn(&str) -> String,
+    pub moved_to: fn(&str) -> String,
+}

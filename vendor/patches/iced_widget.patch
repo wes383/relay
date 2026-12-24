@@ -1,0 +1,560 @@
+diff --git a/vendor/iced_widget/src/overlay/menu.rs b/vendor/iced_widget/src/overlay/menu.rs
+--- a/vendor/iced_widget/src/overlay/menu.rs
++++ b/vendor/iced_widget/src/overlay/menu.rs
+@@ -15,6 +15,19 @@
+ };
+ use crate::core::{Element, Shell, Widget};
+ use crate::scrollable::{self, Scrollable};
++
++/// Outer padding between the menu panel edge and its options.
++/// Relay patch: matches the shadcn/Radix select content (`p-1`).
++const MENU_PADDING: f32 = 4.0;
++
++fn option_bounds(bounds: Rectangle) -> Rectangle {
++    Rectangle {
++        x: bounds.x + MENU_PADDING,
++        y: bounds.y + MENU_PADDING,
++        width: (bounds.width - MENU_PADDING * 2.0).max(0.0),
++        height: (bounds.height - MENU_PADDING * 2.0).max(0.0),
++    }
++}
+ 
+ /// A list of selectable options.
+ pub struct Menu<
+@@ -389,7 +402,8 @@
+             let intrinsic = Size::new(
+                 0.0,
+                 (f32::from(text_line_height) + self.padding.y())
+-                    * self.options.len() as f32,
++                    * self.options.len() as f32
++                    + MENU_PADDING * 2.0,
+             );
+ 
+             limits.resolve(Length::Fill, Length::Shrink, intrinsic)
+@@ -411,7 +425,7 @@
+     ) {
+         match event {
+             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
+-                if cursor.is_over(layout.bounds())
++                if cursor.is_over(option_bounds(layout.bounds()))
+                     && let Some(index) = *self.hovered_option
+                     && let Some(option) = self.options.get(index)
+                 {
+@@ -420,56 +434,51 @@
+                 }
+             }
+             Event::Mouse(mouse::Event::CursorMoved { .. }) => {
+-                if let Some(cursor_position) =
+-                    cursor.position_in(layout.bounds())
+-                {
+-                    let text_size = self
+-                        .text_size
+-                        .unwrap_or_else(|| renderer.default_size());
+-
+-                    let option_height =
+-                        f32::from(self.text_line_height.to_absolute(text_size))
+-                            + self.padding.y();
+-
+-                    let new_hovered_option =
+-                        (cursor_position.y / option_height) as usize;
+-
+-                    if *self.hovered_option != Some(new_hovered_option)
+-                        && let Some(option) =
+-                            self.options.get(new_hovered_option)
++                let text_size = self
++                    .text_size
++                    .unwrap_or_else(|| renderer.default_size());
++
++                let option_height = f32::from(self.text_line_height.to_absolute(text_size))
++                    + self.padding.y();
++
++                let new_hovered_option = cursor
++                    .position_in(option_bounds(layout.bounds()))
++                    .map(|cursor_position| (cursor_position.y / option_height) as usize)
++                    .filter(|&index| index < self.options.len());
++
++                if *self.hovered_option != new_hovered_option {
++                    if let Some(index) = new_hovered_option
++                        && let Some(option) = self.options.get(index)
++                        && let Some(on_option_hovered) = self.on_option_hovered
+                     {
+-                        if let Some(on_option_hovered) = self.on_option_hovered
+-                        {
+-                            shell.publish(on_option_hovered(option.clone()));
+-                        }
+-
+-                        shell.request_redraw();
++                        shell.publish(on_option_hovered(option.clone()));
+                     }
+ 
+-                    *self.hovered_option = Some(new_hovered_option);
++                    shell.request_redraw();
+                 }
++
++                *self.hovered_option = new_hovered_option;
+             }
+             Event::Touch(touch::Event::FingerPressed { .. }) => {
+-                if let Some(cursor_position) =
+-                    cursor.position_in(layout.bounds())
++                let text_size = self
++                    .text_size
++                    .unwrap_or_else(|| renderer.default_size());
++
++                let option_height = f32::from(self.text_line_height.to_absolute(text_size))
++                    + self.padding.y();
++
++                let pressed_option = cursor
++                    .position_in(option_bounds(layout.bounds()))
++                    .map(|cursor_position| (cursor_position.y / option_height) as usize)
++                    .filter(|&index| index < self.options.len());
++
++                *self.hovered_option = pressed_option;
++
++                if let Some(index) = pressed_option
++                    && let Some(option) = self.options.get(index)
+                 {
+-                    let text_size = self
+-                        .text_size
+-                        .unwrap_or_else(|| renderer.default_size());
+-
+-                    let option_height =
+-                        f32::from(self.text_line_height.to_absolute(text_size))
+-                            + self.padding.y();
+-
+-                    *self.hovered_option =
+-                        Some((cursor_position.y / option_height) as usize);
+-
+-                    if let Some(index) = *self.hovered_option
+-                        && let Some(option) = self.options.get(index)
+-                    {
+-                        shell.publish((self.on_selected)(option.clone()));
+-                        shell.capture_event();
+-                    }
++                    shell.publish((self.on_selected)(option.clone()));
++                    shell.capture_event();
+                 }
+             }
+             _ => {}
+@@ -494,7 +503,7 @@
+         _viewport: &Rectangle,
+         _renderer: &Renderer,
+     ) -> mouse::Interaction {
+-        let is_mouse_over = cursor.is_over(layout.bounds());
++        let is_mouse_over = cursor.is_over(option_bounds(layout.bounds()));
+ 
+         if is_mouse_over {
+             mouse::Interaction::Pointer
+@@ -514,7 +523,7 @@
+         viewport: &Rectangle,
+     ) {
+         let style = Catalog::style(theme, self.class);
+-        let bounds = layout.bounds();
++        let bounds = option_bounds(layout.bounds());
+ 
+         let text_size =
+             self.text_size.unwrap_or_else(|| renderer.default_size());
+@@ -542,11 +551,7 @@
+             if is_selected {
+                 renderer.fill_quad(
+                     renderer::Quad {
+-                        bounds: Rectangle {
+-                            x: bounds.x + style.border.width,
+-                            width: bounds.width - style.border.width * 2.0,
+-                            ..bounds
+-                        },
++                        bounds,
+                         border: border::rounded(style.border.radius),
+                         ..renderer::Quad::default()
+                     },
+diff --git a/vendor/iced_widget/src/pick_list.rs b/vendor/iced_widget/src/pick_list.rs
+--- a/vendor/iced_widget/src/pick_list.rs
++++ b/vendor/iced_widget/src/pick_list.rs
+@@ -78,7 +78,6 @@
+ use crate::overlay::menu::{self, Menu};
+ 
+ use std::borrow::Borrow;
+-use std::f32;
+ 
+ /// A widget for selecting a single value from a list of options.
+ ///
+diff --git a/vendor/iced_widget/src/scrollable.rs b/vendor/iced_widget/src/scrollable.rs
+--- a/vendor/iced_widget/src/scrollable.rs
++++ b/vendor/iced_widget/src/scrollable.rs
+@@ -325,6 +325,8 @@
+     scroller_width: f32,
+     alignment: Anchor,
+     spacing: Option<f32>,
++    track_inset: f32,
++    vertical_track_inset: f32,
+ }
+ 
+ impl Default for Scrollbar {
+@@ -335,6 +337,8 @@
+             scroller_width: 10.0,
+             alignment: Anchor::Start,
+             spacing: None,
++            track_inset: 0.0,
++            vertical_track_inset: 0.0,
+         }
+     }
+ }
+@@ -382,6 +386,20 @@
+     /// and will not float over the contents.
+     pub fn spacing(mut self, spacing: impl Into<Pixels>) -> Self {
+         self.spacing = Some(spacing.into().0);
++        self
++    }
++
++    /// Sets the inset of the horizontal scroller track from both horizontal
++    /// edges of the [`Scrollable`].
++    pub fn track_inset(mut self, inset: impl Into<Pixels>) -> Self {
++        self.track_inset = inset.into().0.max(0.0);
++        self
++    }
++
++    /// Sets the inset of the vertical scroller track from both vertical edges
++    /// of the [`Scrollable`].
++    pub fn vertical_track_inset(mut self, inset: impl Into<Pixels>) -> Self {
++        self.vertical_track_inset = inset.into().0.max(0.0);
+         self
+     }
+ }
+@@ -598,6 +616,14 @@
+ 
+         let last_offsets = (state.offset_x, state.offset_y);
+ 
++        if matches!(
++            event,
++            Event::Mouse(mouse::Event::ButtonPressed(_))
++                | Event::Touch(touch::Event::FingerPressed { .. })
++        ) {
++            state.wheel_scroll = None;
++        }
++
+         if let Some(last_scrolled) = state.last_scrolled {
+             let clear_transaction = match event {
+                 Event::Mouse(
+@@ -849,7 +875,7 @@
+                         return;
+                     }
+ 
+-                    let delta = match *delta {
++                    let (delta, smooth) = match *delta {
+                         mouse::ScrollDelta::Lines { x, y } => {
+                             let is_shift_pressed =
+                                 state.keyboard_modifiers.shift();
+@@ -869,32 +895,46 @@
+                                 Vector::new(y, x)
+                             };
+ 
+-                            // TODO: Configurable speed/friction (?)
+-                            -movement * 60.0
++                            (-movement * 60.0, true)
+                         }
+                         mouse::ScrollDelta::Pixels { x, y } => {
+-                            -Vector::new(x, y)
++                            (-Vector::new(x, y), false)
+                         }
+                     };
+ 
+-                    state.scroll(
+-                        self.direction.align(delta),
+-                        bounds,
+-                        content_bounds,
+-                    );
+-
+-                    let has_scrolled = notify_scroll(
+-                        state,
+-                        &self.on_scroll,
+-                        bounds,
+-                        content_bounds,
+-                        shell,
+-                    );
+-
+-                    let in_transaction = state.last_scrolled.is_some();
+-
+-                    if has_scrolled || in_transaction {
++                    if smooth {
++                        let animation = state.wheel_scroll.get_or_insert(
++                            WheelScroll {
++                                remaining: Vector::ZERO,
++                                last_frame: None,
++                            },
++                        );
++                        animation.remaining +=
++                            self.direction.align(delta);
++
+                         shell.capture_event();
++                        shell.request_redraw();
++                    } else {
++                        state.wheel_scroll = None;
++                        state.scroll(
++                            self.direction.align(delta),
++                            bounds,
++                            content_bounds,
++                        );
++
++                        let has_scrolled = notify_scroll(
++                            state,
++                            &self.on_scroll,
++                            bounds,
++                            content_bounds,
++                            shell,
++                        );
++
++                        let in_transaction = state.last_scrolled.is_some();
++
++                        if has_scrolled || in_transaction {
++                            shell.capture_event();
++                        }
+                     }
+                 }
+                 Event::Mouse(mouse::Event::ButtonPressed(
+@@ -1002,6 +1042,65 @@
+                     state.keyboard_modifiers = *modifiers;
+                 }
+                 Event::Window(window::Event::RedrawRequested(now)) => {
++                    const WHEEL_SMOOTHING: f32 = 20.0;
++                    const WHEEL_STOP_DISTANCE: f32 = 0.5;
++
++                    if let Some(mut animation) = state.wheel_scroll {
++                        let can_advance = match animation.last_frame {
++                            Some(last_frame) => *now > last_frame,
++                            None => true,
++                        };
++
++                        if can_advance {
++                            let dt = animation
++                                .last_frame
++                                .map_or(1.0 / 60.0, |last_frame| {
++                                    (*now - last_frame).as_secs_f32()
++                                })
++                                .min(0.05);
++                            animation.last_frame = Some(*now);
++
++                            let alpha = 1.0 - (-WHEEL_SMOOTHING * dt).exp();
++                            let step = animation.remaining * alpha;
++
++                            if step.x != 0.0 || step.y != 0.0 {
++                                let before = (state.offset_x, state.offset_y);
++                                state.scroll(
++                                    self.direction.align(step),
++                                    bounds,
++                                    content_bounds,
++                                );
++
++                                if before == (state.offset_x, state.offset_y) {
++                                    animation.remaining = Vector::ZERO;
++                                } else {
++                                    animation.remaining -= step;
++                                    let _ = notify_scroll(
++                                        state,
++                                        &self.on_scroll,
++                                        bounds,
++                                        content_bounds,
++                                        shell,
++                                    );
++                                }
++                            }
++
++                            let done = animation.remaining.x.abs()
++                                < WHEEL_STOP_DISTANCE
++                                && animation.remaining.y.abs()
++                                    < WHEEL_STOP_DISTANCE;
++                            state.wheel_scroll =
++                                if done { None } else { Some(animation) };
++
++                            if !done {
++                                shell.request_redraw();
++                            }
++                        } else {
++                            state.wheel_scroll = Some(animation);
++                            shell.request_redraw();
++                        }
++                    }
++
+                     if let Interaction::AutoScrolling {
+                         origin,
+                         current,
+@@ -1643,7 +1742,14 @@
+     keyboard_modifiers: keyboard::Modifiers,
+     last_notified: Option<Viewport>,
+     last_scrolled: Option<Instant>,
++    wheel_scroll: Option<WheelScroll>,
+     is_scrollbar_visible: bool,
++}
++
++#[derive(Debug, Clone, Copy)]
++struct WheelScroll {
++    remaining: Vector<f32>,
++    last_frame: Option<Instant>,
+ }
+ 
+ #[derive(Debug, Clone, Copy)]
+@@ -1668,6 +1774,7 @@
+             keyboard_modifiers: keyboard::Modifiers::default(),
+             last_notified: None,
+             last_scrolled: None,
++            wheel_scroll: None,
+             is_scrollbar_visible: true,
+         }
+     }
+@@ -1959,6 +2066,7 @@
+                 width,
+                 margin,
+                 scroller_width,
++                vertical_track_inset,
+                 ..
+             } = *vertical;
+ 
+@@ -1970,12 +2078,18 @@
+             let total_scrollbar_width =
+                 width.max(scroller_width) + 2.0 * margin;
+ 
++            let available_height = (bounds.height - x_scrollbar_height).max(0.0);
++            let vertical_inset =
++                vertical_track_inset.min(available_height / 2.0);
++            let track_y = bounds.y + vertical_inset;
++            let track_height = available_height - 2.0 * vertical_inset;
++
+             // Total bounds of the scrollbar + margin + scroller width
+             let total_scrollbar_bounds = Rectangle {
+                 x: bounds.x + bounds.width - total_scrollbar_width,
+-                y: bounds.y,
++                y: track_y,
+                 width: total_scrollbar_width,
+-                height: (bounds.height - x_scrollbar_height).max(0.0),
++                height: track_height,
+             };
+ 
+             // Bounds of just the scrollbar
+@@ -1983,9 +2097,9 @@
+                 x: bounds.x + bounds.width
+                     - total_scrollbar_width / 2.0
+                     - width / 2.0,
+-                y: bounds.y,
++                y: track_y,
+                 width,
+-                height: (bounds.height - x_scrollbar_height).max(0.0),
++                height: track_height,
+             };
+ 
+             let ratio = bounds.height / content_bounds.height;
+@@ -1994,8 +2108,9 @@
+                 None
+             } else {
+                 // min height for easier grabbing with super tall content
+-                let scroller_height =
+-                    (scrollbar_bounds.height * ratio).max(2.0);
++                let scroller_height = (scrollbar_bounds.height * ratio)
++                    .max(2.0)
++                    .min(scrollbar_bounds.height);
+                 let scroller_offset =
+                     translation.y * ratio * scrollbar_bounds.height
+                         / bounds.height;
+@@ -2004,7 +2119,8 @@
+                     x: bounds.x + bounds.width
+                         - total_scrollbar_width / 2.0
+                         - scroller_width / 2.0,
+-                    y: (scrollbar_bounds.y + scroller_offset).max(0.0),
++                    y: (scrollbar_bounds.y + scroller_offset)
++                        .max(scrollbar_bounds.y),
+                     width: scroller_width,
+                     height: scroller_height,
+                 };
+@@ -2030,6 +2146,7 @@
+                 width,
+                 margin,
+                 scroller_width,
++                track_inset,
+                 ..
+             } = *horizontal;
+ 
+@@ -2050,12 +2167,16 @@
+             };
+ 
+             // Bounds of just the scrollbar
++            let track_inset = track_inset
++                .min((bounds.width - scrollbar_y_width).max(0.0) / 2.0);
+             let scrollbar_bounds = Rectangle {
+-                x: bounds.x,
++                x: bounds.x + track_inset,
+                 y: bounds.y + bounds.height
+                     - total_scrollbar_height / 2.0
+                     - width / 2.0,
+-                width: (bounds.width - scrollbar_y_width).max(0.0),
++                width: (bounds.width - scrollbar_y_width
++                    - 2.0 * track_inset)
++                    .max(0.0),
+                 height: width,
+             };
+ 
+@@ -2065,7 +2186,9 @@
+                 None
+             } else {
+                 // min width for easier grabbing with extra wide content
+-                let scroller_length = (scrollbar_bounds.width * ratio).max(2.0);
++                let scroller_length = (scrollbar_bounds.width * ratio)
++                    .max(2.0)
++                    .min(scrollbar_bounds.width);
+                 let scroller_offset =
+                     translation.x * ratio * scrollbar_bounds.width
+                         / bounds.width;
+diff --git a/vendor/iced_widget/src/svg.rs b/vendor/iced_widget/src/svg.rs
+--- a/vendor/iced_widget/src/svg.rs
++++ b/vendor/iced_widget/src/svg.rs
+@@ -226,7 +226,7 @@
+         _state: &Tree,
+         renderer: &mut Renderer,
+         theme: &Theme,
+-        _style: &renderer::Style,
++        style: &renderer::Style,
+         layout: Layout<'_>,
+         _cursor: mouse::Cursor,
+         _viewport: &Rectangle,
+@@ -257,13 +257,15 @@
+ 
+         let drawing_bounds = Rectangle::new(position, final_size);
+ 
+-        let style =
++        let theme_style =
+             theme.style(&self.class, self.status.unwrap_or(Status::Idle));
+ 
+         renderer.draw_svg(
+             svg::Svg {
+                 handle: self.handle.clone(),
+-                color: style.color,
++                // An explicit SVG color wins; otherwise inherit the renderer
++                // text color so icons can follow button hover/active styles.
++                color: theme_style.color.or(Some(style.text_color)),
+                 rotation: self.rotation.radians(),
+                 opacity: self.opacity,
+             },
+diff --git a/vendor/iced_widget/src/text_editor.rs b/vendor/iced_widget/src/text_editor.rs
+--- a/vendor/iced_widget/src/text_editor.rs
++++ b/vendor/iced_widget/src/text_editor.rs
+@@ -793,6 +793,8 @@
+                         shell.request_redraw();
+                     }
+                     Ime::Commit(text) => {
++                        state.preedit = None;
++
+                         shell.publish(on_edit(Action::Edit(Edit::Paste(
+                             Arc::new(text),
+                         ))));
+@@ -985,8 +987,13 @@
+         );
+ 
+         let text_bounds = bounds.shrink(self.padding);
+-
+-        if internal.editor.is_empty() {
++        // Relay patch: keep the placeholder hidden while an IME pre-edit is active.
++        let has_preedit = state
++            .preedit
++            .as_ref()
++            .is_some_and(|preedit| !preedit.content.is_empty());
++
++        if internal.editor.is_empty() && !has_preedit {
+             if let Some(placeholder) = self.placeholder.clone() {
+                 renderer.fill_text(
+                     Text {
