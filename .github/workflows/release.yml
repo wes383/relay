@@ -1,0 +1,155 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: "-C target-feature=+crt-static"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve and verify version
+        id: version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $cargoToml = Get-Content -Raw Cargo.toml
+          $match = [regex]::Match($cargoToml, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $match.Success) {
+            throw "Could not read package version from Cargo.toml"
+          }
+          $cargoVersion = $match.Groups[1].Value
+          $version = $cargoVersion
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tagVersion = $env:GITHUB_REF_NAME -replace '^v', ''
+            if ($tagVersion -ne $cargoVersion) {
+              throw "Tag version '$tagVersion' does not match Cargo.toml version '$cargoVersion'. Bump Cargo.toml before tagging."
+            }
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Version '$version' must be numeric MAJOR.MINOR.PATCH (for example 0.1.0)."
+          }
+          Write-Host "Release version: $version"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Test release profile
+        run: cargo test --release --locked --all-targets
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        env:
+          RELAY_APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $iscc = $null
+          $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if ($cmd) { $iscc = $cmd.Source }
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe",
+            "C:\tools\InnoSetup6\ISCC.exe"
+          )
+          if (-not $iscc -or -not (Test-Path $iscc)) {
+            foreach ($candidate in $candidates) {
+              if (Test-Path $candidate) { $iscc = $candidate; break }
+            }
+          }
+          if (-not $iscc -or -not (Test-Path $iscc)) {
+            Write-Host "Inno Setup was not found on the runner; installing via Chocolatey..."
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Chocolatey Inno Setup installation failed" }
+            foreach ($candidate in $candidates) {
+              if (Test-Path $candidate) { $iscc = $candidate; break }
+            }
+            $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+            if (-not $iscc -and $cmd) { $iscc = $cmd.Source }
+          }
+          if (-not $iscc -or -not (Test-Path $iscc)) {
+            throw "ISCC.exe could not be located"
+          }
+          Write-Host "Using Inno Setup compiler: $iscc"
+          & $iscc (Join-Path $PWD ".github\installer\relay.iss")
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+
+      - name: Build portable zip and SHA256 checksums
+        shell: pwsh
+        env:
+          RELAY_APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = $env:RELAY_APP_VERSION
+          $distDir = Join-Path $PWD "target\installer"
+          $setupName = "Relay-Setup-$version.exe"
+          $zipName = "Relay-windows-x64-$version.zip"
+          foreach ($required in @($setupName, "relay-desktop.exe")) {
+            $path = if ($required -eq "relay-desktop.exe") { Join-Path $PWD "target\release\$required" } else { Join-Path $distDir $required }
+            if (-not (Test-Path $path)) { throw "Expected artifact missing: $path" }
+          }
+
+          $stageRoot = Join-Path $PWD "target\zip-stage"
+          if (Test-Path $stageRoot) { Remove-Item $stageRoot -Recurse -Force }
+          $appStage = Join-Path $stageRoot "Relay"
+          New-Item -ItemType Directory -Path $appStage -Force | Out-Null
+          Copy-Item (Join-Path $PWD "target\release\relay-desktop.exe") $appStage
+          Copy-Item (Join-Path $PWD "LICENSE") $appStage
+          Copy-Item (Join-Path $PWD "README.md") $appStage
+
+          $zipPath = Join-Path $distDir $zipName
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path $appStage -DestinationPath $zipPath -CompressionLevel Optimal
+
+          $lines = foreach ($name in @($setupName, $zipName)) {
+            $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $distDir $name)).Hash.ToLowerInvariant()
+            "$hash *$name"
+          }
+          $sumsPath = Join-Path $distDir "SHA256SUMS.txt"
+          $lines | Set-Content -Path $sumsPath -Encoding ascii
+          Get-Content $sumsPath
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-windows-${{ steps.version.outputs.version }}
+          path: |
+            target/installer/Relay-Setup-${{ steps.version.outputs.version }}.exe
+            target/installer/Relay-windows-x64-${{ steps.version.outputs.version }}.zip
+            target/installer/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            target/installer/Relay-Setup-${{ steps.version.outputs.version }}.exe
+            target/installer/Relay-windows-x64-${{ steps.version.outputs.version }}.zip
+            target/installer/SHA256SUMS.txt
