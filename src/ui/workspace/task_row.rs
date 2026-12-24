@@ -9,7 +9,7 @@ use super::status_icon::status_icon;
 use super::task_row_body::body_cell;
 use crate::app::{Message, RelayApp};
 use crate::logic::layout;
-use crate::logic::task_row::derive_task_row_time;
+use crate::logic::task_row::derive_task_row_time_on;
 use crate::logic::workspace_data::{SortKey, Task};
 use crate::logic::workspace_view::WorkspaceView;
 use crate::strings::Messages;
@@ -30,13 +30,15 @@ pub(super) fn task_row<'a>(
     app: &'a RelayApp,
     view: &WorkspaceView<'_>,
     task: &Task,
+    today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
-    let time = derive_task_row_time(
+    let time = derive_task_row_time_on(
         task,
         view,
         &app.today,
+        today_date,
         app.settings.locale,
         app.settings.date_format,
         app.settings.time_format,

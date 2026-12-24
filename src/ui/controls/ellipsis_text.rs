@@ -17,6 +17,8 @@ struct State {
     max_width: f32,
     display: String,
     text_size: Size,
+    paragraph: PaintParagraph,
+    ready: bool,
 }
 
 pub struct EllipsisText {
@@ -85,22 +87,25 @@ fn truncate_to_width(content: &str, max_width: f32, measure: impl Fn(&str) -> f3
     if measure(ELLIPSIS) > max_width {
         return String::new();
     }
-    let chars: Vec<char> = content.chars().collect();
+    // Probe byte slices of the original string and reuse two buffers so binary
+    // search steps allocate no intermediate Strings.
+    let mut boundaries: Vec<usize> = content.char_indices().map(|(index, _)| index).collect();
+    boundaries.push(content.len());
     let mut low = 0usize;
-    let mut high = chars.len();
+    let mut high = boundaries.len() - 1;
     let mut best = ELLIPSIS.to_owned();
+    let mut candidate = String::new();
     while low < high {
         let mid = (low + high).div_ceil(2);
-        let prefix: String = chars[..mid].iter().collect();
-        let trimmed = prefix.trim_end();
-        let candidate = if trimmed.is_empty() {
-            ELLIPSIS.to_owned()
-        } else {
-            format!("{trimmed}{ELLIPSIS}")
-        };
+        let trimmed = content[..boundaries[mid]].trim_end();
+        candidate.clear();
+        candidate.push_str(trimmed);
+        candidate.push_str(ELLIPSIS);
         if measure(&candidate) <= max_width {
             low = mid;
-            best = candidate;
+            best.clear();
+            best.push_str(trimmed);
+            best.push_str(ELLIPSIS);
         } else {
             high = mid - 1;
         }
@@ -133,14 +138,34 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText {
         let max_width = limits.max().width;
         let state = tree.state.downcast_mut::<State>();
         let width_changed = (state.max_width - max_width).abs() >= 0.01;
-        if state.source != self.content || width_changed {
+        if !state.ready || state.source != self.content || width_changed {
             let display = truncate_to_width(&self.content, max_width, |text| {
                 measure(text, self.size, self.font).width
             });
-            state.text_size = measure(&display, self.size, self.font);
+            let text_size = measure(&display, self.size, self.font);
+            let width = if max_width.is_finite() {
+                max_width
+            } else {
+                text_size.width
+            };
+            let height = text_size.height.min(limits.max().height);
+            state.paragraph =
+                <PaintParagraph as iced_text::Paragraph>::with_text(iced_text::Text {
+                    content: &display,
+                    bounds: Size::new(width, height),
+                    size: Pixels(self.size),
+                    line_height: iced_text::LineHeight::default(),
+                    font: self.font,
+                    align_x: iced_text::Alignment::Default,
+                    align_y: Vertical::Top,
+                    shaping: iced_text::Shaping::default(),
+                    wrapping: iced_text::Wrapping::None,
+                });
+            state.text_size = text_size;
             state.display = display;
             state.source.clone_from(&self.content);
             state.max_width = max_width;
+            state.ready = true;
         }
 
         let width = if max_width.is_finite() {
@@ -166,21 +191,12 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText {
         if state.display.is_empty() {
             return;
         }
-        let bounds = layout.bounds();
-        iced_text::Renderer::fill_text(
+        // Draw the cached paragraph directly; `fill_text` would clone a String and
+        // hash/look up the shared buffer cache on every frame.
+        iced_text::Renderer::fill_paragraph(
             renderer,
-            iced_text::Text {
-                content: state.display.clone(),
-                bounds: bounds.size(),
-                size: Pixels(self.size),
-                line_height: iced_text::LineHeight::default(),
-                font: self.font,
-                align_x: iced_text::Alignment::Default,
-                align_y: Vertical::Top,
-                shaping: iced_text::Shaping::default(),
-                wrapping: iced_text::Wrapping::None,
-            },
-            bounds.position(),
+            &state.paragraph,
+            layout.bounds().position(),
             self.color,
             *viewport,
         );

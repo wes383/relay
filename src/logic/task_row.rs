@@ -1,12 +1,16 @@
 //! Per-row display derivation for list view task rows.
 
+use chrono::NaiveDate;
+
+use super::date_format::{DateFieldOrder, DateMonthStyle, format_date_with_optional_year_on};
+use super::date_key::parse_date_key;
+use super::time_format::{TimeFormatPreference, format_time_value};
 use super::workspace_data::{
-    SortKey, Task, format_completed_short, format_created_short, format_due_short, is_overdue,
+    SortKey, Task, format_completed_short_on, format_created_short_on, format_due_short_on,
+    is_overdue,
 };
 use super::workspace_view::WorkspaceView;
-use crate::logic::date_format::{DateFieldOrder, DateMonthStyle, format_date_with_optional_year};
 use crate::logic::i18n::Locale;
-use crate::logic::time_format::{TimeFormatPreference, format_time_value};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskRowTimeView {
@@ -24,16 +28,49 @@ pub fn derive_task_row_time(
     date_order: DateFieldOrder,
     time_format: TimeFormatPreference,
 ) -> TaskRowTimeView {
+    let today_date = parse_date_key(today).expect("valid date key");
+    derive_task_row_time_on(
+        task,
+        view,
+        today,
+        today_date,
+        locale,
+        date_order,
+        time_format,
+    )
+}
+
+pub fn derive_task_row_time_on(
+    task: &Task,
+    view: &WorkspaceView<'_>,
+    today: &str,
+    today_date: NaiveDate,
+    locale: Locale,
+    date_order: DateFieldOrder,
+    time_format: TimeFormatPreference,
+) -> TaskRowTimeView {
     let overdue = is_overdue(task, today);
     let time_only = view.is_today_view && view.active_sort_by == SortKey::Due;
-    let formatted_due_time = format_time_value(task.due_time.as_deref(), locale, time_format);
     let overdue_date_value = (view.show_overdue_date && overdue)
         .then_some(task.due_date.as_deref())
         .flatten()
         .filter(|value| !value.is_empty())
         .map(|value| {
-            format_date_with_optional_year(value, today, locale, date_order, DateMonthStyle::Short)
+            let due = parse_date_key(value).expect("valid date key");
+            format_date_with_optional_year_on(
+                due,
+                today_date,
+                locale,
+                date_order,
+                DateMonthStyle::Short,
+            )
         });
+
+    let formatted_due_time = if time_only || overdue_date_value.is_some() {
+        format_time_value(task.due_time.as_deref(), locale, time_format)
+    } else {
+        String::new()
+    };
 
     let show = if time_only {
         !formatted_due_time.is_empty() || overdue_date_value.is_some()
@@ -51,14 +88,22 @@ pub fn derive_task_row_time(
         formatted_due_time
     } else {
         match view.active_sort_by {
-            SortKey::Completed => {
-                format_completed_short(task.completed_at, today, locale, date_order, time_format)
-            }
-            SortKey::Created => {
-                format_created_short(task.created_at, today, locale, date_order, time_format)
-            }
+            SortKey::Completed => format_completed_short_on(
+                task.completed_at,
+                today_date,
+                locale,
+                date_order,
+                time_format,
+            ),
+            SortKey::Created => format_created_short_on(
+                task.created_at,
+                today_date,
+                locale,
+                date_order,
+                time_format,
+            ),
             SortKey::Title => String::new(),
-            SortKey::Due => format_due_short(task, today, locale, date_order),
+            SortKey::Due => format_due_short_on(task, today_date, locale, date_order),
         }
     };
 

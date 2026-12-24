@@ -10,7 +10,8 @@ use super::atomic::{atomic_write, backup_path, write_with_backup};
 use super::migrate::migrate_value;
 use super::sanitize::sanitize_loaded_state;
 use super::types::{
-    LoadFailure, LoadFailureKind, LoadOutcome, LoadStatus, StorageError, StoredState, UserSettings,
+    LoadFailure, LoadFailureKind, LoadOutcome, LoadStatus, STORAGE_VERSION, StorageError,
+    StoredState, UserSettings,
 };
 
 pub fn load_state(
@@ -68,8 +69,8 @@ pub fn load_state(
 }
 
 pub fn save_state(path: &Path, state: &StoredState) -> Result<(), StorageError> {
-    let bytes = serde_json::to_vec_pretty(state)
-        .map_err(|error| StorageError::Serialize(error.to_string()))?;
+    let bytes =
+        serde_json::to_vec(state).map_err(|error| StorageError::Serialize(error.to_string()))?;
     write_with_backup(path, &bytes)
 }
 
@@ -130,7 +131,31 @@ pub fn export_raw_state(path: &Path, now_ms: i64) -> Result<PathBuf, StorageErro
     Ok(dest)
 }
 
+#[derive(serde::Deserialize)]
+struct VersionProbe {
+    #[serde(default)]
+    version: Option<u64>,
+}
+
 fn decode_bytes(bytes: &[u8]) -> Result<(StoredState, Option<u32>), (LoadFailureKind, String)> {
+    // Current-schema files deserialize straight from bytes without a `Value` DOM.
+    // Non-u64 or missing versions fall through to the legacy migration path.
+    if let Ok(probe) = serde_json::from_slice::<VersionProbe>(bytes)
+        && probe.version.unwrap_or(0) == u64::from(STORAGE_VERSION)
+    {
+        return serde_json::from_slice::<StoredState>(bytes)
+            .map(|state| (state, None))
+            .map_err(|error| {
+                (
+                    LoadFailureKind::CorruptFile,
+                    format!("schema mismatch: {error}"),
+                )
+            });
+    }
+    decode_via_value(bytes)
+}
+
+fn decode_via_value(bytes: &[u8]) -> Result<(StoredState, Option<u32>), (LoadFailureKind, String)> {
     let value: Value = serde_json::from_slice(bytes).map_err(|error| {
         (
             LoadFailureKind::CorruptFile,

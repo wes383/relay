@@ -39,17 +39,46 @@ pub fn write_with_backup(path: &Path, bytes: &[u8]) -> Result<(), StorageError> 
     atomic_write(path, bytes)
 }
 
+#[derive(serde::Deserialize)]
+struct StoredJsonProbe {
+    #[serde(default)]
+    version: Option<u64>,
+    #[serde(default, deserialize_with = "present_json")]
+    data: bool,
+}
+
+fn present_json<'de, D>(deserializer: D) -> Result<bool, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    // Skip `data` without allocating a JSON DOM; `deserialize_with` keeps a
+    // present `null` from being collapsed to `None` by `Option`.
+    <serde::de::IgnoredAny as serde::Deserialize>::deserialize(deserializer)?;
+    Ok(true)
+}
+
 pub(crate) fn looks_like_stored_json(bytes: &[u8]) -> bool {
-    let Ok(value) = serde_json::from_slice::<serde_json::Value>(bytes) else {
-        return false;
-    };
-    value
-        .get("version")
-        .and_then(serde_json::Value::as_u64)
-        .is_some()
-        && value.get("data").is_some()
+    serde_json::from_slice::<StoredJsonProbe>(bytes)
+        .is_ok_and(|probe| probe.version.is_some() && probe.data)
 }
 
 fn io_error(error: std::io::Error) -> StorageError {
     StorageError::Io(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn looks_like_stored_json_matches_shape_rules_without_dom() {
+        assert!(looks_like_stored_json(
+            br#"{"version":1,"data":{"tasks":[1,2,3]}}"#
+        ));
+        assert!(looks_like_stored_json(br#"{"version":1,"data":null}"#));
+        assert!(!looks_like_stored_json(br#"{"version":null,"data":{}}"#));
+        assert!(!looks_like_stored_json(br#"{"version":"1","data":{}}"#));
+        assert!(!looks_like_stored_json(br#"{"version":1}"#));
+        assert!(!looks_like_stored_json(b"{not json"));
+    }
 }

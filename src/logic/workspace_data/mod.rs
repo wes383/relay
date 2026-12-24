@@ -14,8 +14,9 @@ pub use dates::{
     today_key,
 };
 pub use format::{
-    format_completed_long, format_completed_short, format_created_long, format_created_short,
-    format_due_long, format_due_short, get_task_status, is_overdue,
+    format_completed_long, format_completed_short, format_completed_short_on, format_created_long,
+    format_created_short, format_created_short_on, format_due_long, format_due_short,
+    format_due_short_on, get_task_status, is_overdue,
 };
 pub use options::{
     GroupByOption, PEOPLE, PriorityOption, SortOption, get_completed_sort_options,

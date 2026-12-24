@@ -3,6 +3,7 @@
 //! Field order is controlled by `DateFieldOrder`; month/weekday names follow
 //! the interface locale. All date keys are strict local `YYYY-MM-DD` strings.
 
+mod parts;
 mod week;
 
 use chrono::{Datelike, NaiveDate};
@@ -12,6 +13,7 @@ use crate::logic::date_key::{parse_date_key, weekday_sunday_zero};
 use crate::logic::i18n::{Locale, primary_language, split_language_region};
 use crate::logic::week_start::WeekStart;
 
+pub(crate) use parts::format_date_with_optional_year_on;
 pub use week::format_week_range;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -202,21 +204,7 @@ pub fn format_month_day(
     date_order: DateFieldOrder,
     month_style: DateMonthStyle,
 ) -> String {
-    let date = parsed(date_key);
-    let (month, day) = (date.month(), date.day());
-    if locale == Locale::Zh {
-        return if date_order == DateFieldOrder::Dmy {
-            format!("{day}日 {month}月")
-        } else {
-            format!("{month}月{day}日")
-        };
-    }
-    let label = month_label(month, locale, month_style);
-    if date_order == DateFieldOrder::Dmy {
-        format!("{day} {label}")
-    } else {
-        format!("{label} {day}")
-    }
+    parts::format_month_day_on(parsed(date_key), locale, date_order, month_style)
 }
 
 pub fn format_full_date(
@@ -225,21 +213,7 @@ pub fn format_full_date(
     date_order: DateFieldOrder,
     month_style: DateMonthStyle,
 ) -> String {
-    let date = parsed(date_key);
-    let (year, month, day) = (date.year(), date.month(), date.day());
-    if locale == Locale::Zh {
-        return match date_order {
-            DateFieldOrder::Ymd => format!("{year}年{month}月{day}日"),
-            DateFieldOrder::Mdy => format!("{month}月{day}日, {year}"),
-            DateFieldOrder::Dmy => format!("{day}日 {month}月 {year}"),
-        };
-    }
-    let label = month_label(month, locale, month_style);
-    match date_order {
-        DateFieldOrder::Dmy => format!("{day} {label} {year}"),
-        DateFieldOrder::Ymd => format!("{year} {label} {day}"),
-        DateFieldOrder::Mdy => format!("{label} {day}, {year}"),
-    }
+    parts::format_full_date_on(parsed(date_key), locale, date_order, month_style)
 }
 
 pub fn format_date_with_optional_year(
@@ -249,13 +223,13 @@ pub fn format_date_with_optional_year(
     date_order: DateFieldOrder,
     month_style: DateMonthStyle,
 ) -> String {
-    let date = parsed(date_key);
-    let reference = parsed(reference_key);
-    if date.year() == reference.year() {
-        format_month_day(date_key, locale, date_order, month_style)
-    } else {
-        format_full_date(date_key, locale, date_order, month_style)
-    }
+    format_date_with_optional_year_on(
+        parsed(date_key),
+        parsed(reference_key),
+        locale,
+        date_order,
+        month_style,
+    )
 }
 
 pub fn format_month_year(date_key: &str, locale: Locale, month_style: DateMonthStyle) -> String {

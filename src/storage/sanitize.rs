@@ -44,6 +44,7 @@ pub fn sanitize_loaded_state(state: &mut StoredState, today: &str, now_ms: i64) 
 
     let fallback_list_id = state.data.lists[0].id.clone();
     let mut task_ids: HashSet<String> = HashSet::new();
+    let mut subtask_ids: HashSet<String> = HashSet::new();
     for task in &mut state.data.tasks {
         if task.id.trim().is_empty() || task_ids.contains(&task.id) {
             task.id = unique_id("task", &task_ids);
@@ -58,7 +59,7 @@ pub fn sanitize_loaded_state(state: &mut StoredState, today: &str, now_ms: i64) 
             task.created_at = now_ms;
             changed = true;
         }
-        let mut subtask_ids: HashSet<String> = HashSet::new();
+        subtask_ids.clear();
         for subtask in &mut task.subtasks {
             if subtask.id.trim().is_empty() || subtask_ids.contains(&subtask.id) {
                 subtask.id = unique_id("subtask", &subtask_ids);

@@ -28,15 +28,17 @@ pub(super) fn task_list_body<'a>(
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
+    let today_date = crate::logic::date_key::parse_date_key(&app.today).expect("valid date key");
     if view.flat_mode {
-        return flat_list(app, view, m, p);
+        return flat_list(app, view, today_date, m, p);
     }
-    grouped_list(app, view, m, p)
+    grouped_list(app, view, today_date, m, p)
 }
 
 fn flat_list<'a>(
     app: &'a RelayApp,
     view: &WorkspaceView<'_>,
+    today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -58,7 +60,7 @@ fn flat_list<'a>(
 
     let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(view.flat_tasks.len() + 1);
     for task in &view.flat_tasks {
-        rows.push(task_row(app, view, task, m, p));
+        rows.push(task_row(app, view, task, today_date, m, p));
     }
     if !view.is_completed_view {
         rows.push(new_task_row(m, p));
@@ -69,6 +71,7 @@ fn flat_list<'a>(
 fn grouped_list<'a>(
     app: &'a RelayApp,
     view: &WorkspaceView<'_>,
+    today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -85,7 +88,7 @@ fn grouped_list<'a>(
 
     let mut sections: Vec<Element<'a, Message>> = Vec::with_capacity(view.groups.len());
     for group in &view.groups {
-        sections.push(task_group_section(app, view, group, m, p));
+        sections.push(task_group_section(app, view, group, today_date, m, p));
     }
     column(sections).spacing(24.0).width(Length::Fill).into()
 }
@@ -94,6 +97,7 @@ fn task_group_section<'a>(
     app: &'a RelayApp,
     view: &WorkspaceView<'_>,
     group: &TaskGroupView<'_>,
+    today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -106,7 +110,7 @@ fn task_group_section<'a>(
 
     let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(group.tasks.len());
     for task in &group.tasks {
-        rows.push(task_row(app, view, task, m, p));
+        rows.push(task_row(app, view, task, today_date, m, p));
     }
     column![header, column(rows).spacing(2.0).width(Length::Fill)]
         .spacing(6.0)
