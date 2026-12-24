@@ -2,7 +2,7 @@
 
 use super::RelayApp;
 use crate::logic::workspace_data::{GroupBy, NavId, SortKey, TabId, ViewMode};
-use crate::logic::workspace_view::get_tab_candidate_tasks;
+use crate::logic::workspace_view::first_tab_candidate_task;
 use crate::logic::workspace_view::{
     WorkspaceView, WorkspaceViewInput, derive_workspace_view, is_list_only,
     should_reset_active_tab_for,
@@ -72,8 +72,7 @@ impl RelayApp {
         let view = self.workspace_view();
         self.selected_task_id = keep_open
             .then(|| {
-                get_tab_candidate_tasks(&view, view.visible_tab, view.active_sort_by)
-                    .first()
+                first_tab_candidate_task(&view, view.visible_tab, view.active_sort_by)
                     .map(|task| task.id.clone())
             })
             .flatten();

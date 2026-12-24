@@ -33,10 +33,6 @@ pub(super) fn is_overdue_task(task: &Task, today: &str) -> bool {
     !task.done && has_due_date(task) && task.due_date.as_deref().unwrap_or("") < today
 }
 
-pub(super) fn is_today_task(task: &Task, today: &str) -> bool {
-    !task.done && task.due_date.as_deref() == Some(today)
-}
-
 pub(super) fn is_upcoming_task(task: &Task, today: &str) -> bool {
     !task.done && has_due_date(task) && task.due_date.as_deref().unwrap_or("") > today
 }

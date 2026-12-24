@@ -34,13 +34,7 @@ pub(crate) fn calendar_day_panel<'a>(
         .copied()
         .filter(|task| task.due_date.as_deref() == Some(date_key))
         .collect();
-    tasks.sort_by(|a, b| {
-        a.due_time
-            .as_deref()
-            .unwrap_or("")
-            .cmp(b.due_time.as_deref().unwrap_or(""))
-            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-    });
+    crate::logic::calendar::sort_calendar_tasks(&mut tasks);
     let locale = app.settings.locale;
     let date_order = app.settings.date_format;
     let title_date = format_date_with_weekday(

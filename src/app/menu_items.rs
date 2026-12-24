@@ -3,7 +3,7 @@
 use super::menu_scope::MenuScope;
 use super::{Message, RelayApp, ToolbarMenu};
 use crate::logic::workspace_data::{
-    GroupBy, get_completed_sort_options, get_group_by_options, get_sort_options,
+    GroupBy, NavId, get_completed_sort_options, get_group_by_options, get_sort_options,
 };
 use crate::strings::messages;
 use crate::ui::icons::Icon;
@@ -57,22 +57,39 @@ impl RelayApp {
 
     /// Canonical toolbar option entries (without header label so indices are stable).
     pub fn toolbar_menu_entries(&self, menu: ToolbarMenu) -> Vec<MenuEntry<'static, Message>> {
-        let view = self.workspace_view();
+        let list_id = self.active_list_id.as_deref();
+        let is_specific_list_view = list_id.is_some();
+        let is_completed_view =
+            crate::logic::workspace_view::is_list_only(self.active_nav, list_id);
+        let today_view = crate::logic::workspace_view::is_today_view(self.active_nav, list_id);
+        let grouping_enabled =
+            is_specific_list_view || self.active_nav == NavId::MyTasks || today_view;
+        let effective_group_by =
+            if grouping_enabled && !(is_specific_list_view && self.group_by == GroupBy::List) {
+                self.group_by
+            } else {
+                GroupBy::Time
+            };
+        let active_sort_by = if is_completed_view {
+            self.completed_sort_by
+        } else {
+            self.sort_by
+        };
         let locale = self.settings.locale;
         let (scope, items) = match menu {
             ToolbarMenu::Group => (
                 MenuScope::ToolbarGroup,
                 get_group_by_options(locale)
                     .into_iter()
-                    .filter(|option| !(view.is_specific_list_view && option.id == GroupBy::List))
+                    .filter(|option| !(is_specific_list_view && option.id == GroupBy::List))
                     .map(|option| {
                         MenuItem::new(option.label, Message::SelectGroupBy(option.id))
-                            .checked(option.id == view.effective_group_by)
+                            .checked(option.id == effective_group_by)
                     })
                     .collect::<Vec<_>>(),
             ),
             ToolbarMenu::Sort => {
-                let options = if view.is_completed_view {
+                let options = if is_completed_view {
                     get_completed_sort_options(locale)
                 } else {
                     get_sort_options(locale)
@@ -83,7 +100,7 @@ impl RelayApp {
                         .into_iter()
                         .map(|option| {
                             MenuItem::new(option.label, Message::SelectSort(option.id))
-                                .checked(option.id == view.active_sort_by)
+                                .checked(option.id == active_sort_by)
                         })
                         .collect::<Vec<_>>(),
                 )

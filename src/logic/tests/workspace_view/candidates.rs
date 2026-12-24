@@ -1,8 +1,35 @@
 use super::helpers::{TODAY, full_data, ids, view_with};
 use crate::logic::workspace_data::{NavId, SortKey, TabId, sort_tasks};
 use crate::logic::workspace_view::{
-    get_list_candidate_tasks, get_nav_candidate_tasks, get_tab_candidate_tasks,
+    first_tab_candidate_task, get_list_candidate_tasks, get_nav_candidate_tasks,
+    get_tab_candidate_tasks,
 };
+
+#[test]
+fn first_tab_candidate_matches_sorted_candidate_head() {
+    let data = full_data();
+    for tab in [
+        TabId::All,
+        TabId::Overdue,
+        TabId::Today,
+        TabId::Upcoming,
+        TabId::Unscheduled,
+    ] {
+        for sort_by in [SortKey::Due, SortKey::Title, SortKey::Created] {
+            let view = view_with(&data, TODAY, |input| {
+                input.active_tab = tab;
+                input.sort_by = sort_by;
+            });
+            let expected = get_tab_candidate_tasks(&view, tab, sort_by)
+                .first()
+                .map(|task| task.id.as_str());
+            assert_eq!(
+                first_tab_candidate_task(&view, tab, sort_by).map(|task| task.id.as_str()),
+                expected
+            );
+        }
+    }
+}
 
 // describe("候选待办辅助函数")
 // web test: "getTabCandidateTasks 按 tab 返回排序后的候选"

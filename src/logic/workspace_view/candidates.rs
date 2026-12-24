@@ -29,6 +29,42 @@ pub fn get_tab_candidate_tasks<'a>(
     }
 }
 
+fn min_by_sort<'a>(tasks: &[&'a Task], sort_by: SortKey) -> Option<&'a Task> {
+    tasks.iter().copied().reduce(|best, item| {
+        if crate::logic::workspace_data::compare_tasks(item, best, sort_by)
+            == std::cmp::Ordering::Less
+        {
+            item
+        } else {
+            best
+        }
+    })
+}
+
+/// Single-task equivalent of `get_tab_candidate_tasks(...).first()` without sorting.
+pub fn first_tab_candidate_task<'a>(
+    view: &WorkspaceView<'a>,
+    tab: TabId,
+    sort_by: SortKey,
+) -> Option<&'a Task> {
+    match tab {
+        TabId::Overdue => min_by_sort(&view.scoped_overdue, sort_by),
+        TabId::Today => min_by_sort(&view.scoped_today, sort_by),
+        TabId::Upcoming => min_by_sort(&view.scoped_upcoming, sort_by),
+        TabId::Unscheduled => min_by_sort(&view.scoped_unscheduled, sort_by),
+        TabId::All => {
+            if sort_by == SortKey::Due {
+                min_by_sort(&view.scoped_overdue, sort_by)
+                    .or_else(|| min_by_sort(&view.scoped_today, sort_by))
+                    .or_else(|| min_by_sort(&view.scoped_upcoming, sort_by))
+                    .or_else(|| min_by_sort(&view.scoped_unscheduled, sort_by))
+            } else {
+                min_by_sort(&view.scope_tasks, sort_by)
+            }
+        }
+    }
+}
+
 fn has_due_date(task: &Task) -> bool {
     task.due_date
         .as_deref()

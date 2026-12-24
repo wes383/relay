@@ -24,7 +24,7 @@ pub fn sort_tasks<T: Borrow<Task> + Clone>(tasks: &[T], sort_by: SortKey) -> Vec
     sorted
 }
 
-fn compare_tasks(a: &Task, b: &Task, sort_by: SortKey) -> Ordering {
+pub(crate) fn compare_tasks(a: &Task, b: &Task, sort_by: SortKey) -> Ordering {
     match sort_by {
         SortKey::Completed => {
             let by_completed = b

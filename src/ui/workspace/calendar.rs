@@ -38,14 +38,13 @@ pub(super) fn drag_preview_layer<'a>(
 
 pub struct CalendarContext<'a> {
     pub app: &'a RelayApp,
-    pub view: WorkspaceView<'a>,
     pub m: &'static Messages,
     pub p: Palette,
     pub day_only: bool,
     pub mode: CalendarMode,
     pub anchor: String,
-    tasks_by_date: HashMap<String, Vec<usize>>,
-    unscheduled: Vec<usize>,
+    tasks_by_date: HashMap<&'a str, Vec<&'a Task>>,
+    unscheduled: Vec<&'a Task>,
 }
 
 impl<'a> CalendarContext<'a> {
@@ -53,27 +52,21 @@ impl<'a> CalendarContext<'a> {
         let day_only = view.is_today_view;
         let mode = app.active_calendar_mode(day_only);
         let anchor = app.effective_calendar_anchor(day_only).to_owned();
-        let view = view.clone();
-        let mut tasks_by_date: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut tasks_by_date: HashMap<&'a str, Vec<&'a Task>> = HashMap::new();
         let mut unscheduled = Vec::new();
-        for (index, task) in view.scope_tasks.iter().enumerate() {
+        for task in view.scope_tasks.iter().copied() {
             match task.due_date.as_deref() {
                 Some(date) if !date.is_empty() => {
-                    tasks_by_date
-                        .entry(date.to_owned())
-                        .or_default()
-                        .push(index);
+                    tasks_by_date.entry(date).or_default().push(task);
                 }
-                _ => unscheduled.push(index),
+                _ => unscheduled.push(task),
             }
         }
-        let tasks = &view.scope_tasks;
         for bucket in tasks_by_date.values_mut() {
-            bucket.sort_by(|&a, &b| compare_calendar_tasks(tasks[a], tasks[b]));
+            crate::logic::calendar::sort_calendar_tasks(bucket);
         }
         Self {
             app,
-            view,
             m,
             p: *p,
             day_only,
@@ -84,23 +77,15 @@ impl<'a> CalendarContext<'a> {
         }
     }
 
-    pub fn tasks(&self, date_key: &str) -> Vec<&Task> {
+    pub fn tasks(&self, date_key: &str) -> &[&'a Task] {
         self.tasks_by_date
             .get(date_key)
-            .map(|indices| {
-                indices
-                    .iter()
-                    .map(|&index| self.view.scope_tasks[index])
-                    .collect()
-            })
-            .unwrap_or_default()
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
-    pub fn unscheduled_tasks(&self) -> Vec<&Task> {
-        self.unscheduled
-            .iter()
-            .map(|&index| self.view.scope_tasks[index])
-            .collect()
+    pub fn unscheduled_tasks(&self) -> &[&'a Task] {
+        &self.unscheduled
     }
 
     pub fn is_today(&self, date_key: &str) -> bool {
@@ -121,14 +106,6 @@ impl<'a> CalendarContext<'a> {
     }
 }
 
-fn compare_calendar_tasks(a: &Task, b: &Task) -> std::cmp::Ordering {
-    let a_time = a.due_time.as_deref().unwrap_or("");
-    let b_time = b.due_time.as_deref().unwrap_or("");
-    a_time
-        .cmp(b_time)
-        .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-}
-
 pub(super) fn calendar_body<'a>(
     app: &'a RelayApp,
     view: &WorkspaceView<'a>,
@@ -140,7 +117,7 @@ pub(super) fn calendar_body<'a>(
         CalendarMode::Month => month::month_view(&ctx),
         CalendarMode::Week | CalendarMode::Day => timeline::timeline_view(&ctx),
     };
-    column![chrome::header(&ctx), body]
+    column![chrome::header(&ctx, view), body]
         .width(Length::Fill)
         .height(Length::Fill)
         .into()

@@ -110,7 +110,7 @@ fn timed_column<'a>(
         ));
     }
     let day_tasks = ctx.tasks(date_key);
-    for item in layout_timeline_refs(&day_tasks) {
+    for item in layout_timeline_refs(day_tasks) {
         layers.push(block_layer(ctx, item, is_week));
     }
     if let Some(CalendarDropTarget::Date {

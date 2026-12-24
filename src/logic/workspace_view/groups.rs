@@ -65,83 +65,92 @@ pub(super) fn build_groups<'data, 's>(
     let locale = context.locale;
     let today = context.today;
     let sort_by = context.active_sort_by;
-    let tomorrow = add_days(today, 1);
-    let yesterday = add_days(today, -1);
 
-    let overdue_group = TaskGroupView {
+    let overdue_group = || TaskGroupView {
         id: "overdue".to_string(),
         label: tab_label(locale, TabId::Overdue).to_string(),
         tasks: sort_tasks(context.scoped_overdue, sort_by),
         allow_add: None,
         collapsible: None,
         add_defaults: None,
-        drop_update: drop_update_due(Some(yesterday)),
+        drop_update: drop_update_due(Some(add_days(today, -1))),
         accept_drop: Some(DropPolicy::OverdueBefore {
             today: today.to_string(),
         }),
     };
-    let today_group = default_group(
-        "today",
-        tab_label(locale, TabId::Today),
-        sort_tasks(context.scoped_today, sort_by),
-        true,
-        TaskGroupAddDefaults {
-            due_date: Some(Some(today.to_string())),
-            list_id: context.default_list_for_add.map(str::to_string),
-            priority: None,
-        },
-        drop_update_due(Some(today.to_string())),
-    );
-    let upcoming_group = default_group(
-        "upcoming",
-        tab_label(locale, TabId::Upcoming),
-        sort_tasks(context.scoped_upcoming, sort_by),
-        true,
-        TaskGroupAddDefaults {
-            due_date: Some(Some(tomorrow.clone())),
-            list_id: context.default_list_for_add.map(str::to_string),
-            priority: None,
-        },
-        drop_update_due(Some(tomorrow)),
-    );
-    let unscheduled_group = default_group(
-        "unscheduled",
-        tab_label(locale, TabId::Unscheduled),
-        sort_tasks(context.scoped_unscheduled, sort_by),
-        true,
-        TaskGroupAddDefaults {
-            due_date: Some(None),
-            list_id: context.default_list_for_add.map(str::to_string),
-            priority: None,
-        },
-        drop_update_due(None),
-    );
+    let today_group = || {
+        default_group(
+            "today",
+            tab_label(locale, TabId::Today),
+            sort_tasks(context.scoped_today, sort_by),
+            true,
+            TaskGroupAddDefaults {
+                due_date: Some(Some(today.to_string())),
+                list_id: context.default_list_for_add.map(str::to_string),
+                priority: None,
+            },
+            drop_update_due(Some(today.to_string())),
+        )
+    };
+    let upcoming_group = || {
+        let tomorrow = add_days(today, 1);
+        default_group(
+            "upcoming",
+            tab_label(locale, TabId::Upcoming),
+            sort_tasks(context.scoped_upcoming, sort_by),
+            true,
+            TaskGroupAddDefaults {
+                due_date: Some(Some(tomorrow.clone())),
+                list_id: context.default_list_for_add.map(str::to_string),
+                priority: None,
+            },
+            drop_update_due(Some(tomorrow)),
+        )
+    };
+    let unscheduled_group = || {
+        default_group(
+            "unscheduled",
+            tab_label(locale, TabId::Unscheduled),
+            sort_tasks(context.scoped_unscheduled, sort_by),
+            true,
+            TaskGroupAddDefaults {
+                due_date: Some(None),
+                list_id: context.default_list_for_add.map(str::to_string),
+                priority: None,
+            },
+            drop_update_due(None),
+        )
+    };
 
     if context.is_today_view && context.effective_group_by == GroupBy::Time {
-        let mut page_overdue = overdue_group.clone();
-        page_overdue.id = "today-page-overdue".to_string();
-        let mut page_today = today_group.clone();
-        page_today.id = "today-page-today".to_string();
-        page_today.label = format_date_with_weekday(
-            today,
-            locale,
-            context.date_order,
-            DateWithWeekdayOptions::default(),
-        );
-        page_today.collapsible = Some(false);
-
         if context.today_filtered_tasks.is_empty() {
-            Vec::new()
-        } else if context.today_tab_active == TabId::Overdue {
-            vec![page_overdue]
+            return Vec::new();
+        }
+        let page_overdue = || TaskGroupView {
+            id: "today-page-overdue".to_string(),
+            ..overdue_group()
+        };
+        let page_today = || TaskGroupView {
+            id: "today-page-today".to_string(),
+            label: format_date_with_weekday(
+                today,
+                locale,
+                context.date_order,
+                DateWithWeekdayOptions::default(),
+            ),
+            collapsible: Some(false),
+            ..today_group()
+        };
+        if context.today_tab_active == TabId::Overdue {
+            vec![page_overdue()]
         } else if context.today_tab_active == TabId::Today {
-            vec![page_today]
+            vec![page_today()]
         } else {
             let mut result = Vec::new();
             if !context.scoped_overdue.is_empty() {
-                result.push(page_overdue);
+                result.push(page_overdue());
             }
-            result.push(page_today);
+            result.push(page_today());
             result
         }
     } else if context.tabs_enabled || context.is_today_view {
@@ -173,16 +182,16 @@ pub(super) fn build_groups<'data, 's>(
                     match context.visible_tab {
                         TabId::All => {
                             vec![
-                                overdue_group,
-                                today_group,
-                                upcoming_group,
-                                unscheduled_group,
+                                overdue_group(),
+                                today_group(),
+                                upcoming_group(),
+                                unscheduled_group(),
                             ]
                         }
-                        TabId::Overdue => vec![overdue_group],
-                        TabId::Today => vec![today_group],
-                        TabId::Upcoming => vec![upcoming_group],
-                        TabId::Unscheduled => vec![unscheduled_group],
+                        TabId::Overdue => vec![overdue_group()],
+                        TabId::Today => vec![today_group()],
+                        TabId::Upcoming => vec![upcoming_group()],
+                        TabId::Unscheduled => vec![unscheduled_group()],
                     }
                 }
             }

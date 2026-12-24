@@ -6,7 +6,10 @@ mod flags;
 mod groups;
 mod tabs;
 
-pub use candidates::{get_list_candidate_tasks, get_nav_candidate_tasks, get_tab_candidate_tasks};
+pub use candidates::{
+    first_tab_candidate_task, get_list_candidate_tasks, get_nav_candidate_tasks,
+    get_tab_candidate_tasks,
+};
 pub use derive::derive_workspace_view;
 pub use flags::{
     effective_view_mode_for, is_list_only, is_today_view, should_reset_active_tab_for,

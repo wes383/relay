@@ -104,7 +104,7 @@ fn popup<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
     });
     let tasks = ctx.unscheduled_tasks();
     let mut list = column![].spacing(POPUP_CHIP_GAP).width(Length::Fill);
-    for task in &tasks {
+    for task in tasks {
         list = list.push(task_chip(
             ctx,
             task,

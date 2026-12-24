@@ -2,10 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::flags::{
-    in_nav_scope, is_list_only, is_overdue_task, is_today_task, is_today_view, is_unscheduled_task,
-    is_upcoming_task, tab_reset_flags,
-};
+use super::flags::{in_nav_scope, is_list_only, is_today_view, tab_reset_flags};
 use super::groups::{GroupBuildContext, build_groups};
 use super::tabs::{TabsBuildContext, build_tabs};
 use super::{WorkspaceView, WorkspaceViewInput, all_label, effective_view_mode_for};
@@ -14,10 +11,6 @@ use crate::logic::workspace_data::{
     AppData, GroupBy, ListMeta, NavId, SortKey, TabId, Task, ViewMode, get_workspace_nav,
     sort_done_tasks, sort_tasks,
 };
-
-fn filter_refs<'a>(tasks: &[&'a Task], keep: impl Fn(&Task) -> bool) -> Vec<&'a Task> {
-    tasks.iter().copied().filter(|task| keep(task)).collect()
-}
 
 pub fn derive_workspace_view<'a>(input: &WorkspaceViewInput<'a>) -> WorkspaceView<'a> {
     let data: &'a AppData = input.data;
@@ -77,10 +70,29 @@ pub fn derive_workspace_view<'a>(input: &WorkspaceViewInput<'a>) -> WorkspaceVie
         sort_by
     };
 
-    let scoped_overdue = filter_refs(&scope_tasks, |task| is_overdue_task(task, today));
-    let scoped_today = filter_refs(&scope_tasks, |task| is_today_task(task, today));
-    let scoped_upcoming = filter_refs(&scope_tasks, |task| is_upcoming_task(task, today));
-    let scoped_unscheduled = filter_refs(&scope_tasks, is_unscheduled_task);
+    let mut scoped_overdue = Vec::new();
+    let mut scoped_today = Vec::new();
+    let mut scoped_upcoming = Vec::new();
+    let mut scoped_unscheduled = Vec::new();
+    for &task in &scope_tasks {
+        if task.done {
+            continue;
+        }
+        let has_due = task.due_date.as_deref().is_some_and(|due| !due.is_empty());
+        let due = task.due_date.as_deref().unwrap_or("");
+        if has_due && due < today {
+            scoped_overdue.push(task);
+        }
+        if task.due_date.as_deref() == Some(today) {
+            scoped_today.push(task);
+        }
+        if has_due && due > today {
+            scoped_upcoming.push(task);
+        }
+        if !has_due {
+            scoped_unscheduled.push(task);
+        }
+    }
 
     let (today_tab_active, visible_tab, should_reset_active_tab) = tab_reset_flags(
         active_tab,

@@ -61,22 +61,38 @@ pub fn layout_timeline_tasks(tasks: &[Task]) -> Vec<TimelineTask<'_>> {
     layout_timeline_refs(&refs)
 }
 
-pub fn layout_timeline_refs<'a>(tasks: &[&'a Task]) -> Vec<TimelineTask<'a>> {
-    let mut timed: Vec<(&'a Task, i32)> = tasks
-        .iter()
-        .filter_map(|task| parse_timeline_time(task.due_time.as_deref()).map(|m| (*task, m)))
+/// Sorts calendar tasks by due time, then case-insensitive title, without allocating in the comparator.
+pub fn sort_calendar_tasks(tasks: &mut Vec<&Task>) {
+    let mut keyed: Vec<(String, &Task)> = tasks
+        .drain(..)
+        .map(|task| (task.title.to_lowercase(), task))
         .collect();
-    timed.sort_by(|a, b| {
-        a.1.cmp(&b.1)
-            .then_with(|| a.0.title.to_lowercase().cmp(&b.0.title.to_lowercase()))
+    keyed.sort_by(|(a_key, a), (b_key, b)| {
+        a.due_time
+            .as_deref()
+            .unwrap_or("")
+            .cmp(b.due_time.as_deref().unwrap_or(""))
+            .then_with(|| a_key.cmp(b_key))
     });
+    tasks.extend(keyed.into_iter().map(|(_, task)| task));
+}
+
+pub fn layout_timeline_refs<'a>(tasks: &[&'a Task]) -> Vec<TimelineTask<'a>> {
+    let mut timed: Vec<(&'a Task, i32, String)> = tasks
+        .iter()
+        .filter_map(|task| {
+            parse_timeline_time(task.due_time.as_deref())
+                .map(|m| (*task, m, task.title.to_lowercase()))
+        })
+        .collect();
+    timed.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.cmp(&b.2)));
 
     let mut result: Vec<TimelineTask<'_>> = Vec::with_capacity(timed.len());
     let mut cluster: Vec<(&Task, i32, usize)> = Vec::new();
     let mut lane_ends: Vec<i32> = Vec::new();
     let mut cluster_end: i32 = -1;
 
-    for (task, start) in timed {
+    for (task, start, _) in timed {
         let end = start + TIMELINE_BLOCK_MINUTES;
         if !cluster.is_empty() && start >= cluster_end {
             flush_cluster(&mut cluster, &mut lane_ends, &mut result);

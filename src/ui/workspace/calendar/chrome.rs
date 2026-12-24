@@ -14,9 +14,13 @@ use crate::logic::date_format::{
     DateMonthStyle, DateWeekdayStyle, DateWithWeekdayOptions, format_date_with_weekday,
     format_month_year, format_week_range,
 };
+use crate::logic::workspace_view::WorkspaceView;
 use crate::theme;
 
-pub(super) fn header<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
+pub(super) fn header<'a>(
+    ctx: &CalendarContext<'a>,
+    view: &WorkspaceView<'_>,
+) -> Element<'a, Message> {
     let app = ctx.app;
     let mode = ctx.mode;
     let mut left_items: Vec<Element<'a, Message>> = Vec::new();
@@ -65,7 +69,7 @@ pub(super) fn header<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
     if !ctx.day_only || has_unscheduled {
         controls = controls.push(subtle_divider(&ctx.p));
     }
-    controls = controls.push(view_mode_switch(app, &ctx.view, ctx.m, &ctx.p));
+    controls = controls.push(view_mode_switch(app, view, ctx.m, &ctx.p));
 
     container(
         row![left, space().width(Length::Fill), controls]

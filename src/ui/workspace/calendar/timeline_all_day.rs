@@ -82,7 +82,8 @@ fn all_day_cell<'a>(
     let p = ctx.p;
     let tasks: Vec<&crate::logic::workspace_data::Task> = ctx
         .tasks(date_key)
-        .into_iter()
+        .iter()
+        .copied()
         .filter(|task| task.due_time.as_deref().is_none_or(|time| time.is_empty()))
         .collect();
     let drop_active = matches!(
