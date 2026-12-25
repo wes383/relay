@@ -137,6 +137,17 @@ fn sidebar_resize_uses_right_edge_delta_and_clamps() {
 }
 
 #[test]
+fn sidebar_handle_tracks_expanded_edge_and_collapsed_card_inset() {
+    assert_eq!(sidebar_handle_left(false, 1440.0, 224), 220.0);
+    assert_eq!(sidebar_handle_left(false, 1440.0, 999), 336.0);
+    // Collapsed: centered on the 10 px card inset so dragging the left edge opens it.
+    assert_eq!(sidebar_handle_left(true, 1440.0, 224), 6.0);
+    assert_eq!(sidebar_handle_left(true, 1100.0, 224), 6.0);
+    assert_eq!(sidebar_handle_left(true, 900.0, 224), 4.0);
+    assert_eq!(sidebar_handle_left(true, 430.0, 224), 0.0);
+}
+
+#[test]
 fn sidebar_overdrag_toggles_only_past_web_threshold() {
     assert_eq!(
         sidebar_overdrag(true, SIDEBAR_COLLAPSED_WIDTH, 100.0, 164.0),

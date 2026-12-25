@@ -258,6 +258,44 @@ fn drag_sessions_are_mutually_exclusive_and_block_hotkey_dialogs() {
 }
 
 #[test]
+fn collapsed_sidebar_left_edge_drag_expands_only_past_threshold() {
+    let _guard = lock_clock();
+    let temp = TempDir::new().expect("temp dir");
+    let mut app = boot_app(&temp, (1440.0, 900.0));
+    let stored = app.layout.sidebar_width;
+
+    send(&mut app, Message::ToggleSidebar);
+    assert!(app.layout.sidebar_collapsed);
+
+    // A short drag on the left edge keeps the sidebar collapsed and untouched.
+    send(&mut app, Message::ResizeStart(ResizeTarget::Sidebar, 6.0));
+    assert!(app.is_resizing(ResizeTarget::Sidebar));
+    send(&mut app, Message::PointerDragMoved(Point::new(60.0, 300.0)));
+    assert!(app.layout.sidebar_collapsed);
+    assert_eq!(app.layout.sidebar_width, stored);
+    send(&mut app, Message::PointerDragEnded);
+    assert!(app.layout.sidebar_collapsed);
+    assert_eq!(app.layout.sidebar_width, stored);
+
+    // Dragging the left edge right past 64 px expands with the stored width.
+    send(&mut app, Message::ResizeStart(ResizeTarget::Sidebar, 6.0));
+    send(&mut app, Message::PointerDragMoved(Point::new(70.0, 300.0)));
+    assert!(!app.layout.sidebar_collapsed);
+    assert_eq!(app.layout.sidebar_width, stored);
+    assert!(!app.any_drag_session_active());
+
+    // Escape during a collapsed drag cancels without touching stored width.
+    send(&mut app, Message::ToggleSidebar);
+    assert!(app.layout.sidebar_collapsed);
+    send(&mut app, Message::ResizeStart(ResizeTarget::Sidebar, 6.0));
+    send(&mut app, Message::PointerDragMoved(Point::new(40.0, 300.0)));
+    send(&mut app, Message::Escape);
+    assert!(!app.any_drag_session_active());
+    assert!(app.layout.sidebar_collapsed);
+    assert_eq!(app.layout.sidebar_width, stored);
+}
+
+#[test]
 fn escape_key_respects_widget_capture_except_for_active_drag() {
     let _guard = lock_clock();
     let temp = TempDir::new().expect("temp dir");

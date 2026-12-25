@@ -4,10 +4,13 @@ pub const SIDEBAR_MIN_WIDTH: u16 = 208;
 pub const SIDEBAR_MAX_WIDTH: u16 = 340;
 pub const SIDEBAR_DEFAULT_WIDTH: u16 = 224;
 /// Collapsing the desktop sidebar hides it entirely (no icon rail), so it
-/// occupies no horizontal space; expansion uses the title bar toggle.
+/// occupies no horizontal space; expansion uses the title bar toggle or a
+/// rightward drag on the collapsed left-edge resize handle.
 pub const SIDEBAR_COLLAPSED_WIDTH: u16 = 0;
 /// Web `SIDEBAR_DRAG_TOGGLE_THRESHOLD`: overdrag distance that toggles collapse.
 pub const SIDEBAR_DRAG_TOGGLE_THRESHOLD: f32 = 64.0;
+/// Hit width of the sidebar resize handle overlay.
+pub const SIDEBAR_HANDLE_HIT_WIDTH: f32 = 8.0;
 
 pub const INSPECTOR_MIN_WIDTH: u16 = 280;
 pub const INSPECTOR_MAX_WIDTH: u16 = 520;
@@ -172,6 +175,19 @@ pub fn effective_sidebar_width(collapsed: bool, width: u16) -> f32 {
     } else {
         f32::from(clamp_sidebar_width(width))
     }
+}
+
+/// Left offset of the sidebar resize handle. Expanded: centered on the
+/// sidebar's right edge (the right card's left border). Collapsed: centered on
+/// the card's left border just inside the window's left edge, so dragging the
+/// left edge right past the overdrag threshold expands the sidebar.
+pub fn sidebar_handle_left(collapsed: bool, window_width: f32, sidebar_width: u16) -> f32 {
+    let anchor = if collapsed {
+        outer_padding(window_width, true).left
+    } else {
+        effective_sidebar_width(false, sidebar_width)
+    };
+    (anchor - SIDEBAR_HANDLE_HIT_WIDTH / 2.0).max(0.0)
 }
 
 /// Converts a pointer x-position into the next panel width. Sidebar handles sit

@@ -1,5 +1,5 @@
 //! Sidebar shell: width reveal between the expanded body and the fully hidden
-//! collapsed state (no icon rail).
+//! collapsed state (no icon rail; the left-edge handle can drag it open).
 
 use iced::alignment::Vertical;
 use iced::font::Weight;
@@ -35,7 +35,9 @@ pub(super) fn sidebar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message
         .into()
 }
 
-/// Top-layer handle whose line sits exactly over the right panel's left border.
+/// Top-layer handle whose line sits over the right card's left border: on the
+/// sidebar's right edge when expanded, or near the window's left edge when the
+/// sidebar is collapsed so dragging right expands it.
 pub(super) fn resize_handle_overlay<'a>(
     app: &'a RelayApp,
     p: &Palette,
@@ -43,12 +45,13 @@ pub(super) fn resize_handle_overlay<'a>(
     if !layout::sidebar_visible(app.tier()) {
         return None;
     }
-    if app.layout.sidebar_collapsed || app.sidebar_panel_progress() < 0.999 {
+    let collapsed = app.layout.sidebar_collapsed;
+    let progress = app.sidebar_panel_progress();
+    if (collapsed && progress > 0.001) || (!collapsed && progress < 0.999) {
         return None;
     }
-    let width = layout::effective_sidebar_width(false, app.layout.sidebar_width);
-    let hit_width = 8.0;
-    let left = (width - hit_width / 2.0).max(0.0);
+    let hit_width = layout::SIDEBAR_HANDLE_HIT_WIDTH;
+    let left = layout::sidebar_handle_left(collapsed, app.window_width(), app.layout.sidebar_width);
     let handle = resize_handle(
         ResizeEdge::Center,
         hit_width,
