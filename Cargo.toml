@@ -2,7 +2,7 @@
 name = "relay-desktop"
 version = "0.2.0"
 edition = "2024"
-description = "Relay — a Linear-style personal todo app (Rust + Iced)"
+description = "Relay — a personal todo app"
 license = "MIT"
 
 [dependencies]
