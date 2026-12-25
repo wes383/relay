@@ -28,8 +28,8 @@ pub(super) struct TaskRowTime {
 
 pub(super) fn task_row<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    task: &Task,
+    view: &WorkspaceView<'a>,
+    task: &'a Task,
     today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
@@ -62,8 +62,8 @@ pub(super) fn task_row<'a>(
 
 pub(super) fn task_row_with_time_draggable<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    task: &Task,
+    view: &WorkspaceView<'a>,
+    task: &'a Task,
     m: &'static Messages,
     p: &Palette,
     time: TaskRowTime,
@@ -73,8 +73,8 @@ pub(super) fn task_row_with_time_draggable<'a>(
 
 fn task_row_inner<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    task: &Task,
+    view: &WorkspaceView<'a>,
+    task: &'a Task,
     m: &'static Messages,
     p: &Palette,
     time: Option<TaskRowTime>,
@@ -83,7 +83,6 @@ fn task_row_inner<'a>(
     let selected = app.selected_task_id() == Some(task.id.as_str());
     let wide = app.window_width() >= layout::COMPACT_MIN_WIDTH;
     let task_id = task.id.clone();
-    let context_id = task.id.clone();
     let toggle_id = task.id.clone();
     let done = task.done;
     let priority = task.priority;
@@ -109,7 +108,6 @@ fn task_row_inner<'a>(
         right: if wide { 12.0 } else { 4.0 },
     };
     let base: Element<'a, Message> = if calendar_drag {
-        let press_id = task_id.clone();
         press_surface(
             container(padded).padding(padding),
             selected,
@@ -118,7 +116,7 @@ fn task_row_inner<'a>(
             app.calendar_drag_active(),
             ROW_RADIUS,
             move |cursor, local, width| {
-                Message::CalendarTaskPressed(press_id.clone(), cursor, local, width)
+                Message::CalendarTaskPressed(task_id.clone(), cursor, local, width)
             },
         )
     } else {
@@ -196,7 +194,7 @@ fn task_row_inner<'a>(
         .width(Length::Fill)
         .height(Length::Shrink)
         .into();
-    super::context_menu::task_context_trigger(&context_id, surface)
+    super::context_menu::task_context_trigger(&task.id, surface)
 }
 
 fn list_time_width(view: &WorkspaceView<'_>) -> Length {

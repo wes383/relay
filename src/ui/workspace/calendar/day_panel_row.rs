@@ -17,8 +17,8 @@ use crate::ui::icons::{Icon, icon};
 
 pub(super) fn day_task_row<'a>(
     app: &'a RelayApp,
-    task: &Task,
-    view: &WorkspaceView<'_>,
+    task: &'a Task,
+    view: &WorkspaceView<'a>,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {

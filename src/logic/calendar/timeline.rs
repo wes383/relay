@@ -63,36 +63,49 @@ pub fn layout_timeline_tasks(tasks: &[Task]) -> Vec<TimelineTask<'_>> {
 
 /// Sorts calendar tasks by due time, then case-insensitive title, without allocating in the comparator.
 pub fn sort_calendar_tasks(tasks: &mut Vec<&Task>) {
-    let mut keyed: Vec<(String, &Task)> = tasks
-        .drain(..)
-        .map(|task| (task.title.to_lowercase(), task))
-        .collect();
-    keyed.sort_by(|(a_key, a), (b_key, b)| {
+    tasks.sort_by(|a, b| {
         a.due_time
             .as_deref()
             .unwrap_or("")
             .cmp(b.due_time.as_deref().unwrap_or(""))
-            .then_with(|| a_key.cmp(b_key))
+            .then_with(|| compare_titles_ci(&a.title, &b.title))
     });
-    tasks.extend(keyed.into_iter().map(|(_, task)| task));
+}
+
+/// Case-insensitive code-point comparison matching `a.to_lowercase().cmp(&b.to_lowercase())`
+/// without allocating a lowercased copy per task.
+fn compare_titles_ci(a: &str, b: &str) -> std::cmp::Ordering {
+    let mut left = a.chars().flat_map(char::to_lowercase);
+    let mut right = b.chars().flat_map(char::to_lowercase);
+    loop {
+        match (left.next(), right.next()) {
+            (Some(x), Some(y)) if x == y => {}
+            (Some(x), Some(y)) => return x.cmp(&y),
+            (None, Some(_)) => return std::cmp::Ordering::Less,
+            (Some(_), None) => return std::cmp::Ordering::Greater,
+            (None, None) => return std::cmp::Ordering::Equal,
+        }
+    }
 }
 
 pub fn layout_timeline_refs<'a>(tasks: &[&'a Task]) -> Vec<TimelineTask<'a>> {
-    let mut timed: Vec<(&'a Task, i32, String)> = tasks
+    let mut timed: Vec<(&'a Task, i32)> = tasks
         .iter()
         .filter_map(|task| {
-            parse_timeline_time(task.due_time.as_deref())
-                .map(|m| (*task, m, task.title.to_lowercase()))
+            parse_timeline_time(task.due_time.as_deref()).map(|minutes| (*task, minutes))
         })
         .collect();
-    timed.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.cmp(&b.2)));
+    timed.sort_by(|a, b| {
+        a.1.cmp(&b.1)
+            .then_with(|| compare_titles_ci(&a.0.title, &b.0.title))
+    });
 
     let mut result: Vec<TimelineTask<'_>> = Vec::with_capacity(timed.len());
     let mut cluster: Vec<(&Task, i32, usize)> = Vec::new();
     let mut lane_ends: Vec<i32> = Vec::new();
     let mut cluster_end: i32 = -1;
 
-    for (task, start, _) in timed {
+    for (task, start) in timed {
         let end = start + TIMELINE_BLOCK_MINUTES;
         if !cluster.is_empty() && start >= cluster_end {
             flush_cluster(&mut cluster, &mut lane_ends, &mut result);

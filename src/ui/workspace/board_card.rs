@@ -27,8 +27,8 @@ struct CardFlags {
 
 pub(super) fn board_card<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    task: &Task,
+    view: &WorkspaceView<'a>,
+    task: &'a Task,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {

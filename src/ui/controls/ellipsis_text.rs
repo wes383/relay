@@ -1,5 +1,7 @@
 //! Single-line text widget that truncates with a trailing ellipsis when it overflows.
 
+use std::borrow::Cow;
+
 use iced::advanced::text as iced_text;
 use iced::advanced::widget::{self, Widget, tree};
 use iced::advanced::{Layout, layout, renderer};
@@ -21,36 +23,44 @@ struct State {
     ready: bool,
 }
 
-pub struct EllipsisText {
-    content: String,
+pub struct EllipsisText<'a> {
+    content: Cow<'a, str>,
     size: f32,
     font: Font,
     color: Color,
 }
 
 pub fn ellipsis_text<'a, Message: 'a>(
-    content: String,
+    content: impl Into<Cow<'a, str>>,
     size: f32,
     font: Font,
     color: Color,
 ) -> Element<'a, Message> {
     Element::new(EllipsisText {
-        content: single_line(&content),
+        content: single_line(content.into()),
         size,
         font,
         color,
     })
 }
 
+fn is_flattened_break(ch: char) -> bool {
+    matches!(
+        ch,
+        '\n' | '\r' | '\t' | '\u{000B}' | '\u{000C}' | '\u{2028}' | '\u{2029}'
+    )
+}
+
 /// Flattens line breaks and tabs into single spaces so the widget always lays out on one line.
-fn single_line(content: &str) -> String {
+/// Text without flattened breaks is returned borrowed without allocating.
+fn single_line(content: Cow<'_, str>) -> Cow<'_, str> {
+    if !content.contains(is_flattened_break) {
+        return content;
+    }
     let mut result = String::with_capacity(content.len());
     let mut pending_space = false;
     for ch in content.chars() {
-        if matches!(
-            ch,
-            '\n' | '\r' | '\t' | '\u{000B}' | '\u{000C}' | '\u{2028}' | '\u{2029}'
-        ) {
+        if is_flattened_break(ch) {
             pending_space = !result.is_empty();
         } else {
             if pending_space {
@@ -60,7 +70,7 @@ fn single_line(content: &str) -> String {
             result.push(ch);
         }
     }
-    result
+    Cow::Owned(result)
 }
 
 fn measure(content: &str, size: f32, font: Font) -> Size {
@@ -113,7 +123,7 @@ fn truncate_to_width(content: &str, max_width: f32, measure: impl Fn(&str) -> f3
     best
 }
 
-impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText {
+impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText<'_> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -138,7 +148,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText {
         let max_width = limits.max().width;
         let state = tree.state.downcast_mut::<State>();
         let width_changed = (state.max_width - max_width).abs() >= 0.01;
-        if !state.ready || state.source != self.content || width_changed {
+        if !state.ready || state.source.as_str() != self.content.as_ref() || width_changed {
             let display = truncate_to_width(&self.content, max_width, |text| {
                 measure(text, self.size, self.font).width
             });
@@ -163,7 +173,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for EllipsisText {
                 });
             state.text_size = text_size;
             state.display = display;
-            state.source.clone_from(&self.content);
+            state.source.clear();
+            state.source.push_str(&self.content);
             state.max_width = max_width;
             state.ready = true;
         }
@@ -233,10 +244,17 @@ mod tests {
 
     #[test]
     fn single_line_collapses_line_breaks_and_tabs() {
-        assert_eq!(single_line("alpha\nbeta"), "alpha beta");
-        assert_eq!(single_line("alpha\r\n\nbeta\tgamma"), "alpha beta gamma");
-        assert_eq!(single_line("\n  alpha  \n"), "  alpha  ");
-        assert_eq!(single_line("中文\n描述"), "中文 描述");
+        let flatten = |text: &'static str| single_line(Cow::Borrowed(text)).into_owned();
+        assert_eq!(flatten("alpha\nbeta"), "alpha beta");
+        assert_eq!(flatten("alpha\r\n\nbeta\tgamma"), "alpha beta gamma");
+        assert_eq!(flatten("\n  alpha  \n"), "  alpha  ");
+        assert_eq!(flatten("中文\n描述"), "中文 描述");
+    }
+
+    #[test]
+    fn single_line_borrows_content_without_line_breaks() {
+        let borrowed = single_line(Cow::Borrowed("plain title"));
+        assert!(matches!(borrowed, Cow::Borrowed("plain title")));
     }
 
     #[test]

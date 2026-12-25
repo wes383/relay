@@ -13,13 +13,13 @@ use crate::theme::Palette;
 use crate::ui::controls::right_click_area;
 
 /// Wraps a task surface so right-clicking it opens the task context menu.
+/// Borrows the task id from the caller's data so row rendering does not clone it.
 pub(super) fn task_context_trigger<'a>(
-    task_id: &str,
+    task_id: &'a str,
     content: impl Into<Element<'a, Message>>,
 ) -> Element<'a, Message> {
-    let task_id = task_id.to_owned();
     right_click_area(content, move |position| Message::ContextMenuOpenTask {
-        task_id: task_id.clone(),
+        task_id: task_id.to_owned(),
         position,
     })
 }

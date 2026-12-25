@@ -1,5 +1,7 @@
 //! Task row body: title, metadata, and single-line description.
 
+use std::borrow::Cow;
+
 use iced::alignment::Vertical;
 use iced::font::Weight;
 use iced::widget::{container, row, text};
@@ -16,14 +18,14 @@ use crate::ui::icons::{Icon, icon};
 pub(super) const TITLE_SIZE: f32 = 13.5;
 pub(super) const META_SIZE: f32 = 11.5;
 pub(super) fn body_cell<'a>(
-    task: &Task,
-    view: &WorkspaceView<'_>,
+    task: &'a Task,
+    view: &WorkspaceView<'a>,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
     let title_color = if task.done { p.ink.c700 } else { p.ink.c950 };
     let title = container(ellipsis_text(
-        task.title.clone(),
+        task.title.as_str(),
         TITLE_SIZE,
         theme::font(Weight::Medium),
         title_color,
@@ -36,9 +38,9 @@ pub(super) fn body_cell<'a>(
         let mut list_parts: Vec<Element<'a, Message>> = Vec::new();
         if let Some(list) = view.lists_by_id.get(task.list_id.as_str()) {
             list_parts.push(icon(list.icon.icon(), 13.0, p.ink.c700));
-            list_parts.push(meta_text_owned(list.name.clone(), p));
+            list_parts.push(meta_text(Cow::Borrowed(list.name.as_str()), p));
         } else {
-            list_parts.push(meta_text_owned(m.common.uncategorized.to_owned(), p));
+            list_parts.push(meta_text(Cow::Borrowed(m.common.uncategorized), p));
         }
         meta_parts.push(
             row(list_parts)
@@ -53,7 +55,7 @@ pub(super) fn body_cell<'a>(
         meta_parts.push(
             row![
                 icon(Icon::ListChecks, 13.0, p.ink.c700),
-                meta_text_owned(progress, p),
+                meta_text(Cow::Owned(progress), p),
             ]
             .spacing(4.0)
             .align_y(Vertical::Center)
@@ -63,7 +65,7 @@ pub(super) fn body_cell<'a>(
     if !task.description.is_empty() {
         meta_parts.push(
             container(ellipsis_text(
-                task.description.clone(),
+                task.description.as_str(),
                 META_SIZE,
                 theme::font(Weight::Normal),
                 p.ink.c700,
@@ -94,7 +96,7 @@ pub(super) fn body_cell<'a>(
     iced::widget::column(body_parts).width(Length::Fill).into()
 }
 
-fn meta_text_owned<'a>(label: String, p: &Palette) -> Element<'a, Message> {
+fn meta_text<'a>(label: Cow<'a, str>, p: &Palette) -> Element<'a, Message> {
     text(label)
         .size(META_SIZE)
         .font(theme::font(Weight::Normal))

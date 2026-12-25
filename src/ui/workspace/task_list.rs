@@ -24,7 +24,7 @@ pub(super) fn is_empty_view(view: &WorkspaceView<'_>) -> bool {
 
 pub(super) fn task_list_body<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -37,7 +37,7 @@ pub(super) fn task_list_body<'a>(
 
 fn flat_list<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
@@ -70,7 +70,7 @@ fn flat_list<'a>(
 
 fn grouped_list<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,
@@ -95,8 +95,8 @@ fn grouped_list<'a>(
 
 fn task_group_section<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    group: &TaskGroupView<'_>,
+    view: &WorkspaceView<'a>,
+    group: &TaskGroupView<'a>,
     today_date: chrono::NaiveDate,
     m: &'static Messages,
     p: &Palette,

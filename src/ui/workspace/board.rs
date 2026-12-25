@@ -20,7 +20,7 @@ use crate::ui::controls::{page_scrollbar, scrollable_style, scrollbar};
 
 pub(super) fn board_body<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -62,8 +62,8 @@ pub(super) fn board_body<'a>(
 
 fn board_column<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
-    group: &TaskGroupView<'_>,
+    view: &WorkspaceView<'a>,
+    group: &TaskGroupView<'a>,
     column_width: f32,
     m: &'static Messages,
     p: &Palette,

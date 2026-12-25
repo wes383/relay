@@ -16,7 +16,7 @@ pub(super) const CHIP_HEIGHT: f32 = 20.0;
 
 pub(super) fn task_chip<'a>(
     ctx: &CalendarContext<'a>,
-    task: &Task,
+    task: &'a Task,
     width: Length,
     height: Length,
 ) -> Element<'a, Message> {
@@ -34,7 +34,7 @@ pub(super) fn task_chip<'a>(
         p.ink.c900
     };
     let title = container(ellipsis_text(
-        task.title.clone(),
+        task.title.as_str(),
         11.0,
         theme::font(Weight::Medium),
         title_color,
@@ -70,7 +70,7 @@ pub(super) fn task_chip<'a>(
 
 pub(super) fn timeline_block<'a>(
     ctx: &CalendarContext<'a>,
-    task: &Task,
+    task: &'a Task,
     show_time: bool,
 ) -> Element<'a, Message> {
     let p = ctx.p;
@@ -92,7 +92,7 @@ pub(super) fn timeline_block<'a>(
         p.ink.c950
     };
     let title: Element<'a, Message> = container(ellipsis_text(
-        task.title.clone(),
+        task.title.as_str(),
         11.0,
         theme::font(Weight::Medium),
         title_color,

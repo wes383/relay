@@ -1,6 +1,7 @@
 //! Calendar workspace body: shared context plus header and active view.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use iced::widget::{column, container, space};
 use iced::{Background, Element, Length};
@@ -42,9 +43,9 @@ pub struct CalendarContext<'a> {
     pub p: Palette,
     pub day_only: bool,
     pub mode: CalendarMode,
-    pub anchor: String,
-    tasks_by_date: HashMap<&'a str, Vec<&'a Task>>,
-    unscheduled: Vec<&'a Task>,
+    pub anchor: Rc<str>,
+    tasks_by_date: Rc<HashMap<&'a str, Vec<&'a Task>>>,
+    unscheduled: Rc<Vec<&'a Task>>,
 }
 
 impl<'a> CalendarContext<'a> {
@@ -52,6 +53,7 @@ impl<'a> CalendarContext<'a> {
         let day_only = view.is_today_view;
         let mode = app.active_calendar_mode(day_only);
         let anchor = app.effective_calendar_anchor(day_only).to_owned();
+        let anchor = Rc::from(anchor.as_str());
         let mut tasks_by_date: HashMap<&'a str, Vec<&'a Task>> = HashMap::new();
         let mut unscheduled = Vec::new();
         for task in view.scope_tasks.iter().copied() {
@@ -72,8 +74,8 @@ impl<'a> CalendarContext<'a> {
             day_only,
             mode,
             anchor,
-            tasks_by_date,
-            unscheduled,
+            tasks_by_date: Rc::new(tasks_by_date),
+            unscheduled: Rc::new(unscheduled),
         }
     }
 
@@ -84,9 +86,9 @@ impl<'a> CalendarContext<'a> {
             p,
             day_only: self.day_only,
             mode: self.mode,
-            anchor: self.anchor.clone(),
-            tasks_by_date: self.tasks_by_date.clone(),
-            unscheduled: self.unscheduled.clone(),
+            anchor: Rc::clone(&self.anchor),
+            tasks_by_date: Rc::clone(&self.tasks_by_date),
+            unscheduled: Rc::clone(&self.unscheduled),
         }
     }
 
@@ -98,7 +100,7 @@ impl<'a> CalendarContext<'a> {
     }
 
     pub fn unscheduled_tasks(&self) -> &[&'a Task] {
-        &self.unscheduled
+        self.unscheduled.as_slice()
     }
 
     pub fn is_today(&self, date_key: &str) -> bool {

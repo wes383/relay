@@ -53,7 +53,7 @@ pub(super) fn header<'a>(
         })
         .into(),
     );
-    if !ctx.day_only && ctx.anchor != app.today {
+    if !ctx.day_only && ctx.anchor.as_ref() != app.today.as_str() {
         left_items.push(today_button(ctx));
     }
     let left = row(left_items).spacing(0.0).align_y(Vertical::Center);

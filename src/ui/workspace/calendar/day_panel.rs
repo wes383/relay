@@ -21,14 +21,14 @@ use crate::ui::icons::{Icon, icon};
 
 pub(crate) fn calendar_day_panel<'a>(
     app: &'a RelayApp,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     p: &Palette,
 ) -> Element<'a, Message> {
     let Some(date_key) = app.calendar_day_panel_date() else {
         return space().width(Length::Fixed(0.0)).into();
     };
     let m = messages(app.settings.locale);
-    let mut tasks: Vec<&Task> = view
+    let mut tasks: Vec<&'a Task> = view
         .scope_tasks
         .iter()
         .copied()

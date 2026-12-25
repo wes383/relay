@@ -193,7 +193,7 @@ fn grid_base<'a>(p: &crate::theme::Palette, is_today: bool) -> Element<'a, Messa
 
 fn block_layer<'a>(
     ctx: &CalendarContext<'a>,
-    item: TimelineTask<'_>,
+    item: TimelineTask<'a>,
     is_week: bool,
 ) -> Element<'a, Message> {
     let top = (item.minutes as f32 / 60.0 * TIMELINE_HOUR_HEIGHT)
