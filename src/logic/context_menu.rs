@@ -27,6 +27,15 @@ pub struct MenuPoint {
     pub y: f32,
 }
 
+/// Shifts a window-space right-click point into the workspace overlay layer's
+/// coordinates; the workspace layers mount below the custom title bar.
+pub fn context_menu_anchor(cursor: (f32, f32), layer_top: f32) -> MenuPoint {
+    MenuPoint {
+        x: cursor.0,
+        y: cursor.1 - layer_top,
+    }
+}
+
 /// Places a context menu at the cursor and shifts it inside the viewport.
 pub fn context_menu_position(
     cursor: (f32, f32),

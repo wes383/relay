@@ -4,6 +4,11 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 10 — context menu cursor anchoring fix
+
+- [x] Right-click context menus now open with their top-left corner on the pointer instead of 38 px below it: `RightClickArea` reports window-space `cursor.position()` while the `OverlayLayer::ContextMenu` layer is mounted inside the workspace below the 38 px custom title bar, so the menu node was translated by an extra `TITLEBAR_HEIGHT`. `src/logic/context_menu.rs::context_menu_anchor` converts the window-space anchor into workspace-layer coordinates, and `src/ui/workspace/context_menu/mod.rs` applies it before passing the anchor to `context_menu_layer` (task and list menus); submenus follow the corrected main panel and the 8 px viewport clamp now measures against the real window edges. 3 new pure geometry tests in `src/logic/tests/context_menu.rs`.
+- [x] Verification: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` (default and `--features gallery`), `cargo test --all-targets` (340 lib + 38 integration passed) and `cargo test --features gallery --all-targets` (341 lib + 38 integration passed), `python -B scripts/check_file_lines.py` (344 files, max 295 lines), and `python -B -m unittest discover -s scripts -p "test_*.py"` (24 tests) all pass.
+
 ### Hardening slice 9 — documentation alignment and final release/screenshot acceptance
 
 - [x] `README.md` rewritten for the current codebase (previously described the Stage 0 spike and referenced deleted `src/view.rs` / `src/cards.rs` / `src/styles.rs` / `src/theme.rs` and `[spike]` stdout traces): current status, prerequisites, run commands (workspace release/debug, `tiny-skia` renderer override, `--features gallery` Gallery, `--screenshot` harness), `%APPDATA%\Relay\state.json` persistence and non-destructive recovery behavior, full Rust/Python/visual/vendor verification commands, CI pointer, and accurate module layout.

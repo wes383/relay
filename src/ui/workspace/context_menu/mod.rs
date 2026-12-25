@@ -4,9 +4,11 @@ mod items;
 mod list_menu;
 mod task_menu;
 
-use iced::Element;
+use iced::{Element, Point};
 
 use crate::app::{ContextMenuTarget, Message, RelayApp};
+use crate::logic::context_menu::context_menu_anchor;
+use crate::logic::titlebar::TITLEBAR_HEIGHT;
 use crate::strings::messages;
 use crate::theme::Palette;
 use crate::ui::controls::right_click_area;
@@ -42,6 +44,10 @@ pub(super) fn context_menu_layer<'a>(
     let state = app.context_menu()?;
     let motion = app.context_menu_motion();
     let m = messages(app.settings.locale);
+    // Cursor positions arrive in window space, while this layer starts below
+    // the custom title bar; convert so the menu lands on the pointer.
+    let anchor = context_menu_anchor((state.position.x, state.position.y), TITLEBAR_HEIGHT);
+    let anchor = Point::new(anchor.x, anchor.y);
     match &state.target {
         ContextMenuTarget::Task(task_id) => {
             let task = app.data.tasks.iter().find(|task| &task.id == task_id)?;
@@ -49,7 +55,7 @@ pub(super) fn context_menu_layer<'a>(
             Some(crate::ui::overlay::context_menu_layer(
                 built.menu,
                 built.submenu,
-                state.position,
+                anchor,
                 built.submenu_offset,
                 Message::ContextMenuClose,
                 motion.progress,
@@ -61,7 +67,7 @@ pub(super) fn context_menu_layer<'a>(
             Some(crate::ui::overlay::context_menu_layer(
                 menu,
                 None,
-                state.position,
+                anchor,
                 0.0,
                 Message::ContextMenuClose,
                 motion.progress,

@@ -1,8 +1,48 @@
 use crate::logic::context_menu::{
     CONTEXT_MENU_MARGIN, LIST_MENU_HEIGHT, LIST_MENU_WIDTH, LIST_SUBMENU_WIDTH,
     MOVE_SUBMENU_OFFSET, MenuPoint, PRIORITY_SUBMENU_OFFSET, PRIORITY_SUBMENU_WIDTH, SUBMENU_GAP,
-    TASK_MENU_HEIGHT, TASK_MENU_WIDTH, context_menu_position, submenu_position,
+    TASK_MENU_HEIGHT, TASK_MENU_WIDTH, context_menu_anchor, context_menu_position,
+    submenu_position,
 };
+use crate::logic::titlebar::TITLEBAR_HEIGHT;
+
+#[test]
+fn window_cursor_shifts_into_the_workspace_layer_space() {
+    let anchor = context_menu_anchor((300.0, 220.0), TITLEBAR_HEIGHT);
+    assert_eq!(anchor.x, 300.0);
+    assert_eq!(anchor.y, 220.0 - TITLEBAR_HEIGHT);
+}
+
+#[test]
+fn menu_top_left_lands_on_the_window_cursor() {
+    let window = (1200.0, 800.0);
+    let layer = (window.0, window.1 - TITLEBAR_HEIGHT);
+    let anchor = context_menu_anchor((300.0, 220.0), TITLEBAR_HEIGHT);
+    let position = context_menu_position(
+        (anchor.x, anchor.y),
+        (TASK_MENU_WIDTH, TASK_MENU_HEIGHT),
+        layer,
+    );
+    assert_eq!(position.x, 300.0);
+    assert_eq!(position.y + TITLEBAR_HEIGHT, 220.0);
+}
+
+#[test]
+fn shifted_anchor_still_clamps_to_window_margins() {
+    let window = (1200.0, 800.0);
+    let layer = (window.0, window.1 - TITLEBAR_HEIGHT);
+    let anchor = context_menu_anchor((1150.0, 760.0), TITLEBAR_HEIGHT);
+    let position = context_menu_position(
+        (anchor.x, anchor.y),
+        (TASK_MENU_WIDTH, TASK_MENU_HEIGHT),
+        layer,
+    );
+    assert_eq!(position.x, 1200.0 - TASK_MENU_WIDTH - CONTEXT_MENU_MARGIN);
+    assert_eq!(
+        position.y + TITLEBAR_HEIGHT,
+        800.0 - TASK_MENU_HEIGHT - CONTEXT_MENU_MARGIN
+    );
+}
 
 #[test]
 fn opens_at_cursor_when_there_is_room() {
