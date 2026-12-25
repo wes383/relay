@@ -8,6 +8,18 @@ pub const TITLEBAR_HEIGHT: f32 = 38.0;
 pub const RESIZE_EDGE_PX: f32 = 4.0;
 pub const RESIZE_CORNER_PX: f32 = 12.0;
 
+/// Converts a window-space pointer point into the workspace overlay layers'
+/// coordinate space, which starts below the custom title bar.
+pub fn workspace_layer_point(x: f32, y: f32) -> (f32, f32) {
+    (x, y - TITLEBAR_HEIGHT)
+}
+
+/// Height available to the workspace overlay layers inside a window of
+/// `window_height`.
+pub fn workspace_layer_height(window_height: f32) -> f32 {
+    (window_height - TITLEBAR_HEIGHT).max(0.0)
+}
+
 pub fn context_label<'a>(
     settings_open: bool,
     settings_title: &'static str,

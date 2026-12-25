@@ -7,13 +7,13 @@ use iced::{Element, Event, Length, Point, Rectangle, Size, Theme, Vector};
 pub struct PointerArea<'a, Message> {
     content: Element<'a, Message>,
     dragging: bool,
-    on_press: Box<dyn Fn(Point, Point) -> Message + 'a>,
+    on_press: Box<dyn Fn(Point, Point, f32) -> Message + 'a>,
 }
 
 pub fn pointer_area<'a, Message: 'a>(
     content: impl Into<Element<'a, Message>>,
     dragging: bool,
-    on_press: impl Fn(Point, Point) -> Message + 'a,
+    on_press: impl Fn(Point, Point, f32) -> Message + 'a,
 ) -> Element<'a, Message> {
     Element::new(PointerArea {
         content: content.into(),
@@ -88,7 +88,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PointerArea<'_, Message
         {
             let bounds = layout.bounds();
             let local = Point::new(position.x - bounds.x, position.y - bounds.y);
-            shell.publish((self.on_press)(position, local));
+            shell.publish((self.on_press)(position, local, bounds.width));
             shell.capture_event();
         }
     }

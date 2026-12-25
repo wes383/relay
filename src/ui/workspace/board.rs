@@ -177,13 +177,19 @@ pub(super) fn drag_preview_layer<'a>(
     let width = layout::board_card_width(app.window_width());
     let preview = preview_card(app, view, task, m, p, width);
     let (canvas_w, canvas_h) = preview_canvas_size(app, view, task, m, p, width);
+    // Pointer positions are window-space, while this layer starts below the
+    // custom title bar; convert so the card stays anchored to the grab point.
+    let (layer_x, layer_y) = crate::logic::titlebar::workspace_layer_point(cursor.x, cursor.y);
     let origin = crate::logic::drag::clamp_preview_origin(
         crate::logic::drag::Point2::new(
-            cursor.x - offset.x - PREVIEW_MARGIN_X,
-            cursor.y - offset.y - PREVIEW_MARGIN_TOP,
+            layer_x - offset.x - PREVIEW_MARGIN_X,
+            layer_y - offset.y - PREVIEW_MARGIN_TOP,
         ),
         crate::logic::drag::Point2::new(canvas_w, canvas_h),
-        crate::logic::drag::Point2::new(app.window_width(), app.window_height()),
+        crate::logic::drag::Point2::new(
+            app.window_width(),
+            crate::logic::titlebar::workspace_layer_height(app.window_height()),
+        ),
     );
     let (x, y) = (origin.x, origin.y);
     let layer = container(

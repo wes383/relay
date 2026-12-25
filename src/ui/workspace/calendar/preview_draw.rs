@@ -7,10 +7,11 @@ use iced::font::Weight;
 use iced::widget::canvas::{Frame, Path, Text as CanvasText};
 use iced::{Color, Point, Size};
 
-use super::preview::{CARD_HEIGHT, CARD_WIDTH, MARGIN_TOP, MARGIN_X};
+use super::preview::{CARD_HEIGHT, MARGIN_TOP, MARGIN_X};
 use crate::theme;
 pub(super) fn draw_soft_shadow(
     frame: &mut Frame,
+    card_width: f32,
     spread: f32,
     offset_y: f32,
     blur_extent: f32,
@@ -28,7 +29,7 @@ pub(super) fn draw_soft_shadow(
         let inset = spread - expand;
         let path = Path::rounded_rectangle(
             Point::new(origin.x + inset, origin.y + offset_y + inset),
-            Size::new(CARD_WIDTH - 2.0 * inset, CARD_HEIGHT - 2.0 * inset),
+            Size::new(card_width - 2.0 * inset, CARD_HEIGHT - 2.0 * inset),
             Radius::from((10.0 - inset).max(0.0)),
         );
         frame.fill(&path, theme::shadow::shadow_ink(alpha));

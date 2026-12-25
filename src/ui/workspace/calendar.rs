@@ -123,12 +123,6 @@ pub(super) fn calendar_body<'a>(
         .into()
 }
 
-pub(super) fn drag_preview_offset(local: iced::Point) -> iced::Point {
-    let x = local.x.clamp(16.0, (preview::CARD_WIDTH - 24.0).max(16.0));
-    let y = local.y.clamp(12.0, (preview::CARD_HEIGHT - 18.0).max(12.0));
-    iced::Point::new(x, y)
-}
-
 pub(super) fn calendar_divider<'a>(p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     container(space())

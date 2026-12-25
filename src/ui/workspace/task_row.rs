@@ -117,12 +117,8 @@ fn task_row_inner<'a>(
             p,
             app.calendar_drag_active(),
             ROW_RADIUS,
-            move |cursor, local| {
-                Message::CalendarTaskPressed(
-                    press_id.clone(),
-                    cursor,
-                    super::calendar::drag_preview_offset(local),
-                )
+            move |cursor, local, width| {
+                Message::CalendarTaskPressed(press_id.clone(), cursor, local, width)
             },
         )
     } else {

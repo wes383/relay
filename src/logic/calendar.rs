@@ -27,6 +27,20 @@ pub enum CalendarMode {
     Day,
 }
 
+/// Web minimum width (`min-w-[210px]`) of the floating calendar drag card.
+pub const PREVIEW_MIN_WIDTH: f32 = 210.0;
+
+/// The floating drag card matches the dragged item's own width so wide
+/// day-view blocks stay as wide as their source, without shrinking below the
+/// Web 210 px minimum.
+pub fn preview_card_width(source_width: f32) -> f32 {
+    if source_width.is_finite() {
+        source_width.max(PREVIEW_MIN_WIDTH)
+    } else {
+        PREVIEW_MIN_WIDTH
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MonthDay {
     pub date_key: String,

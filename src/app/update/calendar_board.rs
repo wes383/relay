@@ -63,8 +63,8 @@ impl RelayApp {
                 }
                 Task::none()
             }
-            Message::CalendarTaskPressed(task_id, cursor, local) => {
-                self.begin_calendar_drag(&task_id, cursor, local);
+            Message::CalendarTaskPressed(task_id, cursor, local, width) => {
+                self.begin_calendar_drag(&task_id, cursor, local, width);
                 Task::none()
             }
             Message::CalendarHover(region, local_y) => {

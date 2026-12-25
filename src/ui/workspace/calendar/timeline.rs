@@ -126,10 +126,14 @@ fn timed_column<'a>(
         .width(Length::Fill)
         .height(Length::Fixed(TIMELINE_HEIGHT));
     let date = date_key.to_owned();
-    let area = pointer_area(column, ctx.app.calendar_drag_active(), move |_, local| {
-        let due_time = timeline_time_from_y(local.y);
-        Message::CalendarCreateAt(date.clone(), Some(due_time))
-    });
+    let area = pointer_area(
+        column,
+        ctx.app.calendar_drag_active(),
+        move |_, local, _| {
+            let due_time = timeline_time_from_y(local.y);
+            Message::CalendarCreateAt(date.clone(), Some(due_time))
+        },
+    );
     let area: Element<'a, Message> = container(area)
         .width(Length::Fill)
         .height(Length::Fixed(TIMELINE_HEIGHT))

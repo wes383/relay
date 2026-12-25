@@ -135,7 +135,7 @@ pub enum Message {
     CalendarUnscheduledClose,
     CalendarTaskHover(String),
     CalendarTaskHoverExit(String),
-    CalendarTaskPressed(String, iced::Point, iced::Point),
+    CalendarTaskPressed(String, iced::Point, iced::Point, f32),
     CalendarHover(CalendarHoverRegion, f32),
     CalendarHoverExit(CalendarHoverRegion),
     CalendarNowTick,

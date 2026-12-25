@@ -34,6 +34,7 @@ pub(super) struct CalendarDrag {
     start_cursor: Point,
     pub(super) cursor: Point,
     pub(super) offset: Point,
+    pub(super) source_width: f32,
     pub(super) dragging: bool,
     hover_region: Option<CalendarHoverRegion>,
     pub(super) drop_target: Option<CalendarDropTarget>,
@@ -176,7 +177,13 @@ impl RelayApp {
 
     // ---- calendar drag -------------------------------------------------
 
-    pub(super) fn begin_calendar_drag(&mut self, task_id: &str, cursor: Point, offset: Point) {
+    pub(super) fn begin_calendar_drag(
+        &mut self,
+        task_id: &str,
+        cursor: Point,
+        offset: Point,
+        source_width: f32,
+    ) {
         if self.any_drag_session_active() {
             return;
         }
@@ -195,6 +202,7 @@ impl RelayApp {
             start_cursor: cursor,
             cursor,
             offset,
+            source_width,
             dragging: false,
             hover_region: None,
             drop_target: None,

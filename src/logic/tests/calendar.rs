@@ -1,9 +1,9 @@
 use crate::logic::calendar::{
     CalendarCellKind, CalendarDropTarget, CalendarDropTime, CalendarMode, drop_calendar_task,
     focus_minutes, format_timeline_time, layout_timeline_tasks, month_task_limits, month_weeks,
-    parse_timeline_time, resolve_calendar_date_drop, resolve_calendar_unscheduled_drop,
-    shift_anchor, shift_month_anchor, snap_timeline_minutes, timeline_days, timeline_scroll_top,
-    timeline_time_from_y, week_days,
+    parse_timeline_time, preview_card_width, resolve_calendar_date_drop,
+    resolve_calendar_unscheduled_drop, shift_anchor, shift_month_anchor, snap_timeline_minutes,
+    timeline_days, timeline_scroll_top, timeline_time_from_y, week_days,
 };
 use crate::logic::week_start::WeekStart;
 use crate::logic::workspace_data::{Task, TaskPriority};
@@ -236,4 +236,13 @@ fn unscheduled_drop_clears_due_fields() {
     let update = drop_calendar_task(&CalendarDropTarget::Unscheduled);
     assert_eq!(update.due_date, Some(None));
     assert_eq!(update.due_time, None);
+}
+
+#[test]
+fn preview_card_width_follows_wide_sources_with_210_px_minimum() {
+    assert_eq!(preview_card_width(120.0), 210.0);
+    assert_eq!(preview_card_width(210.0), 210.0);
+    assert_eq!(preview_card_width(860.0), 860.0);
+    assert_eq!(preview_card_width(f32::NAN), 210.0);
+    assert_eq!(preview_card_width(f32::INFINITY), 210.0);
 }

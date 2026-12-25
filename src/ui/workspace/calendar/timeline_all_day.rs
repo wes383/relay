@@ -123,7 +123,7 @@ fn all_day_cell<'a>(
             ..container::Style::default()
         });
     let date = date_key.to_owned();
-    let area = pointer_area(content, ctx.app.calendar_drag_active(), move |_, _| {
+    let area = pointer_area(content, ctx.app.calendar_drag_active(), move |_, _, _| {
         Message::CalendarCreateAt(date.clone(), None)
     });
     let area: Element<'a, Message> = container(area)

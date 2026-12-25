@@ -115,9 +115,14 @@ impl RelayApp {
             .map(|drag| drag.task_id.as_str())
     }
 
-    pub fn calendar_drag_preview(&self) -> Option<(&str, iced::Point, iced::Point)> {
+    pub fn calendar_drag_preview(&self) -> Option<(&str, iced::Point, iced::Point, f32)> {
         let drag = self.calendar_drag.as_ref().filter(|drag| drag.dragging)?;
-        Some((drag.task_id.as_str(), drag.cursor, drag.offset))
+        Some((
+            drag.task_id.as_str(),
+            drag.cursor,
+            drag.offset,
+            drag.source_width,
+        ))
     }
 
     pub fn calendar_drop_target(&self) -> Option<&CalendarDropTarget> {

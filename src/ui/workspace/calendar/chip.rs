@@ -62,8 +62,8 @@ pub(super) fn task_chip<'a>(
         .on_enter(Message::CalendarTaskHover(hover_id))
         .on_exit(Message::CalendarTaskHoverExit(exit_id));
     let surface: Element<'a, Message> =
-        pointer_area(hovered_area, dragging, move |cursor, local| {
-            Message::CalendarTaskPressed(press_id.clone(), cursor, local)
+        pointer_area(hovered_area, dragging, move |cursor, local, width| {
+            Message::CalendarTaskPressed(press_id.clone(), cursor, local, width)
         });
     super::super::context_menu::task_context_trigger(&task.id, surface)
 }
@@ -136,8 +136,8 @@ pub(super) fn timeline_block<'a>(
         .on_enter(Message::CalendarTaskHover(hover_id))
         .on_exit(Message::CalendarTaskHoverExit(exit_id));
     let surface: Element<'a, Message> =
-        pointer_area(hovered_area, dragging, move |cursor, local| {
-            Message::CalendarTaskPressed(press_id.clone(), cursor, local)
+        pointer_area(hovered_area, dragging, move |cursor, local, width| {
+            Message::CalendarTaskPressed(press_id.clone(), cursor, local, width)
         });
     super::super::context_menu::task_context_trigger(&task.id, surface)
 }

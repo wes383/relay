@@ -8,9 +8,10 @@ use iced::{Color, Element, Length, Point, Rectangle, Size, Theme, Vector};
 
 use super::preview_draw::{draw_soft_shadow, draw_text};
 use crate::app::{Message, RelayApp};
-use crate::logic::calendar::{CalendarDropTarget, CalendarDropTime};
+use crate::logic::calendar::{CalendarDropTarget, CalendarDropTime, preview_card_width};
 use crate::logic::date_format::{DateMonthStyle, format_date_with_optional_year};
 use crate::logic::time_format::format_time_value;
+use crate::logic::titlebar::{workspace_layer_height, workspace_layer_point};
 use crate::logic::workspace_data::{Task, TaskPriority};
 use crate::logic::workspace_view::WorkspaceView;
 use crate::strings::Messages;
@@ -21,7 +22,6 @@ pub(super) const MARGIN_X: f32 = 32.0;
 pub(super) const MARGIN_TOP: f32 = 16.0;
 const MARGIN_BOTTOM: f32 = 46.0;
 const CARD_PAD_X: f32 = 10.0;
-pub(super) const CARD_WIDTH: f32 = 210.0;
 pub(super) const CARD_HEIGHT: f32 = 55.0;
 const TITLE_TOP: f32 = 8.0;
 const META_TOP: f32 = 27.0;
@@ -32,25 +32,32 @@ pub(super) fn drag_preview_layer<'a>(
     view: &WorkspaceView<'_>,
     p: &Palette,
 ) -> Option<Element<'a, Message>> {
-    let (task_id, cursor, offset) = app.calendar_drag_preview()?;
+    let (task_id, cursor, offset, source_width) = app.calendar_drag_preview()?;
     let task: &Task = view
         .scope_tasks
         .iter()
         .copied()
         .find(|task| task.id == task_id)?;
     let m = crate::strings::messages(app.settings.locale);
-    let preview = Preview::new(app, view, task, m, p);
+    let card_width = preview_card_width(source_width);
+    let preview = Preview::new(app, view, task, m, p, card_width);
     let (canvas_w, canvas_h) = (
-        CARD_WIDTH + 2.0 * MARGIN_X,
+        card_width + 2.0 * MARGIN_X,
         CARD_HEIGHT + MARGIN_TOP + MARGIN_BOTTOM,
     );
+    // Pointer positions are window-space, while this layer starts below the
+    // custom title bar; convert so the card stays anchored to the grab point.
+    let (layer_x, layer_y) = workspace_layer_point(cursor.x, cursor.y);
     let origin = crate::logic::drag::clamp_preview_origin(
         crate::logic::drag::Point2::new(
-            cursor.x - offset.x - MARGIN_X,
-            cursor.y - offset.y - MARGIN_TOP,
+            layer_x - offset.x - MARGIN_X,
+            layer_y - offset.y - MARGIN_TOP,
         ),
         crate::logic::drag::Point2::new(canvas_w, canvas_h),
-        crate::logic::drag::Point2::new(app.window_width(), app.window_height()),
+        crate::logic::drag::Point2::new(
+            app.window_width(),
+            workspace_layer_height(app.window_height()),
+        ),
     );
     let (x, y) = (origin.x, origin.y);
     let canvas = Canvas::new(preview)
@@ -78,6 +85,7 @@ struct Preview {
     trailing: Option<(String, bool)>,
     background: Color,
     palette: Palette,
+    width: f32,
 }
 
 impl Preview {
@@ -87,8 +95,9 @@ impl Preview {
         task: &Task,
         m: &'static Messages,
         p: &Palette,
+        width: f32,
     ) -> Self {
-        let content_width = CARD_WIDTH - 2.0 * CARD_PAD_X;
+        let content_width = width - 2.0 * CARD_PAD_X;
         let title = truncate_line(&flatten(&task.title), content_width, 12.0);
         let list_label = view
             .lists_by_id
@@ -118,6 +127,7 @@ impl Preview {
             trailing: trailing_text.map(|label| (label, prominent)),
             background,
             palette: *p,
+            width,
         }
     }
 
@@ -127,8 +137,8 @@ impl Preview {
         } else {
             (0.26, 0.10)
         };
-        draw_soft_shadow(frame, 12.0, 16.0, 26.0, ambient, 36);
-        draw_soft_shadow(frame, 4.0, 3.0, 6.0, contact, 16);
+        draw_soft_shadow(frame, self.width, 12.0, 16.0, 26.0, ambient, 36);
+        draw_soft_shadow(frame, self.width, 4.0, 3.0, 6.0, contact, 16);
     }
 }
 
@@ -208,7 +218,7 @@ impl canvas::Program<Message> for Preview {
     ) -> Vec<Geometry> {
         let mut frame = Frame::new(renderer, bounds.size());
         let origin = Point::new(MARGIN_X, MARGIN_TOP);
-        let center = Point::new(origin.x + CARD_WIDTH / 2.0, origin.y + CARD_HEIGHT / 2.0);
+        let center = Point::new(origin.x + self.width / 2.0, origin.y + CARD_HEIGHT / 2.0);
         frame.with_save(|frame| {
             frame.translate(Vector::new(center.x, center.y));
             frame.rotate(TILT_DEGREES.to_radians());
@@ -216,7 +226,7 @@ impl canvas::Program<Message> for Preview {
             self.draw_shadow(frame);
             let card = Path::rounded_rectangle(
                 Point::new(origin.x + 0.5, origin.y + 0.5),
-                Size::new(CARD_WIDTH - 1.0, CARD_HEIGHT - 1.0),
+                Size::new(self.width - 1.0, CARD_HEIGHT - 1.0),
                 Radius::from(9.5),
             );
             frame.fill(&card, self.background);
@@ -236,7 +246,7 @@ impl canvas::Program<Message> for Preview {
                 Weight::Medium,
                 self.palette.ink.c950,
                 iced_text::Alignment::Left,
-                CARD_WIDTH,
+                self.width,
             );
             draw_text(
                 frame,
@@ -247,13 +257,13 @@ impl canvas::Program<Message> for Preview {
                 Weight::Normal,
                 self.palette.ink.c700,
                 iced_text::Alignment::Left,
-                CARD_WIDTH,
+                self.width,
             );
             if let Some((label, prominent)) = &self.trailing {
                 draw_text(
                     frame,
                     label,
-                    Point::new(origin.x + CARD_WIDTH - CARD_PAD_X, origin.y + META_TOP),
+                    Point::new(origin.x + self.width - CARD_PAD_X, origin.y + META_TOP),
                     10.5,
                     1.3,
                     if *prominent {
@@ -267,7 +277,7 @@ impl canvas::Program<Message> for Preview {
                         self.palette.ink.c700
                     },
                     iced_text::Alignment::Right,
-                    CARD_WIDTH,
+                    self.width,
                 );
             }
         });

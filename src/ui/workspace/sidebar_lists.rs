@@ -194,7 +194,7 @@ fn list_row<'a>(
         dragging_active,
         focus_visible,
         8.0,
-        move |cursor, _local| Message::ListRowPressed(press_id.clone(), row_pitch, cursor),
+        move |cursor, _local, _width| Message::ListRowPressed(press_id.clone(), row_pitch, cursor),
     );
 
     let count_content: Element<'a, Message> = if chrome.count {

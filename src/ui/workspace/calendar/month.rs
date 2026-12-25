@@ -176,7 +176,7 @@ fn month_day_cell<'a>(
         .padding(6.0)
         .spacing(4.0);
     let press_date = date_key.clone();
-    let area = pointer_area(content, ctx.app.calendar_drag_active(), move |_, _| {
+    let area = pointer_area(content, ctx.app.calendar_drag_active(), move |_, _, _| {
         Message::CalendarCreateAt(press_date.clone(), None)
     });
     let content: Element<'a, Message> = container(area)

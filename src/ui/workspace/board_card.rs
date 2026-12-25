@@ -63,7 +63,7 @@ pub(super) fn board_card<'a>(
         card
     };
     let task_id = task.id.clone();
-    let surface: Element<'a, Message> = pointer_area(faded, dragging, move |cursor, local| {
+    let surface: Element<'a, Message> = pointer_area(faded, dragging, move |cursor, local, _| {
         Message::BoardCardPressed(task_id.clone(), cursor, local)
     });
     super::context_menu::task_context_trigger(&task.id, surface)

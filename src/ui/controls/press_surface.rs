@@ -24,7 +24,7 @@ pub struct PressSurface<'a> {
     content_hover_text_color: Option<Color>,
     drag_cursor: mouse::Interaction,
     suppress_hover_while_dragging: bool,
-    on_press: Box<dyn Fn(Point, Point) -> Message + 'a>,
+    on_press: Box<dyn Fn(Point, Point, f32) -> Message + 'a>,
 }
 
 #[derive(Default)]
@@ -39,7 +39,7 @@ pub fn press_surface<'a>(
     palette: &Palette,
     dragging: bool,
     radius: f32,
-    on_press: impl Fn(Point, Point) -> Message + 'a,
+    on_press: impl Fn(Point, Point, f32) -> Message + 'a,
 ) -> Element<'a, Message> {
     Element::new(PressSurface {
         content: content.into(),
@@ -66,7 +66,7 @@ pub fn sidebar_row_surface<'a>(
     dragging: bool,
     focus_ring: bool,
     radius: f32,
-    on_press: impl Fn(Point, Point) -> Message + 'a,
+    on_press: impl Fn(Point, Point, f32) -> Message + 'a,
 ) -> Element<'a, Message> {
     Element::new(PressSurface {
         content: content.into(),
@@ -166,7 +166,7 @@ impl Widget<Message, Theme, iced::Renderer> for PressSurface<'_> {
         {
             let bounds = layout.bounds();
             let local = Point::new(position.x - bounds.x, position.y - bounds.y);
-            shell.publish((self.on_press)(position, local));
+            shell.publish((self.on_press)(position, local, bounds.width));
             shell.capture_event();
         }
     }
