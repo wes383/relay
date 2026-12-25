@@ -3,7 +3,9 @@
 pub const SIDEBAR_MIN_WIDTH: u16 = 208;
 pub const SIDEBAR_MAX_WIDTH: u16 = 340;
 pub const SIDEBAR_DEFAULT_WIDTH: u16 = 224;
-pub const SIDEBAR_COLLAPSED_WIDTH: u16 = 48;
+/// Collapsing the desktop sidebar hides it entirely (no icon rail), so it
+/// occupies no horizontal space; expansion uses the title bar toggle.
+pub const SIDEBAR_COLLAPSED_WIDTH: u16 = 0;
 /// Web `SIDEBAR_DRAG_TOGGLE_THRESHOLD`: overdrag distance that toggles collapse.
 pub const SIDEBAR_DRAG_TOGGLE_THRESHOLD: f32 = 64.0;
 
@@ -198,8 +200,8 @@ pub enum SidebarOverdrag {
 }
 
 /// Sidebar overdrag toggles, matching Web `ResizeHandle.onOverdrag`:
-/// dragging a collapsed rail 64 px right expands it, and dragging from the
-/// minimum expanded width 64 px left collapses it.
+/// dragging from the minimum expanded width 64 px left collapses the sidebar,
+/// and a collapsed sidebar overdragged 64 px right expands it.
 pub fn sidebar_overdrag(
     collapsed: bool,
     start_width: u16,

@@ -113,7 +113,7 @@ pub(super) fn window_control_button<'a>(
     let body = container(glyph).center(Length::Fill);
     let button = iced_button(body)
         .width(Length::Fixed(CAPTION_WIDTH))
-        .height(Length::Fixed(TITLEBAR_HEIGHT - 1.0))
+        .height(Length::Fixed(TITLEBAR_HEIGHT))
         .padding(0)
         .on_press(message)
         .style(move |_, status| {

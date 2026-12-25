@@ -15,7 +15,6 @@ use crate::app::Message;
 pub enum RevealAnchor {
     Left,
     Right,
-    Center,
 }
 
 pub struct RevealWidth<'a> {
@@ -88,7 +87,6 @@ impl Widget<Message, Theme, iced::Renderer> for RevealWidth<'_> {
         let offset_x = match self.anchor {
             RevealAnchor::Left => 0.0,
             RevealAnchor::Right => visible_width - full.width,
-            RevealAnchor::Center => (visible_width - full.width) / 2.0,
         };
         let child = child.move_to(Point::new(offset_x, 0.0));
         layout::Node::with_children(Size::new(visible_width, full.height), vec![child])

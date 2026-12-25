@@ -77,7 +77,7 @@ fn panel_widths_clamp_to_configured_ranges() {
     assert_eq!(clamp_inspector_width(100), INSPECTOR_MIN_WIDTH);
     assert_eq!(clamp_inspector_width(400), 400);
     assert_eq!(clamp_inspector_width(999), INSPECTOR_MAX_WIDTH);
-    assert_eq!(effective_sidebar_width(true, 999), 48.0);
+    assert_eq!(effective_sidebar_width(true, 999), 0.0);
     assert_eq!(effective_sidebar_width(false, 260), 260.0);
     assert_eq!(effective_sidebar_width(false, 999), 340.0);
 }
@@ -86,7 +86,7 @@ fn panel_widths_clamp_to_configured_ranges() {
 fn content_panel_width_accounts_for_chrome_sidebar_and_inspector() {
     assert_eq!(content_panel_width(1440.0, false, 224, None), 1204.0);
     assert_eq!(content_panel_width(1440.0, false, 224, Some(336)), 868.0);
-    assert_eq!(content_panel_width(1280.0, true, 224, Some(336)), 884.0);
+    assert_eq!(content_panel_width(1280.0, true, 224, Some(336)), 932.0);
     // Inspector is not docked below the desktop breakpoint.
     assert_eq!(content_panel_width(1100.0, false, 224, Some(336)), 864.0);
     // Narrow tier hides the sidebar and uses 8 px outer padding + 2 px border.

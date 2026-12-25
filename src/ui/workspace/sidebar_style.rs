@@ -110,33 +110,3 @@ pub(super) fn sidebar_item_style(
         }
     }
 }
-
-pub(super) fn rail_item_style(
-    p: Palette,
-    active: bool,
-) -> impl Fn(&iced::Theme, iced::widget::button::Status) -> iced::widget::button::Style {
-    move |_, status| {
-        let hovered = matches!(
-            status,
-            iced::widget::button::Status::Hovered | iced::widget::button::Status::Pressed
-        );
-        let background = if active {
-            p.ink.c250
-        } else if hovered {
-            p.ink.c200
-        } else {
-            iced::Color::TRANSPARENT
-        };
-        iced::widget::button::Style {
-            background: Some(Background::Color(background)),
-            text_color: if active || hovered {
-                p.ink.c950
-            } else {
-                p.ink.c700
-            },
-            border: Border::default().rounded(8.0),
-            shadow: iced::Shadow::default(),
-            snap: true,
-        }
-    }
-}

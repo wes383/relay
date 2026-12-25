@@ -1,4 +1,5 @@
-//! Sidebar shell: width reveal between the expanded body and collapsed rail.
+//! Sidebar shell: width reveal between the expanded body and the fully hidden
+//! collapsed state (no icon rail).
 
 use iced::alignment::Vertical;
 use iced::font::Weight;
@@ -7,7 +8,6 @@ use iced::{Element, Length, Padding};
 
 use super::sidebar_header::{new_task_button, new_task_row, top_actions};
 use super::sidebar_lists::{lists_header, lists_scroll};
-use super::sidebar_rail::sidebar_rail;
 use super::sidebar_style::sidebar_item_style;
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::{self, ResizeTarget};
@@ -20,32 +20,15 @@ use crate::ui::icons::{Icon, icon_inherit};
 
 pub(super) fn sidebar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
     let progress = app.sidebar_panel_progress();
-    let collapsed_width = f32::from(layout::SIDEBAR_COLLAPSED_WIDTH);
     let expanded_width = f32::from(layout::clamp_sidebar_width(app.layout.sidebar_width));
-    let (body, anchor) = if app.layout.sidebar_collapsed {
-        (
-            container(sidebar_rail(app, p))
-                .width(Length::Fixed(collapsed_width))
-                .height(Length::Fill)
-                .padding(Padding {
-                    top: 10.0,
-                    ..Padding::ZERO
-                }),
-            RevealAnchor::Center,
-        )
-    } else {
-        (
-            container(sidebar_body(app, p, false))
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .padding(Padding {
-                    top: 10.0,
-                    ..Padding::ZERO
-                }),
-            RevealAnchor::Left,
-        )
-    };
-    let reveal = reveal_width(body, collapsed_width, expanded_width, progress, anchor);
+    let body = container(sidebar_body(app, p, false))
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .padding(Padding {
+            top: 10.0,
+            ..Padding::ZERO
+        });
+    let reveal = reveal_width(body, 0.0, expanded_width, progress, RevealAnchor::Left);
     mouse_area(reveal)
         .on_enter(Message::SidebarHover(true))
         .on_exit(Message::SidebarHover(false))
@@ -60,16 +43,10 @@ pub(super) fn resize_handle_overlay<'a>(
     if !layout::sidebar_visible(app.tier()) {
         return None;
     }
-    let collapsed = app.layout.sidebar_collapsed;
-    let progress = app.sidebar_panel_progress();
-    if (collapsed && progress > 0.001) || (!collapsed && progress < 0.999) {
+    if app.layout.sidebar_collapsed || app.sidebar_panel_progress() < 0.999 {
         return None;
     }
-    let width = if collapsed {
-        f32::from(layout::SIDEBAR_COLLAPSED_WIDTH)
-    } else {
-        layout::effective_sidebar_width(false, app.layout.sidebar_width)
-    };
+    let width = layout::effective_sidebar_width(false, app.layout.sidebar_width);
     let hit_width = 8.0;
     let left = (width - hit_width / 2.0).max(0.0);
     let handle = resize_handle(

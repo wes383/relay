@@ -20,7 +20,6 @@ mod shell;
 mod sidebar;
 mod sidebar_header;
 mod sidebar_lists;
-mod sidebar_rail;
 mod sidebar_style;
 mod status_icon;
 mod storage_recovery;

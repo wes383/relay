@@ -57,8 +57,8 @@ impl RelayApp {
         let Some(drag) = self.resize_drag.take() else {
             return;
         };
-        // A drag that began on the collapsed rail never changes the stored
-        // expanded width; its start width is just the 48 px rail.
+        // A drag that began while collapsed never changes the stored expanded
+        // width; its start width is the collapsed width (0, no rail).
         if drag.target == ResizeTarget::Sidebar && self.layout.sidebar_collapsed {
             return;
         }

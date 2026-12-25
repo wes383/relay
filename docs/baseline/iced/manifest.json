@@ -14,7 +14,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 631145,
+      "bytes": 631142,
       "dark": true,
       "file": "preview-desktop-dark.png",
       "locale": "zh-CN",
@@ -53,7 +53,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 625465,
+      "bytes": 625464,
       "dark": false,
       "file": "preview-calendar.png",
       "locale": "zh-CN",
@@ -79,7 +79,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 402416,
+      "bytes": 402415,
       "dark": false,
       "file": "preview-tablet.png",
       "locale": "zh-CN",
@@ -92,7 +92,7 @@
       "today": "2026-12-23"
     },
     {
-      "bytes": 242932,
+      "bytes": 242931,
       "dark": false,
       "file": "preview-mobile.png",
       "locale": "zh-CN",

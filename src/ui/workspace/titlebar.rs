@@ -58,7 +58,7 @@ fn titlebar_bar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
             .width(Length::Fill),
     )
     .width(Length::Fill)
-    .height(Length::Fixed(TITLEBAR_HEIGHT - 1.0))
+    .height(Length::Fixed(TITLEBAR_HEIGHT))
     .padding(Padding {
         left: 10.0,
         right: 0.0,
@@ -77,15 +77,7 @@ fn titlebar_bar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
         .on_double_click(Message::WindowTitleDoubleClicked)
         .on_right_press(Message::WindowTitleSystemMenu);
 
-    let hairline = container(space())
-        .width(Length::Fill)
-        .height(Length::Fixed(1.0))
-        .style(move |_| container::Style {
-            background: Some(Background::Color(palette.ink.c200)),
-            ..Default::default()
-        });
-
-    container(column![area, hairline])
+    container(area)
         .width(Length::Fill)
         .height(Length::Fixed(TITLEBAR_HEIGHT))
         .into()
