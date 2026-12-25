@@ -11,8 +11,9 @@ use super::migrate::migrate_value;
 use super::sanitize::sanitize_loaded_state;
 use super::types::{
     LoadFailure, LoadFailureKind, LoadOutcome, LoadStatus, STORAGE_VERSION, StorageError,
-    StoredState, UserSettings,
+    StoredState, UserSettings, WorkspaceLayout,
 };
+use crate::logic::workspace_data::AppData;
 
 pub fn load_state(
     path: Option<&Path>,
@@ -68,10 +69,40 @@ pub fn load_state(
     }
 }
 
+/// Borrowed view of the persisted payload; serializes to the same bytes as
+/// `StoredState` without cloning `AppData`.
+#[derive(serde::Serialize)]
+struct BorrowedStoredState<'a> {
+    version: u32,
+    data: &'a AppData,
+    settings: UserSettings,
+    layout: WorkspaceLayout,
+}
+
+/// Serializes the current workspace state in place so autosave does not deep-clone `AppData`.
+pub fn encode_state(
+    data: &AppData,
+    settings: UserSettings,
+    layout: WorkspaceLayout,
+) -> Result<Vec<u8>, StorageError> {
+    let state = BorrowedStoredState {
+        version: STORAGE_VERSION,
+        data,
+        settings,
+        layout: layout.normalized(),
+    };
+    serde_json::to_vec(&state).map_err(|error| StorageError::Serialize(error.to_string()))
+}
+
+/// Atomically writes pre-serialized state bytes, rotating the previous valid file to `.bak`.
+pub fn save_state_bytes(path: &Path, bytes: &[u8]) -> Result<(), StorageError> {
+    write_with_backup(path, bytes)
+}
+
 pub fn save_state(path: &Path, state: &StoredState) -> Result<(), StorageError> {
     let bytes =
         serde_json::to_vec(state).map_err(|error| StorageError::Serialize(error.to_string()))?;
-    write_with_backup(path, &bytes)
+    save_state_bytes(path, &bytes)
 }
 
 pub fn load_backup_state(path: &Path, today: &str, now_ms: i64) -> Option<StoredState> {
@@ -216,4 +247,24 @@ fn unique_sibling(path: &Path, tag: &str, now_ms: i64) -> PathBuf {
         }
     }
     path.with_file_name(format!("{stem}.{tag}-{now_ms}-fallback{ext}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::logic::i18n::Locale;
+    use crate::logic::workspace_data::create_initial_data_with_clock;
+
+    #[test]
+    fn encode_state_matches_stored_state_serialization_and_normalizes_layout() {
+        let data = create_initial_data_with_clock("2026-12-25", Locale::En, 42);
+        let settings = UserSettings::default();
+        let layout = WorkspaceLayout {
+            sidebar_width: 9_999,
+            ..WorkspaceLayout::default()
+        };
+        let borrowed = encode_state(&data, settings, layout).unwrap();
+        let owned = serde_json::to_vec(&StoredState::new(data, settings, layout)).unwrap();
+        assert_eq!(borrowed, owned);
+    }
 }

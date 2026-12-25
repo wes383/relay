@@ -23,8 +23,8 @@ pub use self::types::{
 };
 
 pub use self::load::{
-    export_raw_state, load_backup_state, load_state, quarantine_existing, reset_with_fresh_state,
-    restore_backup_to_main, save_state,
+    encode_state, export_raw_state, load_backup_state, load_state, quarantine_existing,
+    reset_with_fresh_state, restore_backup_to_main, save_state, save_state_bytes,
 };
 
 use std::path::PathBuf;

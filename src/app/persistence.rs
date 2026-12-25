@@ -174,9 +174,17 @@ impl RelayApp {
             return Task::done(Err(message.to_owned()))
                 .map(move |error| Message::PersistFinished(seq, error));
         };
-        let state = self.snapshot();
+        // Serialize from borrowed state so autosave never deep-clones `AppData`;
+        // only the blocking disk write runs off the UI thread.
+        let bytes = match storage::encode_state(&self.data, self.settings, self.layout) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                return Task::done(Err(error.to_string()))
+                    .map(move |error| Message::PersistFinished(seq, error));
+            }
+        };
         Task::perform(
-            async move { storage::save_state(&path, &state).map_err(|error| error.to_string()) },
+            async move { storage::save_state_bytes(&path, &bytes).map_err(|error| error.to_string()) },
             move |result| Message::PersistFinished(seq, result),
         )
     }
