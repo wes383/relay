@@ -176,10 +176,14 @@ fn stroke_adjusted_bytes(icon: Icon, stroke: f32) -> Vec<u8> {
 }
 
 /// Returns the icon handle with its stroke width overridden, caching the
-/// adjusted SVG bytes so sidebar icons are parsed only once.
+/// adjusted SVG bytes so sidebar icons are parsed only once. The common 1.9
+/// stroke has a lock-free per-icon slot; other strokes share a fallback map.
 fn stroked_handle(icon: Icon, stroke: f32) -> Handle {
     if (stroke - 2.0).abs() < f32::EPSILON {
         return icon.handle();
+    }
+    if (stroke - 1.9).abs() < 1.0e-3 {
+        return thin_handle(icon);
     }
     let key = (icon, (stroke * 100.0).round() as u16);
     static CACHE: OnceLock<Mutex<HashMap<(Icon, u16), Handle>>> = OnceLock::new();
@@ -190,6 +194,14 @@ fn stroked_handle(icon: Icon, stroke: f32) -> Handle {
     cache
         .entry(key)
         .or_insert_with(|| Handle::from_memory(stroke_adjusted_bytes(icon, stroke)))
+        .clone()
+}
+
+/// 1.9-stroke Lucide handles, initialized lazily per icon without locking.
+fn thin_handle(icon: Icon) -> Handle {
+    static THIN: [OnceLock<Handle>; Icon::ALL.len()] = [const { OnceLock::new() }; Icon::ALL.len()];
+    THIN[icon as usize]
+        .get_or_init(|| Handle::from_memory(stroke_adjusted_bytes(icon, 1.9)))
         .clone()
 }
 

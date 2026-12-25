@@ -53,7 +53,16 @@ pub fn brand_font() -> Font {
     }
 }
 
+/// Light/dark `iced::Theme` cached once per process and cloned per call so the
+/// app view does not rebuild the custom palette every frame.
 pub fn theme(dark: bool) -> Theme {
+    static LIGHT: std::sync::OnceLock<Theme> = std::sync::OnceLock::new();
+    static DARK: std::sync::OnceLock<Theme> = std::sync::OnceLock::new();
+    let slot = if dark { &DARK } else { &LIGHT };
+    slot.get_or_init(|| build_theme(dark)).clone()
+}
+
+fn build_theme(dark: bool) -> Theme {
     let p = palette(dark);
     let name = if dark { "Relay Dark" } else { "Relay Light" };
     Theme::custom(

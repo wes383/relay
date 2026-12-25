@@ -75,17 +75,17 @@ impl RelayApp {
             .as_ref()
             .map(|state| state.layout)
             .unwrap_or_default();
-        let data = config
-            .initial_state
-            .as_ref()
-            .map(|state| state.data.clone())
-            .unwrap_or_else(|| {
-                crate::logic::workspace_data::create_initial_data_with_clock(
-                    &today,
-                    fallback_settings.locale,
-                    now_ms,
-                )
-            });
+        // `handle_initial_state_loaded` applies the injected state right after
+        // construction, so start from empty defaults instead of cloning its data.
+        let data = if config.initial_state.is_some() {
+            crate::logic::workspace_data::AppData::default()
+        } else {
+            crate::logic::workspace_data::create_initial_data_with_clock(
+                &today,
+                fallback_settings.locale,
+                now_ms,
+            )
+        };
         let selected_task_id = data.tasks.first().map(|task| task.id.clone());
         let initial_system_mode = config
             .system_mode
