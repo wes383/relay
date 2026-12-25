@@ -1,5 +1,6 @@
 use crate::logic::sidebar::{
-    LIST_ICON_OPTIONS, ListRowAffordances, list_row_affordances, list_task_count, nav_counts,
+    LIST_ICON_OPTIONS, ListRowAffordances, list_row_affordances, list_task_count, list_task_counts,
+    nav_counts,
 };
 use crate::logic::task_mutations::{add_list, edit_list, remove_list};
 use crate::logic::workspace_data::{AppData, ListIconKey, ListMeta, Task, TaskPriority};
@@ -72,6 +73,18 @@ fn list_task_count_counts_only_open_tasks_in_list() {
     assert_eq!(list_task_count(&data, "a"), 2);
     assert_eq!(list_task_count(&data, "b"), 2);
     assert_eq!(list_task_count(&data, "missing"), 0);
+}
+
+#[test]
+fn list_task_counts_matches_per_list_counts_for_all_lists() {
+    let data = sample_data();
+    let counts = list_task_counts(&data);
+    assert_eq!(counts.get("a"), Some(&2));
+    assert_eq!(counts.get("b"), Some(&2));
+    assert_eq!(counts.len(), data.lists.len());
+    for list in &data.lists {
+        assert_eq!(counts[&list.id], list_task_count(&data, &list.id));
+    }
 }
 
 #[test]

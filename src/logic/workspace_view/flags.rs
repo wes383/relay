@@ -1,7 +1,7 @@
 //! Allocation-free scope predicates and view/tab helpers shared by derivation
 //! and lightweight `update`/`subscription` paths.
 
-use crate::logic::workspace_data::{NavId, TabId, Task, ViewMode};
+use crate::logic::workspace_data::{GroupBy, NavId, TabId, Task, ViewMode};
 
 pub fn is_list_only(active_nav: NavId, active_list_id: Option<&str>) -> bool {
     active_list_id.is_none() && active_nav == NavId::Completed
@@ -23,6 +23,26 @@ pub fn effective_view_mode_for(
     }
 }
 
+pub fn grouping_enabled_for(active_nav: NavId, active_list_id: Option<&str>) -> bool {
+    active_list_id.is_some()
+        || active_nav == NavId::MyTasks
+        || is_today_view(active_nav, active_list_id)
+}
+
+pub fn effective_group_by_for(
+    active_nav: NavId,
+    active_list_id: Option<&str>,
+    group_by: GroupBy,
+) -> GroupBy {
+    if grouping_enabled_for(active_nav, active_list_id)
+        && !(active_list_id.is_some() && group_by == GroupBy::List)
+    {
+        group_by
+    } else {
+        GroupBy::Time
+    }
+}
+
 fn has_due_date(task: &Task) -> bool {
     task.due_date
         .as_deref()
@@ -41,7 +61,7 @@ pub(super) fn is_unscheduled_task(task: &Task) -> bool {
     !task.done && !has_due_date(task)
 }
 
-pub(super) fn in_nav_scope(
+pub fn in_nav_scope(
     task: &Task,
     active_nav: NavId,
     active_list_id: Option<&str>,

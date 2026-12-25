@@ -4,8 +4,8 @@ use super::RelayApp;
 use crate::logic::workspace_data::{GroupBy, NavId, SortKey, TabId, ViewMode};
 use crate::logic::workspace_view::first_tab_candidate_task;
 use crate::logic::workspace_view::{
-    WorkspaceView, WorkspaceViewInput, derive_workspace_view, is_list_only,
-    should_reset_active_tab_for,
+    WorkspaceView, WorkspaceViewInput, derive_workspace_view, effective_group_by_for,
+    grouping_enabled_for, is_list_only, should_reset_active_tab_for,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,8 +117,11 @@ impl RelayApp {
         }
         self.sort_by = next;
         if next != SortKey::Due {
-            let view = self.workspace_view();
-            if view.grouping_enabled && view.effective_group_by == GroupBy::Time {
+            let list_id = self.active_list_id.as_deref();
+            let grouping_enabled = grouping_enabled_for(self.active_nav, list_id);
+            let effective_group_by =
+                effective_group_by_for(self.active_nav, list_id, self.group_by);
+            if grouping_enabled && effective_group_by == GroupBy::Time {
                 self.group_by = GroupBy::None;
             }
         }

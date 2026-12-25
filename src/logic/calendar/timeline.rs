@@ -139,9 +139,39 @@ pub fn focus_minutes<T: std::borrow::Borrow<Task>>(
     today: &str,
     now_minutes: Option<i32>,
 ) -> i32 {
+    focus_minutes_iter(
+        tasks.iter().map(|task| task.borrow()),
+        visible_keys,
+        today,
+        now_minutes,
+    )
+}
+
+/// Scoped variant of [`focus_minutes`] for callers holding the full task list:
+/// filters with `in_scope` so no scoped task vector needs to be materialised.
+pub fn focus_minutes_scoped(
+    tasks: &[Task],
+    in_scope: impl Fn(&Task) -> bool,
+    visible_keys: &[String],
+    today: &str,
+    now_minutes: Option<i32>,
+) -> i32 {
+    focus_minutes_iter(
+        tasks.iter().filter(|task| in_scope(task)),
+        visible_keys,
+        today,
+        now_minutes,
+    )
+}
+
+fn focus_minutes_iter<'a>(
+    tasks: impl Iterator<Item = &'a Task>,
+    visible_keys: &[String],
+    today: &str,
+    now_minutes: Option<i32>,
+) -> i32 {
     let mut earliest: Option<i32> = None;
     for task in tasks {
-        let task = task.borrow();
         let Some(date) = task.due_date.as_deref() else {
             continue;
         };

@@ -14,10 +14,10 @@ pub use drop_target::{
 };
 pub use timeline::{
     MONTH_MORE_HEIGHT, TIMELINE_BLOCK_HEIGHT, TIMELINE_BLOCK_MINUTES, TIMELINE_HEIGHT,
-    TIMELINE_HOUR_HEIGHT, TimelineTask, focus_minutes, format_timeline_time, layout_timeline_refs,
-    layout_timeline_tasks, month_task_limits, now_minutes_local, parse_timeline_time,
-    snap_timeline_minutes, sort_calendar_tasks, timeline_scroll_top, timeline_time_from_height,
-    timeline_time_from_y,
+    TIMELINE_HOUR_HEIGHT, TimelineTask, focus_minutes, focus_minutes_scoped, format_timeline_time,
+    layout_timeline_refs, layout_timeline_tasks, month_task_limits, now_minutes_local,
+    parse_timeline_time, snap_timeline_minutes, sort_calendar_tasks, timeline_scroll_top,
+    timeline_time_from_height, timeline_time_from_y,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

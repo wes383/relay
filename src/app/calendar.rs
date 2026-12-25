@@ -9,13 +9,14 @@ mod toast;
 use super::task_dialog::TaskDialogSeed;
 use super::{Message, RelayApp};
 use crate::logic::calendar::{
-    CalendarCellKind, CalendarDropTarget, CalendarMode, drop_calendar_task, focus_minutes,
+    CalendarCellKind, CalendarDropTarget, CalendarMode, drop_calendar_task, focus_minutes_scoped,
     resolve_calendar_date_drop, resolve_calendar_unscheduled_drop, shift_anchor, timeline_days,
     timeline_scroll_top,
 };
 use crate::logic::drag::{Point2, exceeds_drag_threshold};
 use crate::logic::task_mutations::apply_task_group_drop_in_place;
 use crate::logic::workspace_data::{TaskPriority, ViewMode};
+use crate::logic::workspace_view::{effective_view_mode_for, in_nav_scope, is_today_view};
 
 pub(crate) const CALENDAR_TIMELINE_ID: &str = "calendar-timeline";
 
@@ -58,19 +59,20 @@ impl RelayApp {
     }
 
     pub(super) fn scroll_timeline_to_focus(&self) -> Task<Message> {
-        let view = self.workspace_view();
-        if view.effective_view_mode != ViewMode::Calendar {
+        let list_id = self.active_list_id.as_deref();
+        if effective_view_mode_for(self.active_nav, list_id, self.view_mode) != ViewMode::Calendar {
             return Task::none();
         }
-        let day_only = view.is_today_view;
+        let day_only = is_today_view(self.active_nav, list_id);
         let mode = self.active_calendar_mode(day_only);
         if mode == CalendarMode::Month {
             return Task::none();
         }
         let anchor = self.effective_calendar_anchor(day_only).to_owned();
         let days = timeline_days(&anchor, mode, self.settings.week_start);
-        let focus = focus_minutes(
-            &view.scope_tasks,
+        let focus = focus_minutes_scoped(
+            &self.data.tasks,
+            |task| in_nav_scope(task, self.active_nav, list_id, &self.today),
             &days,
             &self.today,
             Some(self.calendar_now_minutes),
@@ -187,9 +189,11 @@ impl RelayApp {
         if self.any_drag_session_active() {
             return;
         }
-        let view = self.workspace_view();
-        if view.effective_view_mode != ViewMode::Calendar
-            || !view.scope_tasks.iter().any(|task| task.id == task_id)
+        let list_id = self.active_list_id.as_deref();
+        if effective_view_mode_for(self.active_nav, list_id, self.view_mode) != ViewMode::Calendar
+            || !self.data.tasks.iter().any(|task| {
+                task.id == task_id && in_nav_scope(task, self.active_nav, list_id, &self.today)
+            })
         {
             return;
         }

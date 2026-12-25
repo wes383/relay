@@ -3,7 +3,6 @@
 use iced::{Point, Subscription, Task, mouse, window};
 
 use super::{Message, RelayApp};
-use crate::logic::sidebar;
 use crate::logic::titlebar::{self, TitlebarDragTracker};
 use crate::logic::workspace_data::{NavId, nav_label};
 use crate::strings::{APP_NAME, messages};
@@ -80,19 +79,14 @@ impl RelayApp {
         if let Some(list_id) = self.active_list_id.as_deref()
             && let Some(list) = self.data.lists.iter().find(|list| list.id == list_id)
         {
-            let count = self
-                .data
-                .tasks
-                .iter()
-                .filter(|task| !task.done && task.list_id == list_id)
-                .count();
+            let count = self.sidebar_counts().list_count(list_id);
             return (list.name.clone(), Some(count));
         }
-        let counts = sidebar::nav_counts(&self.data, &self.today);
+        let counts = self.sidebar_counts();
         let count = match self.active_nav {
-            NavId::Today => counts.today,
-            NavId::MyTasks => counts.my_tasks,
-            NavId::Completed => counts.completed,
+            NavId::Today => counts.nav.today,
+            NavId::MyTasks => counts.nav.my_tasks,
+            NavId::Completed => counts.nav.completed,
         };
         (
             nav_label(self.active_nav, self.settings.locale).to_owned(),

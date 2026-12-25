@@ -7,7 +7,7 @@ use crate::logic::date_format::{DateFieldOrder, DateWithWeekdayOptions, format_d
 use crate::logic::i18n::Locale;
 use crate::logic::workspace_data::{
     AppData, GroupBy, SortKey, TabId, Task, TaskPriority, ViewMode, add_days, get_priority_options,
-    sort_tasks,
+    sort_tasks, sort_tasks_owned,
 };
 
 pub(super) struct GroupBuildContext<'data, 's> {
@@ -40,16 +40,16 @@ fn drop_update_due(due_date: Option<String>) -> Option<TaskGroupDropUpdate> {
 }
 
 fn default_group<'a>(
-    id: &str,
-    label: &str,
+    id: impl Into<String>,
+    label: impl Into<String>,
     tasks: Vec<&'a Task>,
     allow_add: bool,
     add_defaults: TaskGroupAddDefaults,
     drop_update: Option<TaskGroupDropUpdate>,
 ) -> TaskGroupView<'a> {
     TaskGroupView {
-        id: id.to_string(),
-        label: label.to_string(),
+        id: id.into(),
+        label: label.into(),
         tasks,
         allow_add: Some(allow_add),
         collapsible: None,
@@ -225,9 +225,9 @@ fn priority_groups<'data, 's>(context: &GroupBuildContext<'data, 's>) -> Vec<Tas
                 .filter(|task| task.priority == id)
                 .collect();
             default_group(
-                &format!("priority-{}", id.id()),
+                format!("priority-{}", id.id()),
                 option.label,
-                sort_tasks(&tasks, sort_by),
+                sort_tasks_owned(tasks, sort_by),
                 true,
                 TaskGroupAddDefaults {
                     due_date: context.is_today_view.then(|| Some(today.to_string())),
@@ -263,9 +263,9 @@ fn list_groups<'data, 's>(context: &GroupBuildContext<'data, 's>) -> Vec<TaskGro
                 .filter(|task| task.list_id == list.id)
                 .collect();
             default_group(
-                &format!("list-{}", list.id),
-                &list.name,
-                sort_tasks(&tasks, sort_by),
+                format!("list-{}", list.id),
+                list.name.clone(),
+                sort_tasks_owned(tasks, sort_by),
                 true,
                 TaskGroupAddDefaults {
                     due_date: context.is_today_view.then(|| Some(today.to_string())),

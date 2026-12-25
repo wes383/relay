@@ -98,11 +98,12 @@ pub(super) fn lists_scroll<'a>(
     p: &Palette,
     sheet: bool,
 ) -> Element<'a, Message> {
+    let counts = app.sidebar_counts();
     let rows: Vec<Element<'a, Message>> = app
         .sidebar_display_lists()
         .into_iter()
         .map(|list| {
-            let count = sidebar_data::list_task_count(&app.data, &list.id);
+            let count = counts.list_count(&list.id);
             list_row(app, list, count, m, p, sheet)
         })
         .collect();

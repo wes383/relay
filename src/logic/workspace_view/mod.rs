@@ -12,7 +12,8 @@ pub use candidates::{
 };
 pub use derive::derive_workspace_view;
 pub use flags::{
-    effective_view_mode_for, is_list_only, is_today_view, should_reset_active_tab_for,
+    effective_group_by_for, effective_view_mode_for, grouping_enabled_for, in_nav_scope,
+    is_list_only, is_today_view, should_reset_active_tab_for,
 };
 
 use crate::logic::date_format::DateFieldOrder;

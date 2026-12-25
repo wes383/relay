@@ -168,7 +168,7 @@ pub(super) fn delete_list_dialog_layer<'a>(
         return None;
     }
     let list = app.data.lists.iter().find(|list| list.id == target_id)?;
-    let count = sidebar_data::list_task_count(&app.data, target_id);
+    let count = app.sidebar_counts().list_count(target_id);
     let m = messages(app.settings.locale);
     let description = if count > 0 {
         (m.workspace.delete_list_with_tasks)(&list.name, count)

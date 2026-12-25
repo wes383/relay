@@ -5,7 +5,10 @@ use std::collections::HashMap;
 use super::flags::{in_nav_scope, is_list_only, is_today_view, tab_reset_flags};
 use super::groups::{GroupBuildContext, build_groups};
 use super::tabs::{TabsBuildContext, build_tabs};
-use super::{WorkspaceView, WorkspaceViewInput, all_label, effective_view_mode_for};
+use super::{
+    WorkspaceView, WorkspaceViewInput, all_label, effective_group_by_for, effective_view_mode_for,
+    grouping_enabled_for,
+};
 use crate::logic::date_format::default_date_order_for_locale;
 use crate::logic::workspace_data::{
     AppData, GroupBy, ListMeta, NavId, SortKey, TabId, Task, ViewMode, get_workspace_nav,
@@ -118,25 +121,32 @@ pub fn derive_workspace_view<'a>(input: &WorkspaceViewInput<'a>) -> WorkspaceVie
 
     let default_list_for_add = active_list_id;
     let is_specific_list_view = active_list_id.is_some();
-    let grouping_enabled = tabs_enabled || today_view;
-    let effective_group_by =
-        if grouping_enabled && !(is_specific_list_view && group_by == GroupBy::List) {
-            group_by
-        } else {
-            GroupBy::Time
-        };
+    let grouping_enabled = grouping_enabled_for(active_nav, active_list_id);
+    let effective_group_by = effective_group_by_for(active_nav, active_list_id, group_by);
 
-    let today_filtered_tasks: Vec<&'a Task> = if today_view && !scoped_overdue.is_empty() {
-        match today_tab_active {
-            TabId::Overdue => scoped_overdue.clone(),
-            TabId::Today => scoped_today.clone(),
-            _ => scope_tasks.clone(),
+    // Only today views read `today_filtered_tasks`; other views leave it empty
+    // instead of cloning the full scope list on every derive.
+    let today_filtered_tasks: Vec<&'a Task> = if today_view {
+        if !scoped_overdue.is_empty() {
+            match today_tab_active {
+                TabId::Overdue => scoped_overdue.clone(),
+                TabId::Today => scoped_today.clone(),
+                _ => scope_tasks.clone(),
+            }
+        } else {
+            scope_tasks.clone()
         }
     } else {
-        scope_tasks.clone()
+        Vec::new()
     };
 
-    let tab_scoped_tasks: Vec<&'a Task> = if !tabs_enabled {
+    // Today's time-grouped page and the completed (flat) view never read
+    // `tab_scoped_tasks`; skip the full-list copy there.
+    let tab_scoped_needed =
+        !is_completed_view && !(today_view && effective_group_by == GroupBy::Time);
+    let tab_scoped_tasks: Vec<&'a Task> = if !tab_scoped_needed {
+        Vec::new()
+    } else if !tabs_enabled {
         today_filtered_tasks.clone()
     } else {
         match visible_tab {

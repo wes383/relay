@@ -24,6 +24,13 @@ pub fn sort_tasks<T: Borrow<Task> + Clone>(tasks: &[T], sort_by: SortKey) -> Vec
     sorted
 }
 
+/// Sorts an already-owned task vector in place, avoiding an extra copy when the
+/// caller collected the tasks into a fresh `Vec` (priority/list groups).
+pub fn sort_tasks_owned<T: Borrow<Task>>(mut tasks: Vec<T>, sort_by: SortKey) -> Vec<T> {
+    tasks.sort_by(|a, b| compare_tasks(a.borrow(), b.borrow(), sort_by));
+    tasks
+}
+
 pub(crate) fn compare_tasks(a: &Task, b: &Task, sort_by: SortKey) -> Ordering {
     match sort_by {
         SortKey::Completed => {

@@ -11,7 +11,6 @@ use super::sidebar_lists::{lists_header, lists_scroll};
 use super::sidebar_style::sidebar_item_style;
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::{self, ResizeTarget};
-use crate::logic::sidebar as sidebar_data;
 use crate::logic::workspace_data::{NavIconKey, NavId, NavItemMeta, get_workspace_nav};
 use crate::strings::messages;
 use crate::theme::{self, Palette};
@@ -88,14 +87,14 @@ pub(super) fn sidebar_sheet<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, M
 
 fn sidebar_body<'a>(app: &'a RelayApp, p: &Palette, sheet: bool) -> Element<'a, Message> {
     let m = messages(app.settings.locale);
-    let counts = sidebar_data::nav_counts(&app.data, &app.today);
+    let counts = app.sidebar_counts();
     let nav_rows: Vec<Element<'a, Message>> = get_workspace_nav(app.settings.locale)
         .into_iter()
         .map(|item| {
             let count = match item.id {
-                NavId::MyTasks => counts.my_tasks,
-                NavId::Today => counts.today,
-                NavId::Completed => counts.completed,
+                NavId::MyTasks => counts.nav.my_tasks,
+                NavId::Today => counts.nav.today,
+                NavId::Completed => counts.nav.completed,
             };
             nav_row(app, item, count, p)
         })

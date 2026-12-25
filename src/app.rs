@@ -3,6 +3,7 @@
 mod accessors;
 mod animation;
 mod board;
+mod cache;
 mod calendar;
 mod command_palette;
 mod config;
@@ -39,6 +40,7 @@ mod today;
 mod update;
 mod window_chrome;
 
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::time::Duration;
 
@@ -90,6 +92,7 @@ pub use crate::logic::clock::Clock;
 pub struct RelayApp {
     pub data: AppData,
     pub(crate) data_epoch: u64,
+    pub(crate) sidebar_counts_cache: RefCell<cache::SidebarCountsCache>,
     pub settings: UserSettings,
     pub layout: WorkspaceLayout,
     pub today: String,

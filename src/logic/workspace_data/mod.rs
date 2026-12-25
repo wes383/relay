@@ -25,7 +25,7 @@ pub use options::{
 };
 pub use seed::{create_initial_data, create_initial_data_with_clock, localize_seed_data};
 pub(crate) use sort::compare_tasks;
-pub use sort::{sort_done_tasks, sort_tasks};
+pub use sort::{sort_done_tasks, sort_tasks, sort_tasks_owned};
 pub use types::{
     AppData, GroupBy, ListIconKey, ListMeta, NavIconKey, NavId, NavItemMeta, PersonMeta,
     PersonTone, SortKey, Subtask, TabId, Task, TaskDraft, TaskPriority, TaskStatus, ViewMode,

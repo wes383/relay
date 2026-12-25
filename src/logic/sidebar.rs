@@ -1,5 +1,7 @@
 //! Sidebar derivation helpers: list icon options and sidebar item counts.
 
+use std::collections::HashMap;
+
 use super::workspace_data::{AppData, ListIconKey};
 
 /// Ordered list icon choices shown in the list create/edit dialog (5 × 6 grid).
@@ -70,6 +72,22 @@ pub fn list_task_count(data: &AppData, list_id: &str) -> usize {
         .iter()
         .filter(|task| !task.done && task.list_id == list_id)
         .count()
+}
+
+/// Open task counts for every known list in one pass, keyed by list id, so
+/// view rebuilds do not rescan all tasks once per sidebar row.
+pub fn list_task_counts(data: &AppData) -> HashMap<String, usize> {
+    let mut counts: HashMap<String, usize> =
+        data.lists.iter().map(|list| (list.id.clone(), 0)).collect();
+    for task in &data.tasks {
+        if task.done {
+            continue;
+        }
+        if let Some(count) = counts.get_mut(&task.list_id) {
+            *count += 1;
+        }
+    }
+    counts
 }
 
 /// Trailing affordances rendered on a sidebar list row.
