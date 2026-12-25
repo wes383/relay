@@ -1,4 +1,4 @@
-use crate::logic::animation::{Curve, OVERLAY_DURATION, progress};
+use crate::logic::animation::{Curve, MENU_DURATION, progress};
 use iced::widget::{container, mouse_area, opaque, space};
 use iced::{Element, Length};
 use std::time::{Duration, Instant};
@@ -18,7 +18,7 @@ impl Default for MotionState {
             value: 0.0,
             from: 0.0,
             target: 0.0,
-            duration: OVERLAY_DURATION,
+            duration: MENU_DURATION,
             started: None,
         }
     }

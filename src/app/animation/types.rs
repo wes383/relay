@@ -12,20 +12,24 @@ pub enum OverlayKind {
     DeleteTaskDialog,
     CommandPalette,
     ContextMenu,
+    /// Group-fade progress shared by anchored menus, selects, popovers, and
+    /// date pickers (their slide/visibility stays widget-owned).
+    AnchoredMenu,
 }
 
-pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 6] = [
+pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 7] = [
     OverlayKind::ListDialog,
     OverlayKind::DeleteListDialog,
     OverlayKind::TaskDialog,
     OverlayKind::DeleteTaskDialog,
     OverlayKind::CommandPalette,
     OverlayKind::ContextMenu,
+    OverlayKind::AnchoredMenu,
 ];
 
-/// Keep frame ticks alive slightly longer than the longest anchored
-/// transition (70 ms popover) so widget-owned transitions finish smoothly.
-pub(in crate::app::animation) const ANCHORED_MOTION_TAIL: Duration = Duration::from_millis(120);
+/// Keep frame ticks alive slightly longer than the longest menu transition
+/// (140 ms) so widget-owned anchored motion finishes smoothly.
+pub(in crate::app::animation) const ANCHORED_MOTION_TAIL: Duration = Duration::from_millis(200);
 
 /// Current motion state exposed to overlay layers while rendering.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -80,7 +84,7 @@ pub(in crate::app) struct AnimationInputs<'a> {
     pub previous_task: Option<&'a str>,
     pub calendar_day: Option<&'a str>,
     pub was_sheet_open: bool,
-    pub overlays: [(OverlayKind, bool); 6],
+    pub overlays: [(OverlayKind, bool); 7],
 }
 
 impl Transition {

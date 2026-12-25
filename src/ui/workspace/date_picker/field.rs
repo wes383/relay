@@ -7,7 +7,7 @@ use iced::{Element, Length, Padding};
 
 use super::style::{date_panel_style, field_trigger_style};
 use crate::app::Message;
-use crate::logic::animation::{POPOVER_CLOSE_DURATION, POPOVER_DURATION};
+use crate::logic::animation::{MENU_CLOSE_DURATION, MENU_DURATION};
 use crate::theme::{self, Palette};
 use crate::ui::controls::ellipsis_text;
 use crate::ui::icons::{Icon, icon};
@@ -81,7 +81,7 @@ pub fn date_picker_popup<'a>(
     Anchored::new(trigger, popup, open, Some(on_dismiss))
         .align(AnchorAlign::Start)
         .gap(6.0)
-        .duration(POPOVER_DURATION)
-        .close_duration(POPOVER_CLOSE_DURATION)
+        .duration(MENU_DURATION)
+        .close_duration(MENU_CLOSE_DURATION)
         .into()
 }

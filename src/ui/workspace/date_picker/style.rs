@@ -21,7 +21,7 @@ pub(super) fn field_trigger_style(
             p.background
         };
         let border_color = if open {
-            theme::alpha(p.ink.c950, 0.35)
+            theme::scale_alpha(p.ink.c950, 0.35)
         } else if hovered {
             p.ink.c300
         } else {
@@ -55,9 +55,9 @@ pub(super) fn time_trigger_style(
             p.background
         };
         let border_color = if !enabled {
-            theme::alpha(p.ink.c250, 0.45)
+            theme::scale_alpha(p.ink.c250, 0.45)
         } else if open {
-            theme::alpha(p.ink.c950, 0.35)
+            theme::scale_alpha(p.ink.c950, 0.35)
         } else if hovered {
             p.ink.c300
         } else {
@@ -109,7 +109,7 @@ pub(super) fn date_panel_style(p: Palette) -> impl Fn(&Theme) -> iced::widget::c
             width: 1.0,
             radius: RADIUS.into(),
         },
-        shadow: crate::theme::shadow::date_panel(p.dark),
+        shadow: crate::theme::shadow::fade(crate::theme::shadow::date_panel(p.dark), p.fade),
         ..Default::default()
     }
 }
@@ -164,7 +164,7 @@ pub(super) fn clear_button_style(p: Palette) -> impl Fn(&Theme, button::Status) 
         let hovered = pressed_or_hovered(status);
         let disabled = status == button::Status::Disabled;
         let text_color = if disabled {
-            theme::alpha(p.ink.c700, 0.4)
+            theme::scale_alpha(p.ink.c700, 0.4)
         } else if hovered {
             p.ink.c950
         } else {
@@ -189,7 +189,7 @@ pub(super) fn day_text_color(p: Palette, selected: bool, outside: bool, disabled
     if selected {
         p.background
     } else if disabled {
-        theme::alpha(p.muted_foreground, 0.5)
+        theme::scale_alpha(p.muted_foreground, 0.5)
     } else if outside {
         p.muted_foreground
     } else {

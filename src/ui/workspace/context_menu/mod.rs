@@ -43,6 +43,9 @@ pub(super) fn context_menu_layer<'a>(
     let state = app.context_menu()?;
     let motion = app.context_menu_motion();
     let m = messages(app.settings.locale);
+    // Fade the whole menu (surface, content, and elevation) with the open
+    // transition; at progress 1.0 this is the untouched base palette.
+    let menu_p = crate::theme::faded(p, motion.progress);
     // Cursor positions arrive in window space, while this layer starts below
     // the custom title bar; convert so the menu lands on the pointer.
     let anchor = workspace_layer_point(state.position.x, state.position.y);
@@ -50,7 +53,7 @@ pub(super) fn context_menu_layer<'a>(
     match &state.target {
         ContextMenuTarget::Task(task_id) => {
             let task = app.data.tasks.iter().find(|task| &task.id == task_id)?;
-            let built = task_menu::build(app, task, m, p);
+            let built = task_menu::build(app, task, m, &menu_p);
             Some(crate::ui::overlay::context_menu_layer(
                 built.menu,
                 built.submenu,
@@ -62,7 +65,7 @@ pub(super) fn context_menu_layer<'a>(
             ))
         }
         ContextMenuTarget::List(list_id) => {
-            let menu = list_menu::build(app, list_id, m, p)?;
+            let menu = list_menu::build(app, list_id, m, &menu_p)?;
             Some(crate::ui::overlay::context_menu_layer(
                 menu,
                 None,

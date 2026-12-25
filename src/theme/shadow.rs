@@ -29,6 +29,20 @@ fn shadow(color: Color, offset_y: f32, blur: f32) -> Shadow {
     }
 }
 
+/// Scales a shadow's alpha by a group-fade factor (1.0 leaves it untouched).
+pub fn fade(shadow: Shadow, factor: f32) -> Shadow {
+    if factor >= 1.0 {
+        return shadow;
+    }
+    Shadow {
+        color: Color {
+            a: (shadow.color.a * factor.clamp(0.0, 1.0)).clamp(0.0, 1.0),
+            ..shadow.color
+        },
+        ..shadow
+    }
+}
+
 /// Tooltip elevation (`0 6px 18px` with 16% ink).
 pub fn tooltip() -> Shadow {
     shadow(shadow_ink(0.16), 6.0, 18.0)
@@ -123,5 +137,15 @@ mod tests {
         assert_eq!(calendar_chip(true).color, shadow_ink(0.08));
         assert_eq!(calendar_chip(false).color, shadow_ink(0.04));
         assert_eq!(date_panel(false).color.a, 0.18);
+    }
+
+    #[test]
+    fn fade_scales_shadow_alpha_and_keeps_geometry() {
+        let base = context_menu(false);
+        assert_eq!(fade(base, 1.0), base);
+        let half = fade(base, 0.5);
+        assert_eq!(half.color.a, 0.12);
+        assert_eq!(half.offset, base.offset);
+        assert_eq!(half.blur_radius, base.blur_radius);
     }
 }

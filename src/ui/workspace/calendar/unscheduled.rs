@@ -12,7 +12,7 @@ use super::{CalendarContext, Message};
 const POPUP_CHIP_HEIGHT: f32 = 26.0;
 const POPUP_CHIP_GAP: f32 = 2.0;
 use crate::app::CalendarHoverRegion;
-use crate::logic::animation::{POPOVER_CLOSE_DURATION, POPOVER_DURATION};
+use crate::logic::animation::{MENU_CLOSE_DURATION, MENU_DURATION};
 use crate::logic::calendar::CalendarDropTarget;
 use crate::logic::layout;
 use crate::theme;
@@ -73,7 +73,10 @@ pub(super) fn control<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
     } else {
         trigger.into()
     };
-    let popup = popup(ctx);
+    // Trigger keeps the full palette; the popover surface and chips fade with
+    // the anchored menu motion.
+    let popup_ctx = ctx.with_palette(theme::faded(&ctx.p, ctx.app.anchored_menu_fade()));
+    let popup = popup(&popup_ctx);
     Anchored::new(
         trigger,
         popup,
@@ -82,8 +85,8 @@ pub(super) fn control<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
     )
     .align(AnchorAlign::End)
     .gap(6.0)
-    .duration(POPOVER_DURATION)
-    .close_duration(POPOVER_CLOSE_DURATION)
+    .duration(MENU_DURATION)
+    .close_duration(MENU_CLOSE_DURATION)
     .into()
 }
 
@@ -135,7 +138,7 @@ fn popup<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
                 .color(palette.ink.c200)
                 .width(1.0)
                 .rounded(12.0),
-            shadow: theme::shadow::unscheduled_panel(),
+            shadow: theme::shadow::fade(theme::shadow::unscheduled_panel(), palette.fade),
             ..container::Style::default()
         }
     };

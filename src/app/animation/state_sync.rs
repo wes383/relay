@@ -1,11 +1,15 @@
 use super::*;
 use crate::logic::animation::{
-    BACKDROP_CLOSE_DURATION, BACKDROP_DURATION, Curve, LIST_FLIP_DURATION, OVERLAY_CLOSE_DURATION,
-    OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION, SHEET_CLOSE_DURATION, SHEET_DURATION,
-    SIDEBAR_SECTION_CLOSE_DURATION, SIDEBAR_SECTION_DURATION,
+    BACKDROP_CLOSE_DURATION, BACKDROP_DURATION, Curve, LIST_FLIP_DURATION, MENU_CLOSE_DURATION,
+    MENU_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION,
+    SHEET_CLOSE_DURATION, SHEET_DURATION, SIDEBAR_SECTION_CLOSE_DURATION, SIDEBAR_SECTION_DURATION,
 };
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
+
+fn is_menu_overlay(kind: OverlayKind) -> bool {
+    matches!(kind, OverlayKind::ContextMenu | OverlayKind::AnchoredMenu)
+}
 
 impl AnimationState {
     pub(in crate::app) fn new(sidebar_open: bool, inspector_open: bool) -> Self {
@@ -148,7 +152,13 @@ impl AnimationState {
                 .entry(kind)
                 .or_insert_with(|| Transition::new(0.0));
             let duration = if target >= 1.0 {
-                OVERLAY_DURATION
+                if is_menu_overlay(kind) {
+                    MENU_DURATION
+                } else {
+                    OVERLAY_DURATION
+                }
+            } else if is_menu_overlay(kind) {
+                MENU_CLOSE_DURATION
             } else {
                 OVERLAY_CLOSE_DURATION
             };

@@ -38,9 +38,10 @@ pub(crate) fn item_button<'a, Message: Clone + 'a>(
             let background = if hovered && !disabled {
                 Some(Background::Color(match variant {
                     MenuItemVariant::Default => palette.accent,
-                    MenuItemVariant::Destructive => {
-                        theme::alpha(palette.destructive, if palette.dark { 0.2 } else { 0.1 })
-                    }
+                    MenuItemVariant::Destructive => theme::scale_alpha(
+                        palette.destructive,
+                        if palette.dark { 0.2 } else { 0.1 },
+                    ),
                 }))
             } else {
                 None
@@ -48,7 +49,7 @@ pub(crate) fn item_button<'a, Message: Clone + 'a>(
             iced::widget::button::Style {
                 background,
                 text_color: if disabled {
-                    theme::alpha(palette.popover_foreground, 0.5)
+                    theme::scale_alpha(palette.popover_foreground, 0.5)
                 } else {
                     palette.popover_foreground
                 },
@@ -73,7 +74,7 @@ pub(in crate::ui::overlay::dropdown) fn item_row<'a, Message: Clone + 'a>(
         MenuItemVariant::Destructive => (palette.destructive, item.disabled),
     };
     let color = if disabled {
-        theme::alpha(base_color, 0.5)
+        theme::scale_alpha(base_color, 0.5)
     } else {
         base_color
     };
@@ -94,7 +95,7 @@ pub(in crate::ui::overlay::dropdown) fn item_row<'a, Message: Clone + 'a>(
             text(shortcut)
                 .size(FONT_XS)
                 .font(theme::font(Weight::Normal))
-                .color(theme::alpha(
+                .color(theme::scale_alpha(
                     palette.muted_foreground,
                     if disabled { 0.5 } else { 1.0 },
                 ))

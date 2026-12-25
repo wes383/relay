@@ -77,6 +77,19 @@ impl<'a> CalendarContext<'a> {
         }
     }
 
+    pub(super) fn with_palette(&self, p: Palette) -> Self {
+        Self {
+            app: self.app,
+            m: self.m,
+            p,
+            day_only: self.day_only,
+            mode: self.mode,
+            anchor: self.anchor.clone(),
+            tasks_by_date: self.tasks_by_date.clone(),
+            unscheduled: self.unscheduled.clone(),
+        }
+    }
+
     pub fn tasks(&self, date_key: &str) -> &[&'a Task] {
         self.tasks_by_date
             .get(date_key)

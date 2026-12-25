@@ -135,6 +135,7 @@ fn inspector_header<'a>(
             p,
         );
         let entries = app.inspector_menu_entries();
+        let menu_p = theme::faded(p, app.anchored_menu_fade());
         actions.push(dropdown_menu_with_width(
             trigger,
             app.inspector().menu_open,
@@ -142,7 +143,7 @@ fn inspector_header<'a>(
             Message::CloseInspectorMenu,
             AnchorAlign::End,
             148.0,
-            p,
+            &menu_p,
         ));
         actions.push(ghost_icon_button(
             icon(Icon::X, ICON_MD, p.ink.c700),

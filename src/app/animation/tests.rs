@@ -1,6 +1,7 @@
 use super::*;
 use crate::logic::animation::{
-    Curve, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION,
+    Curve, MENU_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION,
+    PANEL_DURATION,
 };
 use std::time::{Duration, Instant};
 
@@ -26,7 +27,7 @@ fn overlay_transition_opens_and_closes_with_distinct_durations() {
     assert!(!transition.is_animating());
 }
 
-fn closed_overlays() -> [(OverlayKind, bool); 6] {
+fn closed_overlays() -> [(OverlayKind, bool); 7] {
     [
         (OverlayKind::ListDialog, false),
         (OverlayKind::DeleteListDialog, false),
@@ -34,6 +35,7 @@ fn closed_overlays() -> [(OverlayKind, bool); 6] {
         (OverlayKind::DeleteTaskDialog, false),
         (OverlayKind::CommandPalette, false),
         (OverlayKind::ContextMenu, false),
+        (OverlayKind::AnchoredMenu, false),
     ]
 }
 
@@ -140,4 +142,41 @@ fn inspector_snapshot_stays_while_closing_and_clears_when_settled() {
     );
     assert_eq!(state.inspector_panel_progress(), 0.0);
     assert_eq!(state.inspector_task_id(), None);
+}
+
+#[test]
+fn menu_overlays_use_menu_durations() {
+    let start = Instant::now();
+    let mut state = AnimationState::new(true, true);
+    let mut overlays = closed_overlays();
+    overlays[5] = (OverlayKind::ContextMenu, true);
+    overlays[6] = (OverlayKind::AnchoredMenu, true);
+    let inputs = |overlays| AnimationInputs {
+        mobile_open: false,
+        task_open: false,
+        lists_collapsed: false,
+        sidebar_open: true,
+        inspector_open: false,
+        selected_task: None,
+        previous_task: None,
+        calendar_day: None,
+        was_sheet_open: false,
+        overlays,
+    };
+    state.sync(inputs(overlays), start);
+    assert_eq!(
+        state.overlays[&OverlayKind::ContextMenu].duration,
+        MENU_DURATION
+    );
+    assert_eq!(
+        state.overlays[&OverlayKind::AnchoredMenu].duration,
+        MENU_DURATION
+    );
+    state.sync(inputs(overlays), start + MENU_DURATION);
+    assert_eq!(state.overlay_motion(OverlayKind::ContextMenu).progress, 1.0);
+    assert_eq!(
+        state.overlay_motion(OverlayKind::AnchoredMenu).progress,
+        1.0
+    );
+    assert!(!state.overlays[&OverlayKind::AnchoredMenu].is_animating());
 }

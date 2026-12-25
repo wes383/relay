@@ -51,6 +51,7 @@ pub(super) fn recurrence_section<'a>(
         .highlighted(app.menu_highlight(crate::app::MenuScope::TaskDialogRepeat)),
         Message::TaskDialogRepeatPreset,
         p,
+        app.anchored_menu_fade(),
     );
     let mut fields: Vec<Element<'a, Message>> =
         vec![field_label(m.dialogs.repeat_label, false, p), repeat_select];
@@ -132,6 +133,7 @@ pub(super) fn recurrence_section<'a>(
             let min_date = due_date
                 .filter(|value| parse_date_key(value).is_some())
                 .unwrap_or(&app.today);
+            let end_popup_p = theme::faded(p, app.anchored_menu_fade());
             let panel = date_picker_panel(
                 DatePickerPanelProps {
                     date: &draft.end_date,
@@ -149,14 +151,14 @@ pub(super) fn recurrence_section<'a>(
                     on_prev_month: Message::TaskDialogRepeatEndMonthShift(-1),
                     on_next_month: Message::TaskDialogRepeatEndMonthShift(1),
                 },
-                p,
+                &end_popup_p,
             );
             fields.push(date_picker_popup(
                 trigger,
                 panel,
                 open,
                 Message::TaskDialogDropdownClose,
-                p,
+                &end_popup_p,
             ));
             fields.push(
                 text(m.recurrence_controls.end_date_hint)

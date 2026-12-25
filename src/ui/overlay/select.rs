@@ -112,6 +112,7 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
     config: SelectConfig<Message>,
     on_select: impl Fn(T) -> Message + 'a,
     p: &Palette,
+    fade: f32,
 ) -> Element<'a, Message> {
     let SelectConfig {
         open,
@@ -141,6 +142,8 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
         p,
     );
     let settings = variant == SelectVariant::Settings;
+    // The trigger keeps the full palette; only the option list fades in/out.
+    let popup_p = theme::faded(p, fade);
 
     let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(options.len());
     for (index, option) in options.into_iter().enumerate() {
@@ -148,7 +151,7 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
         let is_highlighted = highlighted == Some(index);
         let mut parts: Vec<Element<'a, Message>> = Vec::new();
         if let Some(icon_kind) = option.icon {
-            parts.push(icon(icon_kind, 14.0, p.ink.c700));
+            parts.push(icon(icon_kind, 14.0, popup_p.ink.c700));
         }
         parts.push(
             text(option.label)
@@ -156,9 +159,9 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
                 .line_height(if settings { 1.5 } else { 1.0 })
                 .font(theme::font(Weight::Normal))
                 .color(if settings {
-                    p.ink.c900
+                    popup_p.ink.c900
                 } else {
-                    p.popover_foreground
+                    popup_p.popover_foreground
                 })
                 .into(),
         );
@@ -168,9 +171,9 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
                 Icon::Check,
                 ICON_MD,
                 if settings {
-                    p.ink.c950
+                    popup_p.ink.c950
                 } else {
-                    p.popover_foreground
+                    popup_p.popover_foreground
                 },
             ));
         } else {
@@ -181,7 +184,12 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
             .align_y(Vertical::Center)
             .width(Length::Fill);
         rows.push(if settings {
-            settings_item_button(content.into(), is_highlighted, on_select(option.value), p)
+            settings_item_button(
+                content.into(),
+                is_highlighted,
+                on_select(option.value),
+                &popup_p,
+            )
         } else {
             item_button(
                 content.into(),
@@ -189,14 +197,14 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
                 false,
                 is_highlighted,
                 on_select(option.value),
-                p,
+                &popup_p,
             )
         });
     }
     let popup = if settings {
-        settings_menu_panel(rows, menu_width, p)
+        settings_menu_panel(rows, menu_width, &popup_p)
     } else {
-        menu_panel_with_width(rows, menu_width, p)
+        menu_panel_with_width(rows, menu_width, &popup_p)
     };
 
     Anchored::new(trigger, popup, open, Some(on_dismiss))

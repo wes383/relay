@@ -204,7 +204,10 @@ pub(in crate::ui::overlay::select) fn settings_menu_panel<'a, Message: 'a>(
                 .color(palette.ink.c200)
                 .width(1.0)
                 .rounded(SETTINGS_MENU_RADIUS),
-            shadow: crate::theme::shadow::select_menu(palette.dark),
+            shadow: crate::theme::shadow::fade(
+                crate::theme::shadow::select_menu(palette.dark),
+                palette.fade,
+            ),
             ..Default::default()
         })
         .into()

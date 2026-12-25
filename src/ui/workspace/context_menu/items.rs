@@ -32,7 +32,7 @@ fn panel_style(p: Palette) -> impl Fn(&Theme) -> container::Style {
             .color(p.ink.c200)
             .width(1.0)
             .rounded(RADIUS_MENU),
-        shadow: crate::theme::shadow::context_menu(p.dark),
+        shadow: crate::theme::shadow::fade(crate::theme::shadow::context_menu(p.dark), p.fade),
         ..Default::default()
     }
 }
@@ -130,7 +130,7 @@ pub(super) fn item_button<'a>(
             iced::widget::button::Style {
                 background,
                 text_color: if disabled {
-                    theme::alpha(base, 0.45)
+                    theme::scale_alpha(base, 0.45)
                 } else {
                     base
                 },
@@ -155,7 +155,10 @@ pub(super) fn item_colors(variant: ItemVariant, disabled: bool, p: &Palette) -> 
         ItemVariant::Destructive => p.destructive,
     };
     if disabled {
-        (theme::alpha(base, 0.45), theme::alpha(icon_color, 0.45))
+        (
+            theme::scale_alpha(base, 0.45),
+            theme::scale_alpha(icon_color, 0.45),
+        )
     } else {
         (base, icon_color)
     }

@@ -133,6 +133,7 @@ pub(super) fn overlays_section<'a>(
         ),
         Message::SelectFilter,
         p,
+        1.0,
     );
 
     let toast_button = trigger(g.show_toast, Message::ShowToast, p);

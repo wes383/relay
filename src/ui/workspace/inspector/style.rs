@@ -113,7 +113,7 @@ pub(super) fn primary_button<'a>(
     let text_color = if enabled {
         palette.background
     } else {
-        theme::alpha(palette.background, 0.75)
+        theme::scale_alpha(palette.background, 0.75)
     };
     let mut widget = iced_button(
         container(

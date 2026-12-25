@@ -3,12 +3,14 @@
 //! Tokens are ported from `src/app/globals.css` (light and dark), with spacing
 //! and control metrics following the shadcn/ui components used by the web app.
 
+mod fade;
 mod icon;
 mod metrics;
 mod palette;
 pub mod shadow;
 mod system;
 
+pub use fade::{faded, scale_alpha};
 pub use icon::window_icon;
 
 pub use system::detect_initial_mode as initial_system_mode;

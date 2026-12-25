@@ -26,6 +26,10 @@ pub struct InkScale {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     pub dark: bool,
+    /// Group-fade factor carried by palettes derived through `theme::faded`.
+    /// 1.0 for the base palettes; floating panel styles scale their shadow
+    /// alpha by this value so elevation fades with the surface.
+    pub fade: f32,
 
     pub canvas: Color,
     pub white: Color,
@@ -121,6 +125,7 @@ const DARK_INK: InkScale = InkScale {
 
 pub const LIGHT: Palette = Palette {
     dark: false,
+    fade: 1.0,
     canvas: rgb(0xf6f6f6),
     white: rgb(0xffffff),
     background: rgb(0xffffff),
@@ -181,6 +186,7 @@ pub const LIGHT: Palette = Palette {
 
 pub const DARK: Palette = Palette {
     dark: true,
+    fade: 1.0,
     canvas: rgb(0x0c0c0e),
     white: rgb(0x18181b),
     background: rgb(0x18181b),

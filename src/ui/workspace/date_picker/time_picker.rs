@@ -84,7 +84,7 @@ pub struct TimeInputProps<'a> {
     pub on_close: Message,
 }
 
-pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette) -> Element<'a, Message> {
+pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette, fade: f32) -> Element<'a, Message> {
     let palette = *p;
     let trimmed = props.value.trim();
     let formatted = format_time_value(
@@ -106,12 +106,12 @@ pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette) -> Element<'a, Mes
     let text_color = if props.enabled {
         base_color
     } else {
-        theme::alpha(base_color, 0.45)
+        theme::scale_alpha(base_color, 0.45)
     };
     let icon_color = if props.enabled {
         palette.ink.c500
     } else {
-        theme::alpha(palette.ink.c500, 0.45)
+        theme::scale_alpha(palette.ink.c500, 0.45)
     };
     let content = if empty {
         props.placeholder.to_string()
@@ -156,13 +156,16 @@ pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette) -> Element<'a, Mes
         ))
         .on_press_maybe(props.enabled.then_some(props.on_toggle))
         .into();
+    // Trigger keeps the full palette; the hour/minute popup fades with the
+    // anchored menu motion.
+    let popup_p = theme::faded(p, fade);
     let panel = time_picker_panel(
         props.value,
         props.time_format,
         props.locale,
         props.ids,
         props.on_change,
-        p,
+        &popup_p,
     );
-    date_picker_popup(trigger, panel, props.open, props.on_close, p)
+    date_picker_popup(trigger, panel, props.open, props.on_close, &popup_p)
 }

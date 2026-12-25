@@ -83,7 +83,7 @@ fn quick_column<'a>(props: &DatePickerPanelProps<'_>, p: &Palette) -> Element<'a
         let color = if can_clear {
             p.ink.c700
         } else {
-            theme::alpha(p.ink.c700, 0.4)
+            theme::scale_alpha(p.ink.c700, 0.4)
         };
         let mut button = iced_button(
             container(

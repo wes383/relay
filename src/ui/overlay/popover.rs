@@ -6,7 +6,7 @@ use iced::{Element, Length, Padding};
 
 use super::anchored::{AnchorAlign, Anchored};
 use super::style::popover_panel_style;
-use crate::logic::animation::{POPOVER_CLOSE_DURATION, POPOVER_DURATION};
+use crate::logic::animation::{MENU_CLOSE_DURATION, MENU_DURATION};
 use crate::theme::Palette;
 use crate::ui::controls::{menu_scrollbar, scrollable_style};
 
@@ -102,7 +102,7 @@ pub fn popover_with_options<'a, Message: Clone + 'a>(
     Anchored::new(trigger, panel, open, Some(on_dismiss))
         .align(align)
         .gap(4.0)
-        .duration(POPOVER_DURATION)
-        .close_duration(POPOVER_CLOSE_DURATION)
+        .duration(MENU_DURATION)
+        .close_duration(MENU_CLOSE_DURATION)
         .into()
 }

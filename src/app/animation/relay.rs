@@ -20,6 +20,7 @@ impl RelayApp {
         let anchored_signature = self.anchored_overlay_signature();
         self.animations
             .watch_anchored_overlays(anchored_signature, now);
+        let anchored_open = self.any_anchored_overlay_open();
         let selected = self.selected_task_id.as_deref();
         let calendar_day = self.calendar_day.as_deref();
         let finished = self.animations.sync(
@@ -46,6 +47,7 @@ impl RelayApp {
                     ),
                     (OverlayKind::CommandPalette, self.command_palette.is_some()),
                     (OverlayKind::ContextMenu, self.context_menu.is_some()),
+                    (OverlayKind::AnchoredMenu, anchored_open),
                 ],
             },
             now,
@@ -108,12 +110,32 @@ impl RelayApp {
         hasher.finish()
     }
 
+    /// Whether any signature-tracked anchored menu/popover is open. Keep in
+    /// sync with the fields hashed by `anchored_overlay_signature`.
+    pub(in crate::app) fn any_anchored_overlay_open(&self) -> bool {
+        self.toolbar_menu.is_some()
+            || self.list_menu_open.is_some()
+            || self.calendar_unscheduled_open
+            || self.settings_menu.is_some()
+            || self.inspector.menu_open
+            || self.inspector.popover.is_some()
+            || self.inspector.due_time_picker_open
+            || self.inspector.recurrence_end_picker_open
+            || self.inspector.completed_time_picker_open
+            || self
+                .task_dialog
+                .as_ref()
+                .is_some_and(|dialog| dialog.open_dropdown.is_some())
+    }
+
     pub(in crate::app) fn finish_overlay_close(&mut self, kind: OverlayKind) {
         match kind {
             OverlayKind::ListDialog => self.list_dialog = None,
             OverlayKind::TaskDialog => self.task_dialog = None,
             OverlayKind::CommandPalette => self.command_palette = None,
             OverlayKind::ContextMenu => self.context_menu = None,
+            // Anchored menus are dismissed by clearing their own open flag.
+            OverlayKind::AnchoredMenu => {}
             OverlayKind::DeleteListDialog => {
                 let confirmed = self.pending_confirm_delete_list;
                 self.pending_confirm_delete_list = false;

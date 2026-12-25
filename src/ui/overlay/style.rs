@@ -11,7 +11,7 @@ pub(crate) fn card_style(p: Palette) -> impl Fn(&Theme) -> container::Style {
         text_color: Some(p.popover_foreground),
         background: Some(Background::Color(p.popover)),
         border: Border {
-            color: theme::alpha(p.foreground, 0.10),
+            color: theme::scale_alpha(p.foreground, 0.10),
             width: 1.0,
             radius: RADIUS_XL.into(),
         },
@@ -46,11 +46,11 @@ fn floating_panel(p: Palette, radius: f32) -> container::Style {
         text_color: Some(p.popover_foreground),
         background: Some(Background::Color(p.popover)),
         border: Border {
-            color: theme::alpha(p.foreground, 0.10),
+            color: theme::scale_alpha(p.foreground, 0.10),
             width: 1.0,
             radius: radius.into(),
         },
-        shadow: theme::shadow::floating_panel(p.dark),
+        shadow: theme::shadow::fade(theme::shadow::floating_panel(p.dark), p.fade),
         ..Default::default()
     }
 }

@@ -16,16 +16,17 @@ pub const SHEET_CLOSE_DURATION: Duration = Duration::from_millis(85);
 pub const BACKDROP_DURATION: Duration = Duration::from_millis(60);
 /// Sheet backdrop close fade duration.
 pub const BACKDROP_CLOSE_DURATION: Duration = Duration::from_millis(35);
-/// Dialogs, menus, selects, and context menus enter duration; shortened from
-/// Web's 100 ms for desktop.
+/// Dialogs, alert dialogs, and the command palette enter duration; shortened
+/// from Web's 100 ms for desktop.
 pub const OVERLAY_DURATION: Duration = Duration::from_millis(60);
-/// Overlay/dialog/menu close duration (shorter than enter).
+/// Dialog/command palette close duration (shorter than enter).
 pub const OVERLAY_CLOSE_DURATION: Duration = Duration::from_millis(35);
-/// Anchored popovers, dropdowns, date pickers enter duration; shortened from
-/// Web's 150 ms for desktop.
-pub const POPOVER_DURATION: Duration = Duration::from_millis(70);
-/// Anchored popovers, dropdowns, date pickers close duration.
-pub const POPOVER_CLOSE_DURATION: Duration = Duration::from_millis(40);
+/// Context menus, dropdowns, selects, popovers, and date pickers enter
+/// duration. Longer than dialogs so the short slide-and-fade reads as motion
+/// instead of a flash on high-refresh displays.
+pub const MENU_DURATION: Duration = Duration::from_millis(140);
+/// Menu close duration (shorter than enter).
+pub const MENU_CLOSE_DURATION: Duration = Duration::from_millis(90);
 /// Sidebar collapse/expand and docked inspector open width duration; shortened
 /// from Web's 300 ms panel width transition for desktop.
 pub const PANEL_DURATION: Duration = Duration::from_millis(120);

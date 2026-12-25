@@ -16,7 +16,7 @@ use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, Vector};
 
 use super::anchored_overlay::AnchoredOverlay;
 
-use crate::logic::animation::{OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, OVERLAY_SLIDE};
+use crate::logic::animation::{MENU_CLOSE_DURATION, MENU_DURATION, OVERLAY_SLIDE};
 
 mod motion;
 
@@ -57,8 +57,8 @@ impl<'a, Message: 'a> Anchored<'a, Message> {
             on_dismiss,
             align: AnchorAlign::Start,
             gap: 4.0,
-            duration: OVERLAY_DURATION,
-            close_duration: OVERLAY_CLOSE_DURATION,
+            duration: MENU_DURATION,
+            close_duration: MENU_CLOSE_DURATION,
             slide: OVERLAY_SLIDE,
         }
     }
