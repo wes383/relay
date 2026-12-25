@@ -24,7 +24,7 @@ fn tier_visibility_matches_web_chrome() {
 #[test]
 fn outer_padding_matches_tailwind_breakpoints() {
     assert_eq!(
-        outer_padding(1440.0),
+        outer_padding(1440.0, false),
         OuterPadding {
             top: 10.0,
             bottom: 10.0,
@@ -33,7 +33,7 @@ fn outer_padding_matches_tailwind_breakpoints() {
         }
     );
     assert_eq!(
-        outer_padding(1100.0),
+        outer_padding(1100.0, false),
         OuterPadding {
             top: 10.0,
             bottom: 10.0,
@@ -41,8 +41,27 @@ fn outer_padding_matches_tailwind_breakpoints() {
             right: 10.0,
         }
     );
+    // A collapsed sidebar occupies no space, so the card is inset on both sides.
     assert_eq!(
-        outer_padding(900.0),
+        outer_padding(1440.0, true),
+        OuterPadding {
+            top: 10.0,
+            bottom: 10.0,
+            left: 10.0,
+            right: 10.0,
+        }
+    );
+    assert_eq!(
+        outer_padding(1100.0, true),
+        OuterPadding {
+            top: 10.0,
+            bottom: 10.0,
+            left: 10.0,
+            right: 10.0,
+        }
+    );
+    assert_eq!(
+        outer_padding(900.0, false),
         OuterPadding {
             top: 8.0,
             bottom: 8.0,
@@ -51,7 +70,16 @@ fn outer_padding_matches_tailwind_breakpoints() {
         }
     );
     assert_eq!(
-        outer_padding(430.0),
+        outer_padding(900.0, true),
+        OuterPadding {
+            top: 8.0,
+            bottom: 8.0,
+            left: 8.0,
+            right: 8.0,
+        }
+    );
+    assert_eq!(
+        outer_padding(430.0, false),
         OuterPadding {
             top: 0.0,
             bottom: 0.0,
@@ -86,7 +114,7 @@ fn panel_widths_clamp_to_configured_ranges() {
 fn content_panel_width_accounts_for_chrome_sidebar_and_inspector() {
     assert_eq!(content_panel_width(1440.0, false, 224, None), 1204.0);
     assert_eq!(content_panel_width(1440.0, false, 224, Some(336)), 868.0);
-    assert_eq!(content_panel_width(1280.0, true, 224, Some(336)), 932.0);
+    assert_eq!(content_panel_width(1280.0, true, 224, Some(336)), 922.0);
     // Inspector is not docked below the desktop breakpoint.
     assert_eq!(content_panel_width(1100.0, false, 224, Some(336)), 864.0);
     // Narrow tier hides the sidebar and uses 8 px outer padding + 2 px border.

@@ -1,6 +1,6 @@
 //! Inspector completion footer with keyboard hint.
 
-use iced::alignment::Vertical;
+use iced::alignment::{Horizontal, Vertical};
 use iced::font::Weight;
 use iced::widget::{button as iced_button, container, row, space, text};
 use iced::{Background, Border, Element, Length, Padding};
@@ -89,15 +89,21 @@ pub(super) fn footer<'a>(
         .into()
 }
 
+/// Shared keycap height so text and glyph pills (Ctrl / ↵) align at 19 px.
+const KBD_HEIGHT: f32 = 19.0;
+
 fn kbd_frame<'a>(content: Element<'a, Message>, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     container(content)
+        .height(Length::Fixed(KBD_HEIGHT))
         .padding(Padding {
-            top: 2.0,
-            bottom: 2.0,
+            top: 0.0,
+            bottom: 0.0,
             left: 6.0,
             right: 6.0,
         })
+        .align_x(Horizontal::Center)
+        .align_y(Vertical::Center)
         .style(move |_| container::Style {
             background: Some(Background::Color(palette.muted)),
             border: Border {

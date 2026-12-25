@@ -111,7 +111,7 @@ fn right_panel<'a>(
     view: &WorkspaceView<'a>,
     p: &Palette,
 ) -> Element<'a, Message> {
-    let pad = layout::outer_padding(app.window_width());
+    let pad = layout::outer_padding(app.window_width(), app.layout.sidebar_collapsed);
     let narrow = app.tier() == LayoutTier::Narrow;
     let body: Element<'a, Message> = if app.settings_open() {
         super::settings::settings_panel(app, p)

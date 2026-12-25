@@ -113,7 +113,7 @@ pub(super) fn month_view<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> 
 fn month_row_height(ctx: &CalendarContext<'_>, row_count: usize) -> f32 {
     let app = ctx.app;
     let width = app.window_width();
-    let outer = layout::outer_padding(width);
+    let outer = layout::outer_padding(width, app.layout.sidebar_collapsed);
     let header_pad = toolbar_padding(width);
     let header_height = header_pad.top + 28.0 + header_pad.bottom;
     let borders = if layout::card_chrome(width) { 2.0 } else { 0.0 };

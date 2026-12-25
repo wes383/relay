@@ -89,13 +89,15 @@ pub const fn inspector_docked(tier: LayoutTier) -> bool {
 }
 
 /// Outer padding around the right content card. Web classes:
-/// `p-0 sm:p-2 lg:py-2.5 lg:pl-0 lg:pr-2.5`.
-pub const fn outer_padding(window_width: f32) -> OuterPadding {
+/// `p-0 sm:p-2 lg:py-2.5 lg:pl-0 lg:pr-2.5`. When the desktop sidebar is
+/// collapsed it occupies no space, so the card keeps the same inset on the
+/// left as on the right instead of hugging the window edge.
+pub const fn outer_padding(window_width: f32, sidebar_collapsed: bool) -> OuterPadding {
     if window_width >= COMPACT_MIN_WIDTH {
         OuterPadding {
             top: 10.0,
             bottom: 10.0,
-            left: 0.0,
+            left: if sidebar_collapsed { 10.0 } else { 0.0 },
             right: 10.0,
         }
     } else if window_width >= CARD_MIN_WIDTH {
@@ -154,7 +156,7 @@ pub fn content_panel_width(
     } else {
         0.0
     };
-    let outer = outer_padding(window_width);
+    let outer = outer_padding(window_width, sidebar_collapsed);
     let borders = if card_chrome(window_width) { 2.0 } else { 0.0 };
     let inspector = if inspector_docked(tier) {
         inspector_width.map_or(0.0, |width| f32::from(clamp_inspector_width(width)))

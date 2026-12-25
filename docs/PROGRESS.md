@@ -4,6 +4,13 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 15 — collapsed-sidebar card inset and aligned footer keycaps
+
+- [x] Owner-review change: with the desktop sidebar collapsed (0 px wide), the content card now keeps the same 10 px left inset as its right inset instead of hugging the window edge. `outer_padding` in `src/logic/layout.rs` takes `sidebar_collapsed` and returns `left = 10.0` at ≥1024 px when collapsed (expanded keeps Web's `lg:pl-0`); `content_panel_width`, `shell.rs::right_panel`, and `calendar/month.rs::month_row_height` pass the current flag. Tests updated/added for collapsed and expanded padding at 1440/1100/900/430 px, and `content_panel_width(1280, true, 224, Some(336))` is now 922 px.
+- [x] Owner-review change: the inspector completion footer's keycaps (`Ctrl` and ↵) are now equal height. `kbd_frame` in `src/ui/workspace/inspector/footer.rs` uses a shared 19 px height with vertical padding 0 and centers text/glyph inside (previously vertical padding 2 px let the 10.5 px text pill grow taller than the 10 px glyph pill); pixel check of the rebuilt desktop capture shows both pills at 38 physical px (19 logical) with matching top/bottom edges.
+- [x] Docs synced: `docs/DEVIATIONS.md` (sidebar controls row notes the symmetric collapsed inset); `docs/baseline/iced/` recaptured from this release build (8 PNGs + `manifest.json`; only the four docked-inspector scenes changed by the keycap height, MAE 0.003–0.005 / 0.01%); second capture compared byte-for-byte: all 8 scenes `identical` (`--max-changed-ratio 0`).
+- [x] Verification: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` (default and `--features gallery`), `cargo test --all-targets` (342 lib + 38 integration) and `cargo test --features gallery --all-targets` (343 lib + 38 integration), `python -B scripts/check_file_lines.py` (343 files, max 295 lines), Python unittest discovery (24 tests), and `cargo build --release` all pass.
+
 ### Hardening slice 14 — borderless title bar and fully hidden collapsed sidebar
 
 - [x] Owner-review change: removed the 1 px hairline divider under the 38 px title bar. `window_shell_view` (`src/ui/workspace/titlebar.rs`) now renders only the full-height bar container (`TITLEBAR_HEIGHT`, canvas background) inside the root container, and `titlebar_controls.rs` caption buttons fill the full `TITLEBAR_HEIGHT` (hover fills reach the bottom edge without the old 1 px gap). No layout or drag-handle geometry changed (the body still starts at y = 38).
