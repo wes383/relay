@@ -2,14 +2,13 @@
 
 use std::sync::LazyLock;
 
-use iced::alignment::Vertical;
 use iced::widget::button as iced_button;
 use iced::widget::svg::{self, Handle, Svg};
-use iced::widget::{container, row, tooltip::Position};
+use iced::widget::{container, tooltip::Position};
 use iced::{Background, Border, Color, Element, Length};
 
 use super::sidebar_style::icon_button;
-use crate::app::{Message, RelayApp};
+use crate::app::Message;
 use crate::logic::titlebar::TITLEBAR_HEIGHT;
 use crate::strings::Messages;
 use crate::theme::Palette;
@@ -68,38 +67,6 @@ fn icon_action_with_shortcut<'a>(
         Position::Bottom,
         p,
     )
-}
-
-pub(super) fn left_action_icons<'a>(
-    app: &'a RelayApp,
-    m: &'static Messages,
-    p: &Palette,
-) -> Element<'a, Message> {
-    let search_message = if app.command_palette().is_some() {
-        Message::CommandPaletteClose
-    } else {
-        Message::CommandPaletteOpen
-    };
-    row![
-        icon_action_with_shortcut(
-            Icon::SquarePen,
-            m.common.new_task,
-            Some("C"),
-            Message::StartNewTask,
-            p,
-        ),
-        icon_action_with_shortcut(
-            Icon::Search,
-            m.sidebar.search,
-            Some("Ctrl K"),
-            search_message,
-            p
-        ),
-        icon_action(Icon::Settings, m.settings.title, Message::OpenSettings, p),
-    ]
-    .spacing(2.0)
-    .align_y(Vertical::Center)
-    .into()
 }
 
 fn chrome_glyph(handle: &Handle) -> Element<'static, Message> {

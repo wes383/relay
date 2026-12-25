@@ -5,9 +5,7 @@ use iced::font::Weight;
 use iced::widget::{Stack, column, container, mouse_area, row, space, text};
 use iced::{Background, Element, Length, Padding};
 
-use super::titlebar_controls::{
-    WindowControlKind, icon_action, left_action_icons, window_control_button,
-};
+use super::titlebar_controls::{WindowControlKind, icon_action, window_control_button};
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::LayoutTier;
 use crate::logic::titlebar::TITLEBAR_HEIGHT;
@@ -154,18 +152,9 @@ fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Ele
             ..Padding::ZERO
         });
 
-    let actions = left_action_icons(app, m, p);
-    let mut items: Vec<Element<'a, Message>> =
-        vec![toggle, brand.into(), separator.into(), actions];
+    let mut items: Vec<Element<'a, Message>> = vec![toggle, brand.into()];
     if !narrow {
-        let trailing_divider = container(space())
-            .width(Length::Fixed(1.0))
-            .height(Length::Fixed(12.0))
-            .style(move |_| container::Style {
-                background: Some(Background::Color(palette.ink.c250)),
-                ..Default::default()
-            });
-        items.push(trailing_divider.into());
+        items.push(separator.into());
         items.push(context.into());
     }
     let content = row(items).spacing(8.0).align_y(Vertical::Center);

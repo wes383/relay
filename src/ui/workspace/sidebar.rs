@@ -5,7 +5,7 @@ use iced::font::Weight;
 use iced::widget::{button as iced_button, column, container, mouse_area, row, space, text};
 use iced::{Element, Length, Padding};
 
-use super::sidebar_header::{new_task_button, top_actions};
+use super::sidebar_header::{new_task_button, new_task_row, top_actions};
 use super::sidebar_lists::{lists_header, lists_scroll};
 use super::sidebar_rail::sidebar_rail;
 use super::sidebar_style::sidebar_item_style;
@@ -133,10 +133,22 @@ fn sidebar_body<'a>(app: &'a RelayApp, p: &Palette, sheet: bool) -> Element<'a, 
     let lists_body: Element<'a, Message> =
         reveal_height(lists_scroll(app, m, p, sheet), app.lists_section_progress());
 
-    let new_task = new_task_button(m, p, sheet);
+    let new_task: Element<'a, Message> = if sheet {
+        container(new_task_button(m, p))
+            .width(Length::Fill)
+            .padding(Padding {
+                top: 4.0,
+                bottom: 8.0,
+                left: 10.0,
+                right: 10.0,
+            })
+            .into()
+    } else {
+        new_task_row(m, p)
+    };
     let mut sections: Vec<Element<'a, Message>> = Vec::new();
     if sheet {
-        sections.push(top_actions(m, p, true));
+        sections.push(top_actions(m, p));
     }
     sections.extend([new_task, nav.into(), lists_header(app, m, p), lists_body]);
     column(sections)

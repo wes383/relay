@@ -1,4 +1,5 @@
-//! Collapsed sidebar rail: centered icon buttons for New Task, nav, and lists.
+//! Collapsed sidebar rail: centered icon buttons for New Task, Search, nav,
+//! and lists, with Settings pinned to the bottom.
 
 use iced::alignment::Horizontal;
 use iced::widget::scrollable::{Direction, Scrollbar};
@@ -28,6 +29,36 @@ pub(super) fn sidebar_rail<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Me
         ),
         m.common.new_task,
         Some("C"),
+        iced::widget::tooltip::Position::Right,
+        p,
+    );
+    let search = tooltip_with_shortcut(
+        icon_button(
+            icon_inherit(Icon::Search, 14.0, 1.9),
+            32.0,
+            8.0,
+            palette.ink.c200,
+            palette.ink.c700,
+            palette.ink.c950,
+            Message::CommandPaletteOpen,
+        ),
+        m.sidebar.search,
+        Some("Ctrl K"),
+        iced::widget::tooltip::Position::Right,
+        p,
+    );
+    let settings = tooltip_with_shortcut(
+        icon_button(
+            icon_inherit(Icon::Settings, 14.0, 1.9),
+            32.0,
+            8.0,
+            palette.ink.c200,
+            palette.ink.c700,
+            palette.ink.c950,
+            Message::OpenSettings,
+        ),
+        m.settings.title,
+        None,
         iced::widget::tooltip::Position::Right,
         p,
     );
@@ -80,15 +111,27 @@ pub(super) fn sidebar_rail<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Me
     .style(scrollable_style_with_visibility(*p, false));
 
     column![
-        container(new_task)
+        container(
+            column![new_task, search]
+                .spacing(4.0)
+                .align_x(Horizontal::Center)
+        )
+        .width(Length::Fill)
+        .padding(Padding {
+            top: 4.0,
+            bottom: 8.0,
+            ..Padding::ZERO
+        })
+        .align_x(Horizontal::Center),
+        scroll,
+        container(settings)
             .width(Length::Fill)
             .padding(Padding {
-                top: 4.0,
-                bottom: 8.0,
+                top: 6.0,
+                bottom: 10.0,
                 ..Padding::ZERO
             })
             .align_x(Horizontal::Center),
-        scroll
     ]
     .width(Length::Fill)
     .height(Length::Fill)

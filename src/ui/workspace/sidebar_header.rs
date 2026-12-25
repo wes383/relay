@@ -1,4 +1,4 @@
-//! Sidebar header rows: brand/top actions and the expanded New Task button.
+//! Sidebar header rows: brand/top actions (mobile sheet) and the New Task row.
 
 use iced::alignment::{Horizontal, Vertical};
 use iced::font::Weight;
@@ -12,74 +12,61 @@ use crate::theme::{self, Palette};
 use crate::ui::controls::tooltip_with_shortcut;
 use crate::ui::icons::{Icon, icon_inherit};
 
-pub(super) fn top_actions<'a>(
-    m: &'static Messages,
+const ACTION_ICON_SIZE: f32 = 28.0;
+const ACTION_ICON_PADDING: f32 = 8.0;
+
+fn action_icon<'a>(
+    icon: Icon,
+    tip: &'static str,
+    shortcut: Option<&'static str>,
+    message: Message,
     p: &Palette,
-    sheet: bool,
 ) -> Element<'a, Message> {
-    let settings = tooltip_with_shortcut(
+    tooltip_with_shortcut(
         icon_button(
-            icon_inherit(Icon::Settings, 14.0, 1.9),
-            28.0,
-            8.0,
+            icon_inherit(icon, 14.0, 1.9),
+            ACTION_ICON_SIZE,
+            ACTION_ICON_PADDING,
             p.ink.c200,
             p.ink.c700,
             p.ink.c950,
-            Message::OpenSettings,
+            message,
         ),
-        m.settings.title,
-        None,
+        tip,
+        shortcut,
         iced::widget::tooltip::Position::Bottom,
         p,
-    );
-    let search = tooltip_with_shortcut(
-        icon_button(
-            icon_inherit(Icon::Search, 14.0, 1.9),
-            28.0,
-            8.0,
-            p.ink.c200,
-            p.ink.c700,
-            p.ink.c950,
-            Message::CommandPaletteOpen,
-        ),
-        m.sidebar.search,
-        Some("Ctrl K"),
-        iced::widget::tooltip::Position::Bottom,
-        p,
-    );
-    let collapse = tooltip_with_shortcut(
-        icon_button(
-            icon_inherit(Icon::PanelLeft, 14.0, 1.9),
-            28.0,
-            8.0,
-            p.ink.c200,
-            p.ink.c700,
-            p.ink.c950,
-            Message::ToggleSidebar,
-        ),
-        m.sidebar.collapse,
-        None,
-        iced::widget::tooltip::Position::Bottom,
-        p,
-    );
-    let mut actions: Vec<Element<'a, Message>> = vec![
-        text(APP_NAME)
-            .size(17.0)
-            .font(theme::brand_font())
-            .color(p.ink.c950)
-            .into(),
-        space().width(Length::Fill).into(),
-        settings,
-        search,
-    ];
-    if !sheet {
-        actions.push(collapse);
-    }
+    )
+}
+
+/// Mobile navigation sheet header: wordmark on the left, Settings and Search
+/// on the right.
+pub(super) fn top_actions<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
     container(
-        row(actions)
-            .spacing(2.0)
-            .width(Length::Fill)
-            .align_y(Vertical::Center),
+        row![
+            text(APP_NAME)
+                .size(17.0)
+                .font(theme::brand_font())
+                .color(p.ink.c950),
+            space().width(Length::Fill),
+            action_icon(
+                Icon::Settings,
+                m.settings.title,
+                None,
+                Message::OpenSettings,
+                p,
+            ),
+            action_icon(
+                Icon::Search,
+                m.sidebar.search,
+                Some("Ctrl K"),
+                Message::CommandPaletteOpen,
+                p,
+            ),
+        ]
+        .spacing(2.0)
+        .width(Length::Fill)
+        .align_y(Vertical::Center),
     )
     .width(Length::Fill)
     .height(48.0)
@@ -92,11 +79,42 @@ pub(super) fn top_actions<'a>(
     .into()
 }
 
-pub(super) fn new_task_button<'a>(
-    m: &'static Messages,
-    p: &Palette,
-    sheet: bool,
-) -> Element<'a, Message> {
+/// Desktop expanded sidebar first row: the New Task button fills the remaining
+/// width with Search and Settings icon buttons on its right (same 36 px row).
+pub(super) fn new_task_row<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
+    container(
+        row![
+            new_task_button(m, p),
+            action_icon(
+                Icon::Search,
+                m.sidebar.search,
+                Some("Ctrl K"),
+                Message::CommandPaletteOpen,
+                p,
+            ),
+            action_icon(
+                Icon::Settings,
+                m.settings.title,
+                None,
+                Message::OpenSettings,
+                p,
+            ),
+        ]
+        .spacing(2.0)
+        .align_y(Vertical::Center)
+        .width(Length::Fill),
+    )
+    .width(Length::Fill)
+    .padding(Padding {
+        top: 4.0,
+        left: 10.0,
+        right: 10.0,
+        ..Padding::ZERO
+    })
+    .into()
+}
+
+pub(super) fn new_task_button<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     let content = container(
         row![
@@ -104,7 +122,8 @@ pub(super) fn new_task_button<'a>(
             text(m.common.new_task)
                 .size(12.0)
                 .font(theme::font(Weight::Medium))
-                .color(palette.ink.c900),
+                .color(palette.ink.c900)
+                .wrapping(iced::widget::text::Wrapping::None),
             space().width(Length::Fill),
             new_task_kbd("C", p),
         ]
@@ -118,41 +137,32 @@ pub(super) fn new_task_button<'a>(
         ..Padding::ZERO
     })
     .center_y(Length::Fill);
-    container(
-        iced_button(content)
-            .width(Length::Fill)
-            .height(Length::Fixed(36.0))
-            .padding(0)
-            .on_press(Message::StartNewTask)
-            .style(move |_, status| {
-                let hovered = matches!(
-                    status,
-                    iced::widget::button::Status::Hovered | iced::widget::button::Status::Pressed
-                );
-                iced::widget::button::Style {
-                    background: hovered.then_some(Background::Color(palette.ink.c200)),
-                    text_color: if hovered {
-                        palette.ink.c850
-                    } else {
-                        palette.ink.c700
-                    },
-                    border: Border::default()
-                        .color(palette.ink.c300)
-                        .width(1.0)
-                        .rounded(10.0),
-                    shadow: iced::Shadow::default(),
-                    snap: true,
-                }
-            }),
-    )
-    .width(Length::Fill)
-    .padding(Padding {
-        top: 4.0,
-        bottom: if sheet { 8.0 } else { 0.0 },
-        left: 10.0,
-        right: 10.0,
-    })
-    .into()
+    iced_button(content)
+        .width(Length::Fill)
+        .height(Length::Fixed(36.0))
+        .padding(0)
+        .on_press(Message::StartNewTask)
+        .style(move |_, status| {
+            let hovered = matches!(
+                status,
+                iced::widget::button::Status::Hovered | iced::widget::button::Status::Pressed
+            );
+            iced::widget::button::Style {
+                background: hovered.then_some(Background::Color(palette.ink.c200)),
+                text_color: if hovered {
+                    palette.ink.c850
+                } else {
+                    palette.ink.c700
+                },
+                border: Border::default()
+                    .color(palette.ink.c300)
+                    .width(1.0)
+                    .rounded(10.0),
+                shadow: iced::Shadow::default(),
+                snap: true,
+            }
+        })
+        .into()
 }
 
 fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Message> {
