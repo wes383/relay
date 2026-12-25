@@ -85,22 +85,28 @@ pub(super) fn new_task_row<'a>(m: &'static Messages, p: &Palette) -> Element<'a,
     container(
         row![
             new_task_button(m, p),
-            action_icon(
-                Icon::Search,
-                m.sidebar.search,
-                Some("Ctrl K"),
-                Message::CommandPaletteOpen,
-                p,
-            ),
-            action_icon(
-                Icon::Settings,
-                m.settings.title,
-                None,
-                Message::OpenSettings,
-                p,
-            ),
+            row![
+                action_icon(
+                    Icon::Search,
+                    m.sidebar.search,
+                    Some("Ctrl K"),
+                    Message::CommandPaletteOpen,
+                    p,
+                ),
+                action_icon(
+                    Icon::Settings,
+                    m.settings.title,
+                    None,
+                    Message::OpenSettings,
+                    p,
+                ),
+            ]
+            .spacing(2.0)
+            .align_y(Vertical::Center),
         ]
-        .spacing(2.0)
+        // Keep a visible gap between the button and the icon group so the
+        // button ends a little earlier than the icon cluster.
+        .spacing(8.0)
         .align_y(Vertical::Center)
         .width(Length::Fill),
     )
