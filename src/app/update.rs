@@ -17,6 +17,17 @@ mod task_dialog;
 
 impl RelayApp {
     pub fn update(&mut self, message: Message) -> Task<Message> {
+        // Mouse presses repeat the same non-keyboard modality message; skip the
+        // full update + animation sync when it would not change any state.
+        match message {
+            Message::InputModalityChanged(keyboard)
+                if self.keyboard_modality == keyboard
+                    && (keyboard || self.sidebar_focus.is_none()) =>
+            {
+                return Task::none();
+            }
+            _ => {}
+        }
         let now = Instant::now();
         let was_sheet_open = self.task_sheet_open();
         let previous_task = if was_sheet_open {

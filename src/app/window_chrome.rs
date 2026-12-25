@@ -11,6 +11,10 @@ use crate::strings::{APP_NAME, messages};
 pub(crate) struct WindowChromeState {
     pub window_id: Option<window::Id>,
     pub maximized: bool,
+    /// A `window::is_maximized` query is in flight; resize bursts coalesce
+    /// into at most one trailing re-query when it returns.
+    maximized_query_pending: bool,
+    maximized_query_dirty: bool,
     pub drag: TitlebarDragTracker,
     pub cursor_position: Point,
     pub cursor_valid: bool,
@@ -99,7 +103,13 @@ impl RelayApp {
         titlebar::window_title_for(&label, APP_NAME)
     }
 
-    pub(crate) fn query_window_maximized(&self) -> Task<Message> {
+    pub(crate) fn query_window_maximized(&mut self) -> Task<Message> {
+        if self.window_chrome.maximized_query_pending {
+            self.window_chrome.maximized_query_dirty = true;
+            return Task::none();
+        }
+        self.window_chrome.maximized_query_pending = true;
+        self.window_chrome.maximized_query_dirty = false;
         self.with_main_window(|id| window::is_maximized(id).map(Message::WindowMaximizedChanged))
     }
 
@@ -122,6 +132,11 @@ impl RelayApp {
             Message::WindowToggleMaximize => self.with_main_window(toggle_maximize_task),
             Message::WindowMaximizedChanged(maximized) => {
                 self.window_chrome.maximized = maximized;
+                self.window_chrome.maximized_query_pending = false;
+                if self.window_chrome.maximized_query_dirty {
+                    self.window_chrome.maximized_query_dirty = false;
+                    return self.query_window_maximized();
+                }
                 Task::none()
             }
             Message::MainWindowIdObserved(id) => {

@@ -77,7 +77,8 @@ impl RelayApp {
 
     pub fn selected_task(&self) -> Option<&Task> {
         let id = self.selected_task_id.as_deref()?;
-        self.data.tasks.iter().find(|task| task.id == id)
+        let index = self.selected_task_index(id)?;
+        self.data.tasks.get(index)
     }
 
     pub fn inspector(&self) -> &crate::app::InspectorUiState {

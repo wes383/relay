@@ -4,12 +4,8 @@ use crate::logic::animation::{
     MENU_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION,
     SHEET_CLOSE_DURATION, SHEET_DURATION, SIDEBAR_SECTION_CLOSE_DURATION, SIDEBAR_SECTION_DURATION,
 };
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::time::Instant;
-
-fn is_menu_overlay(kind: OverlayKind) -> bool {
-    matches!(kind, OverlayKind::ContextMenu | OverlayKind::AnchoredMenu)
-}
 
 impl AnimationState {
     pub(in crate::app) fn new(sidebar_open: bool, inspector_open: bool) -> Self {
@@ -25,11 +21,8 @@ impl AnimationState {
             inspector_calendar_day: None,
             list_shifts: HashMap::new(),
             task_sheet_task_id: None,
-            overlays: OVERLAY_KINDS
-                .into_iter()
-                .map(|kind| (kind, Transition::new(0.0)))
-                .collect(),
-            closing_overlays: HashSet::new(),
+            overlays: std::array::from_fn(|_| Transition::new(0.0)),
+            closing_overlays: [false; OVERLAY_COUNT],
             anchored_signature: None,
             anchored_watch_until: Instant::now(),
             last_update: Instant::now(),
@@ -53,6 +46,9 @@ impl AnimationState {
         now: Instant,
     ) -> Vec<OverlayKind> {
         self.last_update = now;
+        if self.is_idle(&inputs, now) {
+            return Vec::new();
+        }
         let mobile = if inputs.mobile_open { 1.0 } else { 0.0 };
         let mobile_sheet = if inputs.mobile_open {
             SHEET_DURATION
@@ -145,41 +141,92 @@ impl AnimationState {
 
         let mut finished = Vec::new();
         for (kind, open) in inputs.overlays {
-            let closing = self.closing_overlays.contains(&kind);
+            let slot = kind.index();
+            let closing = self.closing_overlays[slot];
             let target = if open && !closing { 1.0 } else { 0.0 };
-            let transition = self
-                .overlays
-                .entry(kind)
-                .or_insert_with(|| Transition::new(0.0));
+            let transition = &mut self.overlays[slot];
             let duration = if target >= 1.0 {
-                if is_menu_overlay(kind) {
+                if kind.is_menu() {
                     MENU_DURATION
                 } else {
                     OVERLAY_DURATION
                 }
-            } else if is_menu_overlay(kind) {
+            } else if kind.is_menu() {
                 MENU_CLOSE_DURATION
             } else {
                 OVERLAY_CLOSE_DURATION
             };
             transition.sync(target, now, duration, Curve::Overlay);
             if closing && !transition.is_animating() && transition.value <= 0.0 {
-                self.closing_overlays.remove(&kind);
+                self.closing_overlays[slot] = false;
                 finished.push(kind);
             }
         }
         finished
     }
 
+    /// True when every transition is already settled at its input target and
+    /// no watcher, closing overlay, or list shift needs servicing, letting
+    /// `sync` skip all per-transition work on idle updates.
+    pub(in crate::app::animation) fn is_idle(
+        &self,
+        inputs: &AnimationInputs<'_>,
+        now: Instant,
+    ) -> bool {
+        if self.anchored_signature.is_none() || now < self.anchored_watch_until {
+            return false;
+        }
+        if !self.list_shifts.is_empty() || self.closing_overlays.contains(&true) {
+            return false;
+        }
+        if !settled(&self.mobile_content, inputs.mobile_open)
+            || !settled(&self.mobile_backdrop, inputs.mobile_open)
+            || !settled(&self.task_content, inputs.task_open)
+            || !settled(&self.task_backdrop, inputs.task_open)
+            || !settled(&self.lists_section, !inputs.lists_collapsed)
+            || !settled(&self.sidebar_panel, inputs.sidebar_open)
+            || !settled(&self.inspector_panel, inputs.inspector_open)
+        {
+            return false;
+        }
+        let task_sheet_id = if inputs.task_open {
+            inputs.selected_task
+        } else {
+            None
+        };
+        if self.task_sheet_task_id.as_deref() != task_sheet_id {
+            return false;
+        }
+        if let Some(day) = inputs.calendar_day {
+            if self.inspector_calendar_day.as_deref() != Some(day)
+                || self.inspector_task_id.is_some()
+            {
+                return false;
+            }
+        } else if let Some(task) = inputs.selected_task
+            && (self.inspector_task_id.as_deref() != Some(task)
+                || self.inspector_calendar_day.is_some())
+        {
+            return false;
+        }
+        if self.inspector_panel.value <= 0.0
+            && (self.inspector_task_id.is_some() || self.inspector_calendar_day.is_some())
+        {
+            return false;
+        }
+        inputs
+            .overlays
+            .iter()
+            .all(|&(kind, open)| settled(&self.overlays[kind.index()], open))
+    }
+
     pub(in crate::app) fn close_overlay(&mut self, kind: OverlayKind) {
-        self.closing_overlays.insert(kind);
+        let slot = kind.index();
+        self.closing_overlays[slot] = true;
         // A close requested before the first open frame advanced `value` (e.g.
         // Esc within one OS timer tick of open) would otherwise stay at 0.0,
         // satisfy the immediate-finish check in `sync`, and never close.
-        let transition = self
-            .overlays
-            .entry(kind)
-            .or_insert_with(|| Transition::new(0.0));
+        let transition = &mut self.overlays[slot];
         if transition.value <= 1.0e-2 {
             // Reset base fields consistently so `sync` -> `advance` (which
             // recomputes `value` from `from/target/started`) cannot overwrite
@@ -192,10 +239,19 @@ impl AnimationState {
     }
 
     pub(in crate::app) fn cancel_overlay_close(&mut self, kind: OverlayKind) {
-        self.closing_overlays.remove(&kind);
+        self.closing_overlays[kind.index()] = false;
     }
 
     pub(in crate::app) fn overlay_closing(&self, kind: OverlayKind) -> bool {
-        self.closing_overlays.contains(&kind)
+        self.closing_overlays[kind.index()]
     }
+}
+
+/// A transition counts as settled when it is not animating and both its value
+/// and target already equal `open` (1.0) or closed (0.0).
+fn settled(transition: &Transition, open: bool) -> bool {
+    let target = if open { 1.0 } else { 0.0 };
+    !transition.is_animating()
+        && (transition.target - target).abs() <= 1.0e-4
+        && (transition.value - target).abs() <= 1.0e-4
 }

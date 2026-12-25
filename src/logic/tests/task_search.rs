@@ -63,3 +63,19 @@ fn returns_empty_when_nothing_matches() {
     let tasks = tasks();
     assert!(search_tasks(&tasks, "missing").is_empty());
 }
+
+#[test]
+fn matches_non_ascii_case_folding_and_cjk_titles() {
+    let mut tasks = tasks();
+    tasks[0].title = "CAFÉ Notes".to_string();
+    tasks[1].title = "写周报".to_string();
+    let accented_lower = search_tasks(&tasks, "café");
+    assert_eq!(accented_lower.len(), 1);
+    assert_eq!(accented_lower[0].id, "t0");
+    let accented_upper = search_tasks(&tasks, "CAFÉ");
+    assert_eq!(accented_upper.len(), 1);
+    assert_eq!(accented_upper[0].id, "t0");
+    let cjk = search_tasks(&tasks, "周报");
+    assert_eq!(cjk.len(), 1);
+    assert_eq!(cjk[0].id, "t1");
+}

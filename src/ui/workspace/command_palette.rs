@@ -20,8 +20,6 @@ use crate::logic::command_palette::{
     PALETTE_GROUP_PADDING, PALETTE_HEADING_HEIGHT, PALETTE_LIST_PADDING, palette_geometry,
 };
 
-use crate::logic::workspace_data::Task;
-
 use crate::strings::{Messages, messages};
 
 use crate::theme::{self, Palette};
@@ -52,11 +50,19 @@ pub(super) fn command_palette_layer<'a>(
     let motion = app.command_palette_motion();
     let palette = *p;
     let m = messages(app.settings.locale);
-    let results = app.command_palette_results();
-    let selected = if results.is_empty() {
+    // Iterate cached match indices in place; only a cold cache allocates.
+    let fallback: Vec<usize>;
+    let indices: &[usize] = match app.command_palette_result_indices() {
+        Some(indices) => indices,
+        None => {
+            fallback = app.command_palette_search_indices();
+            &fallback
+        }
+    };
+    let selected = if indices.is_empty() {
         0
     } else {
-        state.selected.min(results.len() - 1)
+        state.selected.min(indices.len() - 1)
     };
     let geometry = palette_geometry(app.window_width(), app.window_height());
     let width = geometry.width;
@@ -71,7 +77,7 @@ pub(super) fn command_palette_layer<'a>(
             left: 4.0,
         })
         .width(Length::Fill);
-    let list = container(command_list(app, &results, selected, list_max, m, &palette))
+    let list = container(command_list(app, indices, selected, list_max, m, &palette))
         .padding(Padding {
             top: 4.0,
             ..Padding::ZERO
@@ -157,14 +163,14 @@ fn command_input<'a>(
 
 fn command_list<'a>(
     app: &'a RelayApp,
-    results: &[&'a Task],
+    indices: &[usize],
     selected: usize,
     list_max: f32,
     m: &'static Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
-    let content: Element<'a, Message> = if results.is_empty() {
+    let content: Element<'a, Message> = if indices.is_empty() {
         container(
             text(m.workspace.search_empty)
                 .size(12.0)
@@ -201,7 +207,10 @@ fn command_list<'a>(
             .map(|list| (list.id.as_str(), list.name.as_str()))
             .collect();
         let mut items: Vec<Element<'a, Message>> = vec![heading.into()];
-        for (index, task) in results.iter().enumerate() {
+        for (index, &task_index) in indices.iter().enumerate() {
+            let Some(task) = app.data.tasks.get(task_index) else {
+                continue;
+            };
             let list_name = lists_by_id
                 .get(task.list_id.as_str())
                 .copied()

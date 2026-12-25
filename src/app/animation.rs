@@ -8,7 +8,7 @@ pub(in crate::app::animation) use self::types::ANCHORED_MOTION_TAIL;
 pub(in crate::app) use self::types::AnimationInputs;
 pub(in crate::app) use self::types::AnimationState;
 pub(in crate::app::animation) use self::types::ListShift;
-pub(in crate::app::animation) use self::types::OVERLAY_KINDS;
+pub(in crate::app::animation) use self::types::OVERLAY_COUNT;
 pub use self::types::OverlayKind;
 pub use self::types::OverlayMotion;
 pub(in crate::app::animation) use self::types::Transition;

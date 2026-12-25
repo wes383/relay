@@ -93,6 +93,7 @@ pub struct RelayApp {
     pub data: AppData,
     pub(crate) data_epoch: u64,
     pub(crate) sidebar_counts_cache: RefCell<cache::SidebarCountsCache>,
+    selected_task_index_cache: RefCell<cache::SelectedTaskIndexCache>,
     pub settings: UserSettings,
     pub layout: WorkspaceLayout,
     pub today: String,

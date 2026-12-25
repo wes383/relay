@@ -165,11 +165,11 @@ fn menu_overlays_use_menu_durations() {
     };
     state.sync(inputs(overlays), start);
     assert_eq!(
-        state.overlays[&OverlayKind::ContextMenu].duration,
+        state.overlays[OverlayKind::ContextMenu.index()].duration,
         MENU_DURATION
     );
     assert_eq!(
-        state.overlays[&OverlayKind::AnchoredMenu].duration,
+        state.overlays[OverlayKind::AnchoredMenu.index()].duration,
         MENU_DURATION
     );
     state.sync(inputs(overlays), start + MENU_DURATION);
@@ -178,5 +178,35 @@ fn menu_overlays_use_menu_durations() {
         state.overlay_motion(OverlayKind::AnchoredMenu).progress,
         1.0
     );
-    assert!(!state.overlays[&OverlayKind::AnchoredMenu].is_animating());
+    assert!(!state.overlays[OverlayKind::AnchoredMenu.index()].is_animating());
+}
+
+#[test]
+fn idle_sync_skips_work_once_inputs_match_settled_state() {
+    let start = Instant::now();
+    let later = start + Duration::from_millis(50);
+    let mut state = AnimationState::new(true, true);
+    state.watch_anchored_overlays(7, later);
+    let inputs = || AnimationInputs {
+        mobile_open: false,
+        task_open: false,
+        lists_collapsed: false,
+        sidebar_open: true,
+        inspector_open: true,
+        selected_task: None,
+        previous_task: None,
+        calendar_day: None,
+        was_sheet_open: false,
+        overlays: closed_overlays(),
+    };
+    assert!(state.is_idle(&inputs(), later));
+    assert!(state.sync(inputs(), later).is_empty());
+
+    let mut opened = closed_overlays();
+    opened[4] = (OverlayKind::CommandPalette, true);
+    let mut opening = inputs();
+    opening.overlays = opened;
+    assert!(!state.is_idle(&opening, later));
+    state.sync(opening, later);
+    assert!(state.overlays[OverlayKind::CommandPalette.index()].is_animating());
 }

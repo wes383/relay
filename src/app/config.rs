@@ -103,6 +103,7 @@ impl RelayApp {
             data,
             data_epoch: 0,
             sidebar_counts_cache: Default::default(),
+            selected_task_index_cache: Default::default(),
             settings: fallback_settings,
             layout,
             today: today.clone(),

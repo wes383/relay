@@ -8,7 +8,7 @@ use super::Message;
 use super::RelayApp;
 use super::animation::OverlayKind;
 use crate::logic::command_palette::{list_scroll_offset, palette_geometry};
-use crate::logic::task_search::{search_task_indices, search_tasks};
+use crate::logic::task_search::search_task_indices;
 use crate::logic::workspace_data::{NavId, TabId};
 
 pub const COMMAND_PALETTE_INPUT_ID: &str = "command-palette-search";
@@ -81,32 +81,43 @@ impl RelayApp {
 
     pub(super) fn refresh_command_palette_results(&mut self) {
         let epoch = self.data_epoch;
-        let query = match self.command_palette.as_ref() {
-            Some(state) if state.results.is_none() || state.results_epoch != epoch => {
-                state.query.clone()
-            }
-            _ => return,
+        let Some(state) = self.command_palette.as_ref() else {
+            return;
         };
-        let indices = search_task_indices(&self.data.tasks, &query);
+        if state.results.is_some() && state.results_epoch == epoch {
+            return;
+        }
+        let indices = search_task_indices(&self.data.tasks, &state.query);
         if let Some(state) = self.command_palette.as_mut() {
             state.results = Some(indices);
             state.results_epoch = epoch;
         }
     }
 
+    /// Cached matching task indices for the open palette when fresh for `data_epoch`.
+    pub fn command_palette_result_indices(&self) -> Option<&[usize]> {
+        let state = self.command_palette.as_ref()?;
+        let indices = state.results.as_deref()?;
+        (state.results_epoch == self.data_epoch).then_some(indices)
+    }
+
+    /// Uncached search for the open palette query; used only when the cache is cold.
+    pub fn command_palette_search_indices(&self) -> Vec<usize> {
+        self.command_palette
+            .as_ref()
+            .map(|state| search_task_indices(&self.data.tasks, &state.query))
+            .unwrap_or_default()
+    }
+
     pub fn command_palette_results(&self) -> Vec<&crate::logic::workspace_data::Task> {
-        let Some(state) = self.command_palette.as_ref() else {
-            return Vec::new();
+        let indices = match self.command_palette_result_indices() {
+            Some(indices) => std::borrow::Cow::Borrowed(indices),
+            None => std::borrow::Cow::Owned(self.command_palette_search_indices()),
         };
-        if let Some(indices) = &state.results
-            && state.results_epoch == self.data_epoch
-        {
-            return indices
-                .iter()
-                .filter_map(|&index| self.data.tasks.get(index))
-                .collect();
-        }
-        search_tasks(&self.data.tasks, &state.query)
+        indices
+            .iter()
+            .filter_map(|&index| self.data.tasks.get(index))
+            .collect()
     }
 
     pub(super) fn hover_command_palette(&mut self, index: usize) {

@@ -5,12 +5,10 @@ use std::time::Instant;
 
 impl AnimationState {
     pub(in crate::app) fn overlay_motion(&self, kind: OverlayKind) -> OverlayMotion {
+        let slot = kind.index();
         OverlayMotion {
-            progress: self
-                .overlays
-                .get(&kind)
-                .map_or(0.0, |transition| transition.value),
-            closing: self.closing_overlays.contains(&kind),
+            progress: self.overlays[slot].value,
+            closing: self.closing_overlays[slot],
         }
     }
 
@@ -100,7 +98,7 @@ impl AnimationState {
             || self.sidebar_panel.is_animating()
             || self.inspector_panel.is_animating()
             || !self.list_shifts.is_empty()
-            || self.overlays.values().any(Transition::is_animating)
+            || self.overlays.iter().any(Transition::is_animating)
             || Instant::now() < self.anchored_watch_until
     }
 

@@ -1,6 +1,5 @@
 use crate::logic::animation::{Curve, progress};
-use std::collections::{HashMap, HashSet};
-use std::hash::Hash;
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// Modal-like overlays whose enter/exit transitions are driven by app state.
@@ -17,6 +16,25 @@ pub enum OverlayKind {
     AnchoredMenu,
 }
 
+impl OverlayKind {
+    /// Dense slot for array-indexed transition storage (no hashing on update).
+    pub(in crate::app::animation) const fn index(self) -> usize {
+        match self {
+            Self::ListDialog => 0,
+            Self::DeleteListDialog => 1,
+            Self::TaskDialog => 2,
+            Self::DeleteTaskDialog => 3,
+            Self::CommandPalette => 4,
+            Self::ContextMenu => 5,
+            Self::AnchoredMenu => 6,
+        }
+    }
+
+    pub(in crate::app::animation) const fn is_menu(self) -> bool {
+        matches!(self, Self::ContextMenu | Self::AnchoredMenu)
+    }
+}
+
 pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 7] = [
     OverlayKind::ListDialog,
     OverlayKind::DeleteListDialog,
@@ -26,6 +44,8 @@ pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 7] = [
     OverlayKind::ContextMenu,
     OverlayKind::AnchoredMenu,
 ];
+
+pub(in crate::app::animation) const OVERLAY_COUNT: usize = OVERLAY_KINDS.len();
 
 /// Keep frame ticks alive slightly longer than the longest menu transition
 /// (140 ms) so widget-owned anchored motion finishes smoothly.
@@ -67,8 +87,8 @@ pub(in crate::app) struct AnimationState {
     pub(super) inspector_calendar_day: Option<String>,
     pub(super) list_shifts: HashMap<String, ListShift>,
     pub(super) task_sheet_task_id: Option<String>,
-    pub(super) overlays: HashMap<OverlayKind, Transition>,
-    pub(super) closing_overlays: HashSet<OverlayKind>,
+    pub(super) overlays: [Transition; OVERLAY_COUNT],
+    pub(super) closing_overlays: [bool; OVERLAY_COUNT],
     pub(super) anchored_signature: Option<u64>,
     pub(super) anchored_watch_until: Instant,
     pub(super) last_update: Instant,
