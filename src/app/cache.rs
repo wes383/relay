@@ -35,17 +35,24 @@ impl RelayApp {
     /// changes, so each view rebuild reuses one task scan instead of
     /// `nav_counts` + one `list_task_count` per list.
     pub(crate) fn sidebar_counts(&self) -> Ref<'_, SidebarCountsCache> {
-        {
+        let stale = {
+            let cache = self.sidebar_counts_cache.borrow();
+            !cache.valid || cache.epoch != self.data_epoch || cache.today != self.today
+        };
+        if stale {
+            let nav = nav_counts(&self.data, &self.today);
+            let lists = list_task_counts(&self.data);
             let mut cache = self.sidebar_counts_cache.borrow_mut();
             if !cache.valid || cache.epoch != self.data_epoch || cache.today != self.today {
-                cache.nav = nav_counts(&self.data, &self.today);
-                cache.lists = list_task_counts(&self.data);
+                cache.nav = nav;
+                cache.lists = lists;
                 cache.epoch = self.data_epoch;
                 cache.today.clear();
                 cache.today.push_str(&self.today);
                 cache.valid = true;
             }
         }
+        // Shared borrows nest safely while a caller still holds an outer `Ref`.
         self.sidebar_counts_cache.borrow()
     }
 
@@ -61,5 +68,26 @@ impl RelayApp {
             cache.valid = true;
         }
         cache.index
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::BootConfig;
+
+    #[test]
+    fn nested_sidebar_count_reads_share_the_cached_snapshot() {
+        let (app, _) = RelayApp::boot_with(BootConfig {
+            storage_path: None,
+            persist: false,
+            ..BootConfig::default()
+        });
+        let outer = app.sidebar_counts();
+        let inner = app.sidebar_counts();
+        assert_eq!(outer.nav.my_tasks, inner.nav.my_tasks);
+        assert_eq!(outer.nav.today, inner.nav.today);
+        assert_eq!(outer.nav.completed, inner.nav.completed);
+        assert!(outer.valid && inner.valid);
     }
 }
