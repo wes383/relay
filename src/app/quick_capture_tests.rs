@@ -117,3 +117,14 @@ fn ime_preedit_escape_does_not_close_quick_capture_window() {
         "post-commit guard still belongs to IME"
     );
 }
+
+#[test]
+fn quick_capture_window_is_frameless_with_undecorated_shadow() {
+    let app = test_app();
+    let settings = app.quick_capture_window_settings();
+    assert!(!settings.decorations);
+    assert!(settings.platform_specific.undecorated_shadow);
+    assert_eq!(settings.level, iced::window::Level::AlwaysOnTop);
+    assert!(!settings.resizable);
+    assert!(!settings.minimizable);
+}

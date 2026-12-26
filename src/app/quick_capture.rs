@@ -53,15 +53,19 @@ impl RelayApp {
         open_task.map(move |_| Message::QuickCaptureWindowOpened(id))
     }
 
-    fn quick_capture_window_settings(&self) -> window::Settings {
+    pub(super) fn quick_capture_window_settings(&self) -> window::Settings {
         window::Settings {
             size: Size::new(WINDOW_WIDTH, WINDOW_HEIGHT),
             position: window::Position::Centered,
             resizable: false,
             minimizable: false,
-            decorations: true,
+            decorations: false,
             level: window::Level::AlwaysOnTop,
             icon: crate::theme::window_icon(),
+            platform_specific: window::settings::PlatformSpecific {
+                undecorated_shadow: true,
+                ..window::settings::PlatformSpecific::default()
+            },
             ..window::Settings::default()
         }
     }

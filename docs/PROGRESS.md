@@ -4,6 +4,14 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 33 — hide the quick-capture native title bar (owner-requested)
+
+- [x] Owner request (2026-12-26): hide the title bar of the compact quick-capture window.
+- [x] Window settings (`src/app/quick_capture.rs`): compact capture window now uses `decorations: false` with `platform_specific.undecorated_shadow: true` (same Windows shadow approach as the main card) instead of native decorations. It remains 560×196, fixed, centered, always-on-top, and keeps the existing rounded panel/view; Enter/Add submits and closes, Esc closes (IME-guarded), and Alt+F4 still routes through `WindowCloseRequested` to close only the capture window. No native close/minimize buttons are shown.
+- [x] Tests: `src/app/quick_capture_tests.rs` asserts the capture window settings are undecorated with undecorated shadow, always-on-top, non-resizable, and non-minimizable (existing lifecycle, submit, reopen, closed-state, and IME Esc tests still pass).
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`; `cargo test --all-targets` (555 lib + integration) and `cargo test --features gallery --all-targets` (556 lib + integration); `python -B scripts/check_file_lines.py` (447 files, max 299); `python -B scripts/verify_vendor_patches.py --check`; 26 `scripts` unit tests; `cargo build --release`; release screenshot capture vs `docs/baseline/iced/` 8/8 scenes identical (the capture window is not part of the screenshot harness). `quick_capture_window_settings` was widened to `pub(super)` so the sibling test module can assert the frameless settings.
+- [ ] Owner manual acceptance pending: trigger the compact capture window and confirm it has no native title bar (rounded panel with shadow), Enter/Add and Esc still work, and it does not leave a stray taskbar title-bar strip.
+
 ### Hardening slice 32 — dedicated compact quick-capture window (owner-requested)
 
 - [x] Owner request (2026-12-26): global quick capture / tray quick capture should open a standalone compact always-on-top capture window instead of bringing up the main window with the quick-add overlay (existing quick-add overlay stays for sidebar/`C` and mobile).
