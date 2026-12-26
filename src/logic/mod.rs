@@ -24,6 +24,7 @@ pub mod quick_date_options;
 pub mod recurrence;
 pub mod screenshot;
 pub mod sidebar;
+pub mod startup;
 pub mod task_mutations;
 pub mod task_row;
 pub mod task_search;

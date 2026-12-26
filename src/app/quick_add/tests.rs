@@ -37,7 +37,7 @@ fn test_app(today: &str, hour: u32, minute: u32) -> RelayApp {
         storage_path: None,
         fixed_today: Some(today.to_owned()),
         clock: Clock::new(test_wall_millis, std::time::Instant::now),
-        settings_override: Some(settings),
+        settings_override: Some(settings.clone()),
         initial_state: Some(StoredState::fresh_with_clock(today, settings, local_ms)),
         persist: false,
         window_size: (1280.0, 720.0),

@@ -1,4 +1,4 @@
-//! Settings page: language, theme, date/time format, and week start.
+//! Settings page: language, theme, date/time format, week start, and startup defaults.
 
 use iced::alignment::Horizontal;
 
@@ -31,6 +31,8 @@ use crate::ui::controls::{page_scrollbar, scrollable_style};
 use crate::ui::overlay::SelectOption;
 
 mod rows;
+
+mod startup;
 
 pub(in crate::ui::workspace::settings) use self::rows::setting_row;
 
@@ -171,7 +173,7 @@ pub(super) fn settings_panel<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, 
         p,
     );
 
-    let rows = column![
+    let mut row_elements: Vec<Element<'a, Message>> = vec![
         setting_row(ms.language, language, row_padding_x, p),
         divider(p),
         setting_row(ms.theme, theme, row_padding_x, p),
@@ -181,8 +183,15 @@ pub(super) fn settings_panel<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, 
         setting_row(ms.time_format, time_format, row_padding_x, p),
         divider(p),
         setting_row(ms.week_start, week_start, row_padding_x, p),
-    ]
-    .width(Length::Fill);
+    ];
+    row_elements.extend(startup::startup_rows(
+        app,
+        &ms,
+        select_width,
+        row_padding_x,
+        p,
+    ));
+    let rows = column(row_elements).width(Length::Fill);
     let palette = *p;
     let card = container(rows)
         .width(Length::Fill)

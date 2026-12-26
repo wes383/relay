@@ -88,7 +88,7 @@ impl RelayApp {
         Self::load_state_task(
             self.boot_config.storage_path.clone(),
             self.today.clone(),
-            self.settings,
+            self.settings.clone(),
             self.boot_config.clock.now_millis(),
         )
     }
@@ -159,7 +159,7 @@ impl RelayApp {
         recovery.notice = None;
         recovery.confirm_fresh = false;
         let today = self.today.clone();
-        let settings = self.settings;
+        let settings = self.settings.clone();
         let now_ms = self.boot_config.clock.now_millis();
         Task::perform(
             async move {

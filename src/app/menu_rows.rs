@@ -7,9 +7,11 @@ use super::{Message, RelayApp, TaskDialogDropdown, ToolbarMenu};
 use crate::logic::date_format::{DATE_FORMAT_PREFERENCES, DateFieldOrder};
 use crate::logic::i18n::LOCALE_OPTIONS;
 use crate::logic::recurrence::get_recurrence_preset_options;
+use crate::logic::startup::{STARTUP_VIEW_OPTIONS, StartupView, VIEW_MODE_OPTIONS};
 use crate::logic::theme::THEME_PREFERENCES;
 use crate::logic::time_format::{TIME_FORMAT_PREFERENCES, TimeFormatPreference};
 use crate::logic::week_start::{WEEK_START_OPTIONS, WeekStart};
+use crate::logic::workspace_data::ViewMode;
 use crate::strings::messages;
 
 impl RelayApp {
@@ -199,6 +201,55 @@ impl RelayApp {
                             label.to_owned(),
                             Message::SettingsSetWeekStart(*option),
                             *option == self.settings.week_start,
+                        )
+                    })
+                    .collect(),
+            ),
+            SettingsMenu::StartupView => MenuRows::from_select_options(
+                STARTUP_VIEW_OPTIONS
+                    .iter()
+                    .map(|option| {
+                        let label = match option {
+                            StartupView::All => ms.open_on_launch_options.all,
+                            StartupView::Today => ms.open_on_launch_options.today,
+                            StartupView::LastVisited => ms.open_on_launch_options.last_visited,
+                            StartupView::List => ms.open_on_launch_options.list,
+                        };
+                        (
+                            label.to_owned(),
+                            Message::SettingsSetStartupView(*option),
+                            *option == self.settings.startup_view,
+                        )
+                    })
+                    .collect(),
+            ),
+            SettingsMenu::StartupList => MenuRows::from_select_options(
+                self.data
+                    .lists
+                    .iter()
+                    .map(|list| {
+                        let selected = Some(list.id.as_str()) == self.startup_list_selection();
+                        (
+                            list.name.clone(),
+                            Message::SettingsSetStartupList(list.id.clone()),
+                            selected,
+                        )
+                    })
+                    .collect(),
+            ),
+            SettingsMenu::DefaultLayout => MenuRows::from_select_options(
+                VIEW_MODE_OPTIONS
+                    .iter()
+                    .map(|option| {
+                        let label = match option {
+                            ViewMode::List => ms.default_layout_options.list,
+                            ViewMode::Board => ms.default_layout_options.board,
+                            ViewMode::Calendar => ms.default_layout_options.calendar,
+                        };
+                        (
+                            label.to_owned(),
+                            Message::SettingsSetDefaultViewMode(*option),
+                            *option == self.settings.default_view_mode,
                         )
                     })
                     .collect(),

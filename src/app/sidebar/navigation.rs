@@ -1,5 +1,6 @@
 use crate::app::RelayApp;
 use crate::logic::layout::{self, ResizeTarget};
+use crate::logic::startup::LastVisitedView;
 use crate::logic::workspace_data::{NavId, TabId};
 use crate::logic::workspace_view::{get_list_candidate_tasks, get_nav_candidate_tasks};
 
@@ -38,6 +39,7 @@ impl RelayApp {
         self.active_nav = nav;
         self.active_list_id = None;
         self.active_tab = TabId::All;
+        self.remember_last_visited();
         let candidate = keep_open
             .then(|| {
                 get_nav_candidate_tasks(
@@ -73,6 +75,7 @@ impl RelayApp {
         self.active_nav = NavId::MyTasks;
         self.active_list_id = Some(list_id.to_owned());
         self.active_tab = TabId::All;
+        self.remember_last_visited();
         let candidate = keep_open
             .then(|| {
                 get_list_candidate_tasks(&self.data, list_id, self.sort_by)
@@ -81,6 +84,23 @@ impl RelayApp {
             })
             .flatten();
         self.selected_task_id = candidate;
+    }
+
+    pub(in crate::app) fn remember_last_visited(&mut self) {
+        let next = match &self.active_list_id {
+            Some(list_id) => LastVisitedView {
+                nav: NavId::MyTasks,
+                list_id: Some(list_id.clone()),
+            },
+            None => LastVisitedView {
+                nav: self.active_nav,
+                list_id: None,
+            },
+        };
+        if self.last_visited != next {
+            self.last_visited = next;
+            self.mark_dirty();
+        }
     }
 
     pub(in crate::app) fn toggle_lists_collapsed(&mut self) {

@@ -68,7 +68,7 @@ fn boot_loaded(path: &Path) -> RelayApp {
     let (mut app, _boot_task) = RelayApp::boot_with(config);
     assert!(!app.is_bootstrapped());
     let outcome = storage::load_state(Some(path), TODAY, settings_en(), test_clock().now_millis());
-    send(&mut app, Message::InitialStateLoaded(outcome));
+    send(&mut app, Message::InitialStateLoaded(Box::new(outcome)));
     assert!(app.is_bootstrapped());
     assert!(app.recovery().is_none());
     app

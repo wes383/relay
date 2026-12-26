@@ -5,11 +5,12 @@ use tempfile::TempDir;
 use relay_desktop::logic::date_format::DateFieldOrder;
 use relay_desktop::logic::i18n::Locale;
 use relay_desktop::logic::recurrence::{RecurrenceFreq, RecurrenceRule};
+use relay_desktop::logic::startup::StartupView;
 use relay_desktop::logic::theme::ThemePreference;
 use relay_desktop::logic::time_format::TimeFormatPreference;
 use relay_desktop::logic::week_start::WeekStart;
 use relay_desktop::logic::workspace_data::{
-    AppData, ListIconKey, Subtask, TaskPriority, create_initial_data,
+    AppData, ListIconKey, NavId, Subtask, TaskPriority, ViewMode, create_initial_data,
 };
 use relay_desktop::storage::{
     INSPECTOR_MAX_WIDTH, INSPECTOR_MIN_WIDTH, LoadFailureKind, LoadStatus, SIDEBAR_MAX_WIDTH,
@@ -39,6 +40,7 @@ fn sample_settings() -> UserSettings {
         date_format: DateFieldOrder::Dmy,
         time_format: TimeFormatPreference::H12,
         week_start: WeekStart::Sunday,
+        ..UserSettings::default()
     }
 }
 
@@ -68,6 +70,7 @@ fn sample_state() -> StoredState {
             sidebar_width: 300,
             inspector_width: 480,
         },
+        Default::default(),
     )
 }
 
@@ -422,8 +425,20 @@ fn serialized_tokens_are_stable_and_readable() {
         "\"weekly\""
     );
     assert_eq!(
+        serde_json::to_string(&StartupView::LastVisited).unwrap(),
+        "\"last_visited\""
+    );
+    assert_eq!(
+        serde_json::to_string(&ViewMode::Board).unwrap(),
+        "\"board\""
+    );
+    assert_eq!(
+        serde_json::to_string(&NavId::MyTasks).unwrap(),
+        "\"my-tasks\""
+    );
+    assert_eq!(
         serde_json::to_string(&sample_settings()).unwrap(),
-        "{\"locale\":\"zh\",\"theme\":\"dark\",\"date_format\":\"DMY\",\"time_format\":\"12h\",\"week_start\":\"sunday\"}"
+        "{\"locale\":\"zh\",\"theme\":\"dark\",\"date_format\":\"DMY\",\"time_format\":\"12h\",\"week_start\":\"sunday\",\"startup_view\":\"all\",\"startup_list_id\":null,\"default_view_mode\":\"list\"}"
     );
 }
 

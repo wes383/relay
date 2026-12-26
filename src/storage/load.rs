@@ -13,6 +13,7 @@ use super::types::{
     LoadFailure, LoadFailureKind, LoadOutcome, LoadStatus, STORAGE_VERSION, StorageError,
     StoredState, UserSettings, WorkspaceLayout,
 };
+use crate::logic::startup::LastVisitedView;
 use crate::logic::workspace_data::AppData;
 
 pub fn load_state(
@@ -75,21 +76,24 @@ pub fn load_state(
 struct BorrowedStoredState<'a> {
     version: u32,
     data: &'a AppData,
-    settings: UserSettings,
+    settings: &'a UserSettings,
     layout: WorkspaceLayout,
+    last_visited: &'a LastVisitedView,
 }
 
 /// Serializes the current workspace state in place so autosave does not deep-clone `AppData`.
 pub fn encode_state(
     data: &AppData,
-    settings: UserSettings,
+    settings: &UserSettings,
     layout: WorkspaceLayout,
+    last_visited: &LastVisitedView,
 ) -> Result<Vec<u8>, StorageError> {
     let state = BorrowedStoredState {
         version: STORAGE_VERSION,
         data,
         settings,
         layout: layout.normalized(),
+        last_visited,
     };
     serde_json::to_vec(&state).map_err(|error| StorageError::Serialize(error.to_string()))
 }
@@ -263,8 +267,31 @@ mod tests {
             sidebar_width: 9_999,
             ..WorkspaceLayout::default()
         };
-        let borrowed = encode_state(&data, settings, layout).unwrap();
-        let owned = serde_json::to_vec(&StoredState::new(data, settings, layout)).unwrap();
+        let last_visited = LastVisitedView::default();
+        let borrowed = encode_state(&data, &settings, layout, &last_visited).unwrap();
+        let owned =
+            serde_json::to_vec(&StoredState::new(data, settings, layout, last_visited)).unwrap();
         assert_eq!(borrowed, owned);
+    }
+
+    #[test]
+    fn old_state_without_startup_fields_loads_defaults() {
+        let full = serde_json::to_value(StoredState::default()).unwrap();
+        let mut settings = full["settings"].as_object().unwrap().clone();
+        settings.remove("startup_view");
+        settings.remove("startup_list_id");
+        settings.remove("default_view_mode");
+        let parsed: UserSettings = serde_json::from_value(Value::Object(settings)).unwrap();
+        assert_eq!(parsed.startup_view, crate::logic::startup::StartupView::All);
+        assert_eq!(parsed.startup_list_id, None);
+        assert_eq!(
+            parsed.default_view_mode,
+            crate::logic::workspace_data::ViewMode::List
+        );
+
+        let mut old = full.as_object().unwrap().clone();
+        old.remove("last_visited");
+        let state: StoredState = serde_json::from_value(Value::Object(old)).unwrap();
+        assert_eq!(state.last_visited, LastVisitedView::default());
     }
 }

@@ -80,6 +80,9 @@ impl RelayApp {
             Some(crate::app::SettingsMenu::DateFormat) => 3,
             Some(crate::app::SettingsMenu::TimeFormat) => 4,
             Some(crate::app::SettingsMenu::WeekStart) => 5,
+            Some(crate::app::SettingsMenu::StartupView) => 6,
+            Some(crate::app::SettingsMenu::StartupList) => 7,
+            Some(crate::app::SettingsMenu::DefaultLayout) => 8,
             None => 0,
         };
         hasher.write_u8(settings_tag);

@@ -10,7 +10,7 @@ use super::toast::ToastQueue;
 use super::{Message, RelayApp};
 use crate::logic::calendar::CalendarMode;
 use crate::logic::persistence::{ClosePhase, SaveCompleted, SaveCoordinator, SaveTick};
-use crate::logic::workspace_data::{NavId, TabId, today_key};
+use crate::logic::workspace_data::{TabId, today_key};
 use crate::storage::{self, StoredState};
 
 impl RelayApp {
@@ -28,7 +28,12 @@ impl RelayApp {
     }
 
     pub fn snapshot(&self) -> StoredState {
-        StoredState::new(self.data.clone(), self.settings, self.layout)
+        StoredState::new(
+            self.data.clone(),
+            self.settings.clone(),
+            self.layout,
+            self.last_visited.clone(),
+        )
     }
 
     pub fn storage_path(&self) -> Option<&Path> {
@@ -76,17 +81,24 @@ impl RelayApp {
     ) -> Task<Message> {
         Task::perform(
             async move { storage::load_state(path.as_deref(), &today, fallback_settings, now_ms) },
-            Message::InitialStateLoaded,
+            |outcome| Message::InitialStateLoaded(Box::new(outcome)),
         )
     }
 
     /// Applies a freshly loaded or explicitly restored snapshot and resets UI
     /// overlay/animation state that may belong to a previous dataset.
     pub(crate) fn apply_loaded_snapshot(&mut self, state: StoredState) {
-        self.data = state.data;
+        let StoredState {
+            data,
+            settings,
+            layout,
+            last_visited,
+            ..
+        } = state;
+        self.data = data;
         self.data_epoch = self.data_epoch.wrapping_add(1);
-        self.settings = state.settings;
-        self.layout = state.layout;
+        self.settings = settings;
+        self.layout = layout;
         self.today = self
             .boot_config
             .fixed_today
@@ -94,14 +106,22 @@ impl RelayApp {
             .unwrap_or_else(today_key);
         self.calendar_anchor = self.today.clone();
 
-        self.active_nav = NavId::MyTasks;
-        self.active_list_id = None;
+        let destination = crate::logic::startup::resolve_startup_view(
+            self.settings.startup_view,
+            self.settings.startup_list_id.as_deref(),
+            &last_visited,
+            &self.data.lists,
+        );
+        self.active_nav = destination.nav;
+        self.active_list_id = destination.list_id;
         self.active_tab = TabId::All;
+        self.view_mode = self.settings.default_view_mode;
+        self.last_visited = last_visited;
+        self.selected_task_id = self.first_view_candidate_id();
         self.collapsed_groups.clear();
         self.toolbar_menu = None;
         self.context_menu = None;
         self.command_palette = None;
-        self.selected_task_id = self.data.tasks.first().map(|task| task.id.clone());
 
         self.inspector = InspectorState::default();
         self.inspector_closing = false;
@@ -176,7 +196,12 @@ impl RelayApp {
         };
         // Serialize from borrowed state so autosave never deep-clones `AppData`;
         // only the blocking disk write runs off the UI thread.
-        let bytes = match storage::encode_state(&self.data, self.settings, self.layout) {
+        let bytes = match storage::encode_state(
+            &self.data,
+            &self.settings,
+            self.layout,
+            &self.last_visited,
+        ) {
             Ok(bytes) => bytes,
             Err(error) => {
                 return Task::done(Err(error.to_string()))

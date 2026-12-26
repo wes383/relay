@@ -16,6 +16,7 @@ mod quick_add;
 mod recurrence;
 mod screenshot;
 mod sidebar;
+mod startup;
 mod task_mutations;
 mod task_row;
 mod task_search;

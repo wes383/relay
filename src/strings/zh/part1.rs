@@ -110,6 +110,20 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
         monday: "周一",
         saturday: "周六",
     },
+    open_on_launch: "启动时打开",
+    open_on_launch_options: StartupViewOptions {
+        all: "全部",
+        today: "今天",
+        last_visited: "上次停留",
+        list: "指定清单",
+    },
+    startup_list: "启动清单",
+    default_layout: "默认布局",
+    default_layout_options: LayoutOptions {
+        list: "列表",
+        board: "看板",
+        calendar: "日历",
+    },
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {

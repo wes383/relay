@@ -197,6 +197,7 @@ impl RelayApp {
                     self.active_nav = NavId::MyTasks;
                 }
                 self.active_tab = TabId::All;
+                self.remember_last_visited();
                 self.inspector_closing = false;
                 self.selected_task_id = Some(task.id);
                 self.task_sheet_open = !crate::logic::layout::inspector_docked(self.tier());

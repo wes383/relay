@@ -25,7 +25,7 @@ impl RelayApp {
     pub(super) fn persistence_message(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::InitialStateLoaded(outcome) => {
-                self.handle_initial_state_loaded(outcome);
+                self.handle_initial_state_loaded(*outcome);
                 Task::none()
             }
             Message::PersistFinished(seq, result) => self.handle_persist_finished(seq, result),

@@ -3,10 +3,14 @@
 use super::RelayApp;
 use crate::logic::date_format::DateFieldOrder;
 use crate::logic::i18n::Locale;
+use crate::logic::startup::StartupView;
 use crate::logic::theme::ThemePreference;
 use crate::logic::time_format::TimeFormatPreference;
 use crate::logic::week_start::WeekStart;
-use crate::logic::workspace_data::localize_seed_data;
+use crate::logic::workspace_data::{ViewMode, localize_seed_data};
+
+#[cfg(test)]
+mod tests;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsMenu {
@@ -15,6 +19,9 @@ pub enum SettingsMenu {
     DateFormat,
     TimeFormat,
     WeekStart,
+    StartupView,
+    StartupList,
+    DefaultLayout,
 }
 
 impl RelayApp {
@@ -87,6 +94,53 @@ impl RelayApp {
             return;
         }
         self.settings.week_start = week_start;
+        self.mark_dirty();
+    }
+
+    /// Effective startup-list selection shown in Settings: the saved list when
+    /// it still exists, otherwise the first available list.
+    pub(crate) fn startup_list_selection(&self) -> Option<&str> {
+        self.settings
+            .startup_list_id
+            .as_deref()
+            .filter(|id| self.data.lists.iter().any(|list| list.id == *id))
+            .or_else(|| self.data.lists.first().map(|list| list.id.as_str()))
+    }
+
+    pub(super) fn set_startup_view(&mut self, startup: StartupView) {
+        self.settings_menu = None;
+        if self.settings.startup_view == startup {
+            return;
+        }
+        self.settings.startup_view = startup;
+        if startup == StartupView::List {
+            let selection = self.startup_list_selection().map(str::to_owned);
+            self.settings.startup_list_id = selection;
+        }
+        self.mark_dirty();
+    }
+
+    pub(super) fn set_startup_list(&mut self, list_id: String) {
+        self.settings_menu = None;
+        if !self.data.lists.iter().any(|list| list.id == list_id) {
+            return;
+        }
+        if self.settings.startup_view == StartupView::List
+            && self.settings.startup_list_id.as_deref() == Some(list_id.as_str())
+        {
+            return;
+        }
+        self.settings.startup_view = StartupView::List;
+        self.settings.startup_list_id = Some(list_id);
+        self.mark_dirty();
+    }
+
+    pub(super) fn set_default_view_mode(&mut self, mode: ViewMode) {
+        self.settings_menu = None;
+        if self.settings.default_view_mode == mode {
+            return;
+        }
+        self.settings.default_view_mode = mode;
         self.mark_dirty();
     }
 }

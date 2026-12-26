@@ -14,6 +14,7 @@ use crate::logic::date_format::DateFieldOrder;
 use crate::logic::i18n::Locale;
 use crate::logic::layout::ResizeTarget;
 use crate::logic::recurrence::{RecurrenceFreq, RecurrencePresetId, RecurrenceStopMode};
+use crate::logic::startup::StartupView;
 use crate::logic::theme::ThemePreference;
 use crate::logic::time_format::TimeFormatPreference;
 use crate::logic::week_start::WeekStart;
@@ -25,7 +26,7 @@ use crate::storage::{LoadOutcome, StoredState};
 #[derive(Debug, Clone)]
 pub enum Message {
     SystemTheme(Mode),
-    InitialStateLoaded(LoadOutcome),
+    InitialStateLoaded(Box<LoadOutcome>),
     FrameTick,
     PersistFinished(u64, Result<(), String>),
     RetrySaveNow,
@@ -102,6 +103,9 @@ pub enum Message {
     SettingsSetDateFormat(DateFieldOrder),
     SettingsSetTimeFormat(TimeFormatPreference),
     SettingsSetWeekStart(WeekStart),
+    SettingsSetStartupView(StartupView),
+    SettingsSetStartupList(String),
+    SettingsSetDefaultViewMode(ViewMode),
     ContextMenuOpenTask {
         task_id: String,
         position: iced::Point,

@@ -42,6 +42,28 @@ pub fn sanitize_loaded_state(state: &mut StoredState, today: &str, now_ms: i64) 
         }
     }
 
+    if state
+        .settings
+        .startup_list_id
+        .as_ref()
+        .is_some_and(|id| !list_ids.contains(id))
+    {
+        state.settings.startup_list_id = None;
+        if state.settings.startup_view == crate::logic::startup::StartupView::List {
+            state.settings.startup_view = crate::logic::startup::StartupView::All;
+        }
+        changed = true;
+    }
+    if state
+        .last_visited
+        .list_id
+        .as_ref()
+        .is_some_and(|id| !list_ids.contains(id))
+    {
+        state.last_visited.list_id = None;
+        changed = true;
+    }
+
     let fallback_list_id = state.data.lists[0].id.clone();
     let mut task_ids: HashSet<String> = HashSet::new();
     let mut subtask_ids: HashSet<String> = HashSet::new();
@@ -86,5 +108,27 @@ fn unique_id(prefix: &str, taken: &HashSet<String>) -> String {
         if !taken.contains(&candidate) {
             return candidate;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::logic::startup::{LastVisitedView, StartupView};
+    use crate::logic::workspace_data::NavId;
+
+    #[test]
+    fn missing_startup_list_falls_back_to_all() {
+        let mut state = StoredState::default();
+        state.settings.startup_view = StartupView::List;
+        state.settings.startup_list_id = Some("deleted".to_owned());
+        state.last_visited = LastVisitedView {
+            nav: NavId::MyTasks,
+            list_id: Some("deleted".to_owned()),
+        };
+        assert!(sanitize_loaded_state(&mut state, "2026-12-25", 42));
+        assert_eq!(state.settings.startup_view, StartupView::All);
+        assert_eq!(state.settings.startup_list_id, None);
+        assert_eq!(state.last_visited.list_id, None);
     }
 }

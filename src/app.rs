@@ -57,6 +57,7 @@ use self::toast::ToastQueue;
 use self::window_chrome::WindowChromeState;
 use crate::logic::calendar::CalendarMode;
 use crate::logic::persistence::SaveCoordinator;
+use crate::logic::startup::LastVisitedView;
 use crate::logic::workspace_data::{AppData, GroupBy, NavId, SortKey, TabId, ViewMode};
 use crate::storage::{UserSettings, WorkspaceLayout};
 
@@ -98,6 +99,7 @@ pub struct RelayApp {
     selected_task_index_cache: RefCell<cache::SelectedTaskIndexCache>,
     pub settings: UserSettings,
     pub layout: WorkspaceLayout,
+    pub(crate) last_visited: LastVisitedView,
     pub today: String,
     midnight_delay: Duration,
     pub system_mode: Mode,

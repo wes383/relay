@@ -61,11 +61,12 @@ impl RelayApp {
         let clock = config.clock;
         let now_ms = clock.now_millis();
         let today = config.fixed_today.clone().unwrap_or_else(today_key);
-        let fallback_settings = config.settings_override.unwrap_or_else(|| {
+        let fallback_settings = config.settings_override.take().unwrap_or_else(|| {
             let locale: Option<String> = sys_locale::get_locale();
             let languages: Vec<String> = locale.into_iter().collect();
             UserSettings::detect_from_languages(&languages)
         });
+        let fallback_for_load = fallback_settings.clone();
         let midnight_delay = Duration::from_millis(milliseconds_until_next_midnight(now_ms));
         let window_width = config.window_size.0.max(1.0);
         let window_height = config.window_size.1.max(1.0);
@@ -104,8 +105,9 @@ impl RelayApp {
             data_epoch: 0,
             sidebar_counts_cache: Default::default(),
             selected_task_index_cache: Default::default(),
-            settings: fallback_settings,
+            settings: fallback_settings.clone(),
             layout,
+            last_visited: crate::logic::startup::LastVisitedView::default(),
             today: today.clone(),
             midnight_delay,
             system_mode: initial_system_mode,
@@ -179,7 +181,7 @@ impl RelayApp {
 
         if !persist {
             app.handle_initial_state_loaded(crate::storage::LoadOutcome {
-                state: StoredState::fresh_with_clock(&app.today, fallback_settings, now_ms),
+                state: StoredState::fresh_with_clock(&app.today, fallback_settings.clone(), now_ms),
                 status: crate::storage::LoadStatus::Ready { seeded: true },
                 backup_state: None,
                 needs_writeback: false,
@@ -193,7 +195,7 @@ impl RelayApp {
         let load_task = Self::load_state_task(
             app.boot_config.storage_path.clone(),
             app.today.clone(),
-            fallback_settings,
+            fallback_for_load,
             now_ms,
         );
         (app, Task::batch([load_task, theme_task]))

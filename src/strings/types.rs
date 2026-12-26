@@ -88,6 +88,21 @@ pub struct WeekStartOptions {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct StartupViewOptions {
+    pub all: &'static str,
+    pub today: &'static str,
+    pub last_visited: &'static str,
+    pub list: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct LayoutOptions {
+    pub list: &'static str,
+    pub board: &'static str,
+    pub calendar: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct SettingsMessages {
     pub title: &'static str,
     pub language: &'static str,
@@ -99,6 +114,11 @@ pub struct SettingsMessages {
     pub time_format_options: TimeFormatOptions,
     pub week_start: &'static str,
     pub week_start_options: WeekStartOptions,
+    pub open_on_launch: &'static str,
+    pub open_on_launch_options: StartupViewOptions,
+    pub startup_list: &'static str,
+    pub default_layout: &'static str,
+    pub default_layout_options: LayoutOptions,
 }
 
 #[derive(Debug, Clone, Copy)]

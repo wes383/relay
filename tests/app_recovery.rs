@@ -139,7 +139,7 @@ fn corrupt_file_enters_recovery_and_never_overwrites_original() {
     let mut app = boot_async(&path);
     assert!(!app.is_bootstrapped());
     let outcome = storage::load_state(Some(&path), TODAY, settings_en(), test_clock().now_millis());
-    send(&mut app, Message::InitialStateLoaded(outcome));
+    send(&mut app, Message::InitialStateLoaded(Box::new(outcome)));
 
     assert!(app.is_bootstrapped());
     let recovery = app.recovery().expect("recovery state expected");
@@ -188,7 +188,10 @@ fn read_failed_recovery_retries_when_lock_clears() {
         backup_state: None,
         needs_writeback: false,
     };
-    send(&mut app, Message::InitialStateLoaded(failure_outcome));
+    send(
+        &mut app,
+        Message::InitialStateLoaded(Box::new(failure_outcome)),
+    );
     assert_eq!(
         app.recovery().map(|r| &r.failure.kind),
         Some(&LoadFailureKind::ReadFailed)
@@ -199,7 +202,7 @@ fn read_failed_recovery_retries_when_lock_clears() {
     assert_eq!(app.save_in_flight(), None);
 
     let outcome = storage::load_state(Some(&path), TODAY, settings_en(), test_clock().now_millis());
-    send(&mut app, Message::InitialStateLoaded(outcome));
+    send(&mut app, Message::InitialStateLoaded(Box::new(outcome)));
     assert!(app.recovery().is_none());
     assert!(app.autosave_allowed());
     assert_eq!(app.data.tasks[0].title, "Persisted after lock release");
@@ -215,7 +218,7 @@ fn recovery_export_and_fresh_start_confirmation_and_quarantine() {
 
     let mut app = boot_async(&path);
     let outcome = storage::load_state(Some(&path), TODAY, settings_en(), test_clock().now_millis());
-    send(&mut app, Message::InitialStateLoaded(outcome));
+    send(&mut app, Message::InitialStateLoaded(Box::new(outcome)));
     assert!(app.recovery().is_some());
 
     // Fresh start asks for explicit confirmation first; Escape cancels only it.
@@ -284,7 +287,7 @@ fn recovery_restore_backup_recovers_valid_bak_after_corrupt_main() {
     let outcome = storage::load_state(Some(&path), TODAY, settings_en(), test_clock().now_millis());
     assert!(outcome.backup_state.is_some(), "backup should be offered");
     let expected_backup = outcome.backup_state.clone().unwrap();
-    send(&mut app, Message::InitialStateLoaded(outcome));
+    send(&mut app, Message::InitialStateLoaded(Box::new(outcome)));
 
     send(&mut app, Message::RecoveryRestoreBackup);
     assert!(app.recovery().unwrap().busy);

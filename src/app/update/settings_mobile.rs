@@ -14,6 +14,9 @@ pub(super) fn handles(message: &Message) -> bool {
             | Message::SettingsSetDateFormat(..)
             | Message::SettingsSetTimeFormat(..)
             | Message::SettingsSetWeekStart(..)
+            | Message::SettingsSetStartupView(..)
+            | Message::SettingsSetStartupList(..)
+            | Message::SettingsSetDefaultViewMode(..)
     )
 }
 
@@ -58,6 +61,18 @@ impl RelayApp {
             }
             Message::SettingsSetWeekStart(week_start) => {
                 self.set_week_start(week_start);
+                Task::none()
+            }
+            Message::SettingsSetStartupView(startup) => {
+                self.set_startup_view(startup);
+                Task::none()
+            }
+            Message::SettingsSetStartupList(list_id) => {
+                self.set_startup_list(list_id);
+                Task::none()
+            }
+            Message::SettingsSetDefaultViewMode(mode) => {
+                self.set_default_view_mode(mode);
                 Task::none()
             }
             _ => unreachable!("message routed to matching variant group"),

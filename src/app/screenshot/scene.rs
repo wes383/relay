@@ -37,7 +37,7 @@ pub(super) fn build_scene_app(scene: &SceneSpec, today: &str) -> (RelayApp, Task
         Locale::En => "en-US",
     };
     let settings = UserSettings::detect_from_languages(&[language]);
-    let initial_state = StoredState::fresh_with_clock(today, settings, now_ms);
+    let initial_state = StoredState::fresh_with_clock(today, settings.clone(), now_ms);
 
     let (mut app, boot_task) = RelayApp::boot_with(BootConfig {
         storage_path: None,

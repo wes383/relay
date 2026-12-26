@@ -88,6 +88,7 @@ impl RelayApp {
                 self.active_list_id = Some(id);
                 self.active_tab = TabId::All;
                 self.selected_task_id = None;
+                self.remember_last_visited();
                 self.mark_dirty();
             }
             ListDialogMode::Edit => {
@@ -163,13 +164,20 @@ impl RelayApp {
         if !remove_list_in_place(&mut self.data, &target_id) {
             return;
         }
-        self.mark_dirty();
+        if self.settings.startup_list_id.as_deref() == Some(target_id.as_str()) {
+            self.settings.startup_list_id = None;
+            if self.settings.startup_view == crate::logic::startup::StartupView::List {
+                self.settings.startup_view = crate::logic::startup::StartupView::All;
+            }
+        }
         self.toolbar_menu = None;
         if self.active_list_id.as_deref() == Some(target_id.as_str()) {
             self.active_list_id = None;
             self.active_nav = NavId::MyTasks;
             self.active_tab = TabId::All;
         }
+        self.remember_last_visited();
+        self.mark_dirty();
         self.normalize_active_tab();
         if self.selected_task().is_none() || removed_selected {
             self.selected_task_id = self.first_view_candidate_id();

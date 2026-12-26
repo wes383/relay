@@ -112,6 +112,20 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
         monday: "Monday",
         saturday: "Saturday",
     },
+    open_on_launch: "Open on launch",
+    open_on_launch_options: StartupViewOptions {
+        all: "All",
+        today: "Today",
+        last_visited: "Last visited",
+        list: "Specific list",
+    },
+    startup_list: "Startup list",
+    default_layout: "Default layout",
+    default_layout_options: LayoutOptions {
+        list: "List",
+        board: "Board",
+        calendar: "Calendar",
+    },
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {
