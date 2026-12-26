@@ -6,9 +6,11 @@ use iced::widget::{column, container, row, space, stack, text, text_input};
 use iced::{Background, Border, Element, Length, Padding};
 
 use super::quick_add::{quick_add_input_style, quick_add_preview};
-use crate::app::{Message, QuickAddState, RelayApp, quick_capture_input_id};
+use crate::app::{
+    Message, QUICK_CAPTURE_SHADOW_MARGIN, QuickAddState, RelayApp, quick_capture_input_id,
+};
 use crate::strings::{Messages, messages};
-use crate::theme::{self, Palette, RADIUS_XL};
+use crate::theme::{self, Palette, RADIUS_2XL};
 use crate::ui::controls::{ButtonSize, ButtonVariant, button, kbd};
 use crate::ui::icons::{Icon, icon};
 
@@ -58,20 +60,16 @@ pub(crate) fn quick_capture_window_view<'a>(
         text_color: Some(palette.popover_foreground),
         background: Some(Background::Color(palette.popover)),
         border: Border {
-            color: theme::alpha(palette.foreground, 0.10),
-            width: 1.0,
-            radius: RADIUS_XL.into(),
+            radius: RADIUS_2XL.into(),
+            ..Border::default()
         },
+        shadow: theme::shadow::floating_panel(palette.dark),
         ..Default::default()
     });
     container(panel)
         .width(Length::Fill)
         .height(Length::Fill)
-        .padding(Padding::from(8))
-        .style(move |_| container::Style {
-            background: Some(Background::Color(palette.canvas)),
-            ..Default::default()
-        })
+        .padding(Padding::from(QUICK_CAPTURE_SHADOW_MARGIN))
         .into()
 }
 

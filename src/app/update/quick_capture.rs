@@ -9,6 +9,7 @@ pub(super) fn handles(message: &Message) -> bool {
             | Message::QuickCaptureSubmit
             | Message::QuickCaptureClose
             | Message::QuickCaptureWindowOpened(..)
+            | Message::QuickCaptureFocusChanged { .. }
             | Message::WindowEscape { .. }
             | Message::WindowCloseRequested(..)
             | Message::WindowClosed(..)
@@ -22,6 +23,9 @@ impl RelayApp {
             Message::QuickCaptureSubmit => self.submit_quick_capture(),
             Message::QuickCaptureClose => self.close_quick_capture_window(),
             Message::QuickCaptureWindowOpened(id) => self.on_quick_capture_window_opened(id),
+            Message::QuickCaptureFocusChanged { window, focused } => {
+                self.handle_quick_capture_focus(window, focused)
+            }
             Message::WindowEscape {
                 window,
                 widget_handled,

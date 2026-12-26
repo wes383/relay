@@ -78,6 +78,34 @@ fn build_theme(dark: bool) -> Theme {
     )
 }
 
+/// Same palette as [`theme`], but with a transparent window clear color so a
+/// transparent popup window can draw its own rounded, shadowed card.
+pub fn transparent_theme(dark: bool) -> Theme {
+    static LIGHT: std::sync::OnceLock<Theme> = std::sync::OnceLock::new();
+    static DARK: std::sync::OnceLock<Theme> = std::sync::OnceLock::new();
+    let slot = if dark { &DARK } else { &LIGHT };
+    slot.get_or_init(|| {
+        let p = palette(dark);
+        let name = if dark {
+            "Relay Dark Transparent"
+        } else {
+            "Relay Light Transparent"
+        };
+        Theme::custom(
+            name,
+            iced::theme::Palette {
+                background: Color::TRANSPARENT,
+                text: p.foreground,
+                primary: p.primary,
+                success: rgb(0x16a34a),
+                warning: rgb(0xd97706),
+                danger: p.danger_solid,
+            },
+        )
+    })
+    .clone()
+}
+
 pub const fn rgb(hex: u32) -> Color {
     Color::from_rgba(
         ((hex >> 16) & 0xff) as f32 / 255.0,

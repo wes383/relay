@@ -23,6 +23,8 @@ impl RelayApp {
                         | Message::GlobalQuickCapture
                         | Message::WindowCloseRequested(_)
                         | Message::WindowClosed(_)
+                        | Message::QuickCaptureWindowOpened(_)
+                        | Message::QuickCaptureFocusChanged { .. }
                 );
         }
         if self.recovery.is_some() || self.close_flush_failed.is_some() {
@@ -65,6 +67,7 @@ impl RelayApp {
                         | Message::QuickCaptureSubmit
                         | Message::QuickCaptureClose
                         | Message::QuickCaptureWindowOpened(_)
+                        | Message::QuickCaptureFocusChanged { .. }
                         | Message::WindowEscape { .. }
                 );
         }

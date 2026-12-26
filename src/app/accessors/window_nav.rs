@@ -41,8 +41,12 @@ impl RelayApp {
         }
     }
 
-    pub fn theme_for_window(&self, _window: window::Id) -> iced::Theme {
-        self.theme()
+    pub fn theme_for_window(&self, window: window::Id) -> iced::Theme {
+        if self.is_quick_capture_window(window) {
+            crate::theme::transparent_theme(self.is_dark())
+        } else {
+            self.theme()
+        }
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
@@ -81,6 +85,9 @@ impl RelayApp {
             subscriptions.push(self.tray_subscription());
             subscriptions.push(self.quick_capture_subscription());
         }
+        subscriptions.push(iced::event::listen_with(
+            crate::app::quick_capture::focus_event,
+        ));
         subscriptions.push(iced::event::listen_with(crate::app::today::window_event));
         subscriptions.push(iced::time::every(self.midnight_delay).map(|_| Message::TodayTimer));
         subscriptions.push(crate::notifications::activation_subscription());

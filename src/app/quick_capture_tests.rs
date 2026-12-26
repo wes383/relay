@@ -119,12 +119,58 @@ fn ime_preedit_escape_does_not_close_quick_capture_window() {
 }
 
 #[test]
-fn quick_capture_window_is_frameless_with_undecorated_shadow() {
+fn quick_capture_window_is_transparent_frameless_card() {
     let app = test_app();
     let settings = app.quick_capture_window_settings();
     assert!(!settings.decorations);
-    assert!(settings.platform_specific.undecorated_shadow);
+    assert!(settings.transparent);
+    assert!(!settings.platform_specific.undecorated_shadow);
+    assert_eq!(
+        settings.platform_specific.corner_preference,
+        iced::window::settings::platform::CornerPreference::DoNotRound
+    );
     assert_eq!(settings.level, iced::window::Level::AlwaysOnTop);
     assert!(!settings.resizable);
     assert!(!settings.minimizable);
+}
+
+#[test]
+fn clicking_outside_closes_quick_capture_window_after_focus() {
+    let mut app = test_app();
+    let _ = app.update(Message::GlobalQuickCapture);
+    let id = app.quick_capture_window_id().expect("capture window");
+    let _ = app.update(Message::QuickCaptureFocusChanged {
+        window: id,
+        focused: true,
+    });
+    assert!(app.quick_capture_window_id().is_some());
+
+    let _ = app.update(Message::QuickCaptureFocusChanged {
+        window: id,
+        focused: false,
+    });
+    assert!(app.quick_capture_window_id().is_none());
+    assert!(app.quick_capture_add().is_none());
+}
+
+#[test]
+fn blur_before_first_focus_and_other_window_focus_do_not_close_capture() {
+    let mut app = test_app();
+    let _ = app.update(Message::GlobalQuickCapture);
+    let id = app.quick_capture_window_id().expect("capture window");
+    let other = iced::window::Id::unique();
+
+    let _ = app.update(Message::QuickCaptureFocusChanged {
+        window: id,
+        focused: false,
+    });
+    let _ = app.update(Message::QuickCaptureFocusChanged {
+        window: other,
+        focused: true,
+    });
+    let _ = app.update(Message::QuickCaptureFocusChanged {
+        window: other,
+        focused: false,
+    });
+    assert!(app.quick_capture_window_id().is_some());
 }

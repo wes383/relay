@@ -1,7 +1,7 @@
 //! Small always-on-top quick-capture window opened by the global hotkey or tray.
 
 use iced::widget::{Id, operation};
-use iced::{Size, Task, window};
+use iced::{Event, Size, Task, event, window};
 
 use super::{Message, QuickAddState, RelayApp};
 use crate::logic::quick_add::{build_quick_add_draft, default_quick_add_list_id};
@@ -9,17 +9,43 @@ use crate::logic::task_mutations::create_task_in_place;
 use crate::logic::workspace_data::new_id;
 
 pub const QUICK_CAPTURE_INPUT_ID: &str = "quick-capture-input";
-const WINDOW_WIDTH: f32 = 560.0;
-const WINDOW_HEIGHT: f32 = 196.0;
+/// Transparent margin around the rounded panel so its own shadow stays inside
+/// the window bounds instead of being clipped.
+pub const QUICK_CAPTURE_SHADOW_MARGIN: f32 = 16.0;
+const PANEL_WIDTH: f32 = 544.0;
+const PANEL_HEIGHT: f32 = 180.0;
+const WINDOW_WIDTH: f32 = PANEL_WIDTH + QUICK_CAPTURE_SHADOW_MARGIN * 2.0;
+const WINDOW_HEIGHT: f32 = PANEL_HEIGHT + QUICK_CAPTURE_SHADOW_MARGIN * 2.0;
 
 pub fn quick_capture_input_id() -> Id {
     Id::new(QUICK_CAPTURE_INPUT_ID)
+}
+
+pub(super) fn focus_event(
+    event: Event,
+    _status: event::Status,
+    window: window::Id,
+) -> Option<Message> {
+    match event {
+        Event::Window(window::Event::Focused) => Some(Message::QuickCaptureFocusChanged {
+            window,
+            focused: true,
+        }),
+        Event::Window(window::Event::Unfocused) => Some(Message::QuickCaptureFocusChanged {
+            window,
+            focused: false,
+        }),
+        _ => None,
+    }
 }
 
 #[derive(Default)]
 pub(crate) struct QuickCaptureState {
     pub(super) window: Option<window::Id>,
     pub(super) add: Option<QuickAddState>,
+    /// The capture window has received focus at least once since opening.
+    /// Blur before the first focus (startup activation races) must not close it.
+    focused: bool,
 }
 
 impl RelayApp {
@@ -48,6 +74,7 @@ impl RelayApp {
         let default_list_id =
             default_quick_add_list_id(self.active_list_id.as_deref(), &self.data.lists);
         self.quick_capture.add = Some(QuickAddState::new(String::new(), parsed, default_list_id));
+        self.quick_capture.focused = false;
         let (id, open_task) = window::open(self.quick_capture_window_settings());
         self.quick_capture.window = Some(id);
         open_task.map(move |_| Message::QuickCaptureWindowOpened(id))
@@ -60,14 +87,34 @@ impl RelayApp {
             resizable: false,
             minimizable: false,
             decorations: false,
+            transparent: true,
             level: window::Level::AlwaysOnTop,
             icon: crate::theme::window_icon(),
             platform_specific: window::settings::PlatformSpecific {
-                undecorated_shadow: true,
+                undecorated_shadow: false,
+                corner_preference: window::settings::platform::CornerPreference::DoNotRound,
                 ..window::settings::PlatformSpecific::default()
             },
             ..window::Settings::default()
         }
+    }
+
+    pub(super) fn handle_quick_capture_focus(
+        &mut self,
+        window: window::Id,
+        focused: bool,
+    ) -> Task<Message> {
+        if self.quick_capture.window != Some(window) {
+            return Task::none();
+        }
+        if focused {
+            self.quick_capture.focused = true;
+            return Task::none();
+        }
+        if self.quick_capture.focused {
+            return self.close_quick_capture_window();
+        }
+        Task::none()
     }
 
     pub(super) fn on_quick_capture_window_opened(&mut self, id: window::Id) -> Task<Message> {
@@ -116,6 +163,7 @@ impl RelayApp {
     pub(super) fn close_quick_capture_window(&mut self) -> Task<Message> {
         let window = self.quick_capture.window.take();
         self.quick_capture.add = None;
+        self.quick_capture.focused = false;
         match window {
             Some(id) => window::close(id),
             None => Task::none(),
@@ -126,6 +174,7 @@ impl RelayApp {
         if self.quick_capture.window == Some(id) {
             self.quick_capture.window = None;
             self.quick_capture.add = None;
+            self.quick_capture.focused = false;
         }
     }
 

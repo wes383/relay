@@ -124,6 +124,10 @@ pub enum Message {
     QuickCaptureSubmit,
     QuickCaptureClose,
     QuickCaptureWindowOpened(iced::window::Id),
+    QuickCaptureFocusChanged {
+        window: iced::window::Id,
+        focused: bool,
+    },
     WindowEscape {
         window: iced::window::Id,
         widget_handled: bool,

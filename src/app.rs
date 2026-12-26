@@ -109,7 +109,9 @@ pub use self::keyboard::SidebarFocusTarget;
 pub use self::menu_scope::MenuScope;
 pub use self::message::Message;
 pub use self::quick_add::{QUICK_ADD_INPUT_ID, QuickAddState, quick_add_input_id};
-pub use self::quick_capture::{QUICK_CAPTURE_INPUT_ID, quick_capture_input_id};
+pub use self::quick_capture::{
+    QUICK_CAPTURE_INPUT_ID, QUICK_CAPTURE_SHADOW_MARGIN, quick_capture_input_id,
+};
 pub use self::recovery::RecoveryState;
 pub use self::settings::SettingsMenu;
 pub use self::sidebar::{LIST_NAME_INPUT_ID, ListDialogMode, ListDialogState};
