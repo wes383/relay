@@ -4,6 +4,15 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 35 — fix month calendar vertical scrollbar from missing title bar height (owner report)
+
+- [x] Owner report (2026-12-26): the month view in Calendar shows a vertical scrollbar even at normal window height; explain and fix it.
+- [x] Root cause: `month_row_height` in `src/ui/workspace/calendar/month.rs` subtracted the calendar header/padding from `window_height`, but `window_height` is winit's full client height including the app's in-app 38 px `TITLEBAR_HEIGHT` (`window_shell_view` keeps the title bar inside the same root column). The month card was therefore fixed 38 px taller than the actual scrollable body, so `scrollable` always overflowed and showed a scrollbar; shorter windows with six-week months hit the 104 px minimum row height and overflowed further.
+- [x] Logic extraction and fix (`src/logic/calendar/timeline.rs`, `src/logic/calendar.rs`, `src/logic/tests/calendar.rs`, `src/ui/workspace/calendar/month.rs`, `src/ui/workspace/calendar/style.rs`): added pure `month_row_height(body_height, row_count)` plus `MONTH_WEEKDAY_HEADER_HEIGHT = 27.0` and `MONTH_MIN_ROW_HEIGHT = 104.0` to the calendar logic module; `month.rs` now computes `body_height` by subtracting `TITLEBAR_HEIGHT` before calling the logic function; removed the old duplicated UI constant. New test `month_row_height_fits_the_calendar_body_without_overflow` asserts the card (`header + 1 + rows + gaps + border/padding`) exactly equals the available body height for 4/5/6-week months and clamps to 104 px on short windows.
+- [x] Visual baseline (`docs/baseline/iced/preview-calendar.png`, `manifest.json`): refreshed from the current release build; the old baseline showed the scrollbar on the right and the new capture fills the card without one (1.09% changed vs old baseline; other seven scenes under the 2% gate at 0.00% changed).
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`; `cargo test --all-targets` (558 lib + integration) and `cargo test --features gallery --all-targets` (559 lib + integration); `python -B scripts/check_file_lines.py` (447 files, max 299); `python -B scripts/verify_vendor_patches.py --check`; 26 `scripts` unit tests; `cargo build --release`; release screenshot capture compared to `docs/baseline/iced/` reports all 8 scenes identical (calendar now 0.00%).
+- [ ] Owner manual acceptance pending: open Calendar month view at normal and short window heights (including a six-week month) and confirm no vertical scrollbar appears while the grid fills the card.
+
 ### Hardening slice 34 — seamless rounded quick-capture card and click-outside close (owner-requested)
 
 - [x] Owner request (2026-12-26): remove the extra outer/inner borders around the compact quick-capture popup, increase its corner radius, and close the popup when clicking outside it.

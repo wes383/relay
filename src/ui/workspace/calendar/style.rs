@@ -12,8 +12,6 @@ use crate::theme::{self, Palette};
 use crate::ui::controls::tooltip;
 use crate::ui::icons::{Icon, icon};
 
-pub const WEEKDAY_HEADER_HEIGHT: f32 = 27.0;
-
 pub fn priority_soft(priority: TaskPriority, p: &Palette) -> Color {
     match priority {
         TaskPriority::P1 => p.p1_soft,

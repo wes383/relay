@@ -1,9 +1,10 @@
 use crate::logic::calendar::{
-    CalendarCellKind, CalendarDropTarget, CalendarDropTime, CalendarMode, drop_calendar_task,
-    focus_minutes, format_timeline_time, layout_timeline_tasks, month_task_limits, month_weeks,
-    parse_timeline_time, preview_card_width, resolve_calendar_date_drop,
-    resolve_calendar_unscheduled_drop, shift_anchor, shift_month_anchor, snap_timeline_minutes,
-    timeline_days, timeline_scroll_top, timeline_time_from_y, week_days,
+    CalendarCellKind, CalendarDropTarget, CalendarDropTime, CalendarMode, MONTH_MIN_ROW_HEIGHT,
+    MONTH_WEEKDAY_HEADER_HEIGHT, drop_calendar_task, focus_minutes, format_timeline_time,
+    layout_timeline_tasks, month_row_height, month_task_limits, month_weeks, parse_timeline_time,
+    preview_card_width, resolve_calendar_date_drop, resolve_calendar_unscheduled_drop,
+    shift_anchor, shift_month_anchor, snap_timeline_minutes, timeline_days, timeline_scroll_top,
+    timeline_time_from_y, week_days,
 };
 use crate::logic::week_start::WeekStart;
 use crate::logic::workspace_data::{Task, TaskPriority};
@@ -177,6 +178,26 @@ fn month_limits_match_desktop_cell_geometry() {
     assert_eq!(month_task_limits(142.0), (4, 4));
     // Fractional row heights (e.g. 707.5 / 5 = 141.5) still show four chips.
     assert_eq!(month_task_limits(141.5), (4, 4));
+}
+
+#[test]
+fn month_row_height_fits_the_calendar_body_without_overflow() {
+    let body_height = 768.0;
+    for row_count in 4..=6 {
+        let row = month_row_height(body_height, row_count);
+        assert!(row > MONTH_MIN_ROW_HEIGHT);
+        let card_height = 2.0
+            + MONTH_WEEKDAY_HEADER_HEIGHT
+            + 1.0
+            + row * row_count as f32
+            + (row_count - 1) as f32;
+        let total = card_height + 8.0 + 12.0;
+        assert!(
+            (total - body_height).abs() < 0.01,
+            "rows={row_count} total={total} body={body_height}"
+        );
+    }
+    assert_eq!(month_row_height(300.0, 6), MONTH_MIN_ROW_HEIGHT);
 }
 
 #[test]

@@ -8,14 +8,16 @@ use iced::{Background, Border, Color, Element, Length, Padding, Shadow};
 
 use super::super::toolbar::toolbar_padding;
 use super::chip::{CHIP_HEIGHT, task_chip};
-use super::style::{WEEKDAY_HEADER_HEIGHT, date_circle_button};
+use super::style::date_circle_button;
 use super::{CalendarContext, Message};
 use crate::app::CalendarHoverRegion;
 use crate::logic::calendar::{
-    CalendarDropTarget, MONTH_MORE_HEIGHT, month_task_limits, month_weeks,
+    CalendarDropTarget, MONTH_MORE_HEIGHT, MONTH_WEEKDAY_HEADER_HEIGHT, month_row_height,
+    month_task_limits, month_weeks,
 };
 use crate::logic::date_format::get_weekday_header_labels;
 use crate::logic::layout;
+use crate::logic::titlebar::TITLEBAR_HEIGHT;
 use crate::theme;
 use crate::ui::controls::{
     hover_area, page_scrollbar, pointer_area, rounded_border_overlay, scrollable_style,
@@ -26,7 +28,7 @@ pub(super) fn month_view<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> 
     let week_start = ctx.app.settings.week_start;
     let weeks = month_weeks(&ctx.anchor, week_start);
     let row_count = weeks.len().max(1);
-    let row_height = month_row_height(ctx, row_count);
+    let row_height = month_row_height(body_height(ctx), row_count);
     let labels = get_weekday_header_labels(ctx.app.settings.locale, week_start);
     let header_cells: Vec<Element<'a, Message>> = labels
         .into_iter()
@@ -49,7 +51,7 @@ pub(super) fn month_view<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> 
         .collect();
     let weekday_header = container(row(header_cells).width(Length::Fill))
         .width(Length::Fill)
-        .height(Length::Fixed(WEEKDAY_HEADER_HEIGHT))
+        .height(Length::Fixed(MONTH_WEEKDAY_HEADER_HEIGHT))
         .style(move |_| container::Style {
             background: Some(Background::Color(p.ink.c50)),
             ..container::Style::default()
@@ -76,7 +78,7 @@ pub(super) fn month_view<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> 
         }
     }
     let card_height = 2.0
-        + WEEKDAY_HEADER_HEIGHT
+        + MONTH_WEEKDAY_HEADER_HEIGHT
         + 1.0
         + row_height * row_count as f32
         + (row_count.saturating_sub(1)) as f32;
@@ -110,17 +112,17 @@ pub(super) fn month_view<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> 
         .into()
 }
 
-fn month_row_height(ctx: &CalendarContext<'_>, row_count: usize) -> f32 {
+fn body_height(ctx: &CalendarContext<'_>) -> f32 {
     let app = ctx.app;
     let width = app.window_width();
     let outer = layout::outer_padding(width, app.layout.sidebar_collapsed);
     let header_pad = toolbar_padding(width);
     let header_height = header_pad.top + 28.0 + header_pad.bottom;
     let borders = if layout::card_chrome(width) { 2.0 } else { 0.0 };
-    let content_height = app.window_height() - outer.top - outer.bottom - borders - header_height;
-    let grid_inside = content_height - 8.0 - 12.0 - 2.0;
-    let available_rows = grid_inside - (WEEKDAY_HEADER_HEIGHT + 1.0) - (row_count as f32 - 1.0);
-    (available_rows / row_count as f32).max(104.0)
+    // The window height reported by winit includes the in-app 38 px title bar
+    // rendered by `window_shell_view`; subtract it so the month card fits the
+    // remaining calendar body instead of overflowing by one title bar height.
+    app.window_height() - TITLEBAR_HEIGHT - outer.top - outer.bottom - borders - header_height
 }
 
 fn month_day_cell<'a>(

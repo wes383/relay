@@ -212,6 +212,23 @@ pub fn timeline_scroll_top(focus: i32) -> f32 {
 
 /// Height of the month cell's "+N more" row, shared with the month view.
 pub const MONTH_MORE_HEIGHT: f32 = 18.0;
+/// Fixed height of the month view weekday header row.
+pub const MONTH_WEEKDAY_HEADER_HEIGHT: f32 = 27.0;
+/// Minimum month cell height enforced even when the viewport is smaller.
+pub const MONTH_MIN_ROW_HEIGHT: f32 = 104.0;
+const MONTH_VIEW_PADDING_TOP: f32 = 8.0;
+const MONTH_VIEW_PADDING_BOTTOM: f32 = 12.0;
+
+/// Computes the month grid row height from the height available to the
+/// calendar body (after the custom title bar, outer card chrome, and calendar
+/// header). The card must fit inside the body padding so the month view does
+/// not gain a vertical scrollbar on normal-sized windows.
+pub fn month_row_height(body_height: f32, row_count: usize) -> f32 {
+    let row_count = row_count.max(1) as f32;
+    let grid_inside = body_height - MONTH_VIEW_PADDING_TOP - MONTH_VIEW_PADDING_BOTTOM - 2.0;
+    let rows_height = grid_inside - (MONTH_WEEKDAY_HEADER_HEIGHT + 1.0) - (row_count - 1.0);
+    (rows_height / row_count).max(MONTH_MIN_ROW_HEIGHT)
+}
 
 /// Month cell capacity from the desktop layout: 6 px cell padding top/bottom,
 /// 20 px date header, 4 px header gap, 20 px chips with 2 px gaps, and an
