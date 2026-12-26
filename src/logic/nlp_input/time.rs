@@ -143,14 +143,7 @@ fn apply_period(hour: u32, minutes: u32, period: DayPeriod) -> Option<u32> {
     Some(hour * 60 + minutes)
 }
 
+/// Bare Chinese `N点` uses the literal 24-hour clock (no afternoon guess).
 fn zh_bare_hour(hour: u32, minutes: u32) -> Option<u32> {
-    if hour > 23 {
-        return None;
-    }
-    let hour = if (1..=6).contains(&hour) {
-        hour + 12
-    } else {
-        hour
-    };
-    Some(hour * 60 + minutes)
+    (hour <= 23).then_some(hour * 60 + minutes)
 }

@@ -122,7 +122,7 @@ fn tokens_combine_with_lists_priority_and_dates() {
     assert_eq!(parsed.list_id.as_deref(), Some("work"));
     assert_eq!(parsed.priority, Some(TaskPriority::P1));
     assert_eq!(parsed.due_date.as_deref(), Some("2026-12-26"));
-    assert_eq!(parsed.due_time.as_deref(), Some("15:00"));
+    assert_eq!(parsed.due_time.as_deref(), Some("03:00"));
 
     let parsed = p("p2 #Study read chapter #工作 later");
     assert_eq!(parsed.list_id.as_deref(), Some("study"));

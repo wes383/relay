@@ -4,9 +4,11 @@ use super::common::*;
 use crate::logic::week_start::WeekStart;
 
 #[test]
-fn zh_clock_without_period_heuristics() {
-    assert_date_time("3点开会", "开会", "2026-12-25", "15:00");
-    assert_date_time("6点开会", "开会", "2026-12-25", "18:00");
+fn zh_clock_without_period_uses_literal_24h_hours() {
+    assert_date_time("1点开会", "开会", "2026-12-26", "01:00");
+    assert_date_time("3点开会", "开会", "2026-12-26", "03:00");
+    assert_date_time("4点开会", "开会", "2026-12-26", "04:00");
+    assert_date_time("6点开会", "开会", "2026-12-26", "06:00");
     assert_date_time("7点开会", "开会", "2026-12-26", "07:00");
     assert_date_time("11点开会", "开会", "2026-12-25", "11:00");
     assert_date_time("12点开会", "开会", "2026-12-25", "12:00");
@@ -38,7 +40,7 @@ fn zh_clock_with_day_periods_and_minutes() {
     assert_date_time("凌晨2点开会", "开会", "2026-12-26", "02:00");
     assert_date_time("凌晨2:15开会", "开会", "2026-12-26", "02:15");
     assert_date_time("下午3点20分开会", "开会", "2026-12-25", "15:20");
-    assert_date_time("三点半开会", "开会", "2026-12-25", "15:30");
+    assert_date_time("三点半开会", "开会", "2026-12-26", "03:30");
     assert_date_time("下午三点开会", "开会", "2026-12-25", "15:00");
     assert_date_time("晚上八点二十开会", "开会", "2026-12-25", "20:20");
     assert_date_time("下午3点钟开会", "开会", "2026-12-25", "15:00");
@@ -54,7 +56,7 @@ fn zh_named_noon_and_midnight() {
     assert_date_time("中午12点开会", "开会", "2026-12-25", "12:00");
     assert_date_time("午夜12点开会", "开会", "2026-12-26", "00:00");
     assert_date_time("下午5点前交报告", "交报告", "2026-12-25", "17:00");
-    assert_date_time("5点之前交报告", "交报告", "2026-12-25", "17:00");
+    assert_date_time("5点之前交报告", "交报告", "2026-12-26", "05:00");
 }
 
 #[test]
@@ -72,13 +74,13 @@ fn zh_dates_with_times_and_tonight_defaults() {
     assert_date_time("下周一上午9点半开会", "开会", "2026-12-28", "09:30");
     assert_date_time("12月31日晚上8点跨年", "跨年", "2026-12-31", "20:00");
     assert_date_time("3天后8点交报告", "交报告", "2026-12-28", "08:00");
-    assert_date_time("明天3点到5点开会", "开会", "2026-12-26", "15:00");
+    assert_date_time("明天3点到5点开会", "开会", "2026-12-26", "03:00");
     assert_date_time("明天15:00开会", "开会", "2026-12-26", "15:00");
 }
 
 #[test]
 fn time_only_picks_today_or_tomorrow() {
-    assert_date_time("3点开会", "开会", "2026-12-25", "15:00");
+    assert_date_time("3点开会", "开会", "2026-12-26", "03:00");
     assert_date_time("9点开会", "开会", "2026-12-26", "09:00");
     assert_date_time("10点开会", "开会", "2026-12-25", "10:00");
     assert_date_time("09:59开会", "开会", "2026-12-26", "09:59");

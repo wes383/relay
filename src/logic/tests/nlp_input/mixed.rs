@@ -102,7 +102,7 @@ fn chinese_weekly_time_passed_rolls_to_next_week() {
 #[test]
 fn day_period_ranges_and_suffixes() {
     assert_date_time("明天下午3点到5点开会", "开会", "2026-12-26", "15:00");
-    assert_date_time("周五 3点到5点 开会", "开会", "2026-12-25", "15:00");
+    assert_date_time("周五 3点到5点 开会", "开会", "2026-12-25", "03:00");
     let parsed = p("p3 #工作 今天 下午 3:30 前 交材料");
     assert_eq!(parsed.clean_title, "交材料");
     assert_eq!(parsed.priority, Some(TaskPriority::P3));

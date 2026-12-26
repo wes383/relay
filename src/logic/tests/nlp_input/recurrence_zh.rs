@@ -142,14 +142,14 @@ fn zh_weekly_times_anchor_forward() {
     expected = weekly(1, &[3]);
     let parsed = p("每周三3点开会");
     assert_eq!(parsed.due_date.as_deref(), Some("2026-12-30"));
-    assert_eq!(parsed.due_time.as_deref(), Some("15:00"));
+    assert_eq!(parsed.due_time.as_deref(), Some("03:00"));
     assert_eq!(parsed.recurrence.as_ref(), Some(&expected));
 
     // "每周三点" is every week at 3 o'clock, not every Wednesday.
     let parsed = p("每周三点开会");
     assert_eq!(parsed.clean_title, "开会");
-    assert_eq!(parsed.due_date.as_deref(), Some("2026-12-25"));
-    assert_eq!(parsed.due_time.as_deref(), Some("15:00"));
+    assert_eq!(parsed.due_date.as_deref(), Some("2027-01-01"));
+    assert_eq!(parsed.due_time.as_deref(), Some("03:00"));
     assert_eq!(parsed.recurrence, Some(weekly(1, &[])));
 
     let parsed = p("每周三下午三点开会");
