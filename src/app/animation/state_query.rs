@@ -61,6 +61,10 @@ impl AnimationState {
         self.task_backdrop.value
     }
 
+    pub(in crate::app) fn task_sheet_animating(&self) -> bool {
+        self.task_content.is_animating() || self.task_backdrop.is_animating()
+    }
+
     pub(in crate::app) fn lists_section_progress(&self) -> f32 {
         self.lists_section.value
     }

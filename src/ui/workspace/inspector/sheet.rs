@@ -7,13 +7,18 @@ use iced::{Background, Element, Length, Vector};
 use super::inspector_content;
 use crate::app::{Message, RelayApp};
 use crate::logic::animation::sheet_slide_offset;
+use crate::logic::workspace_view::WorkspaceView;
 use crate::theme::Palette;
 use crate::ui::controls::translate;
 use crate::ui::overlay::backdrop_with_opacity;
 
 const SHEET_WIDTH: f32 = 360.0;
 
-pub(crate) fn task_sheet_layer<'a>(app: &'a RelayApp, p: &Palette) -> Option<Element<'a, Message>> {
+pub(crate) fn task_sheet_layer<'a>(
+    app: &'a RelayApp,
+    view: &WorkspaceView<'a>,
+    p: &Palette,
+) -> Option<Element<'a, Message>> {
     if !app.task_sheet_open()
         && app.task_sheet_progress() <= 0.001
         && app.task_sheet_backdrop() <= 0.001
@@ -21,7 +26,14 @@ pub(crate) fn task_sheet_layer<'a>(app: &'a RelayApp, p: &Palette) -> Option<Ele
         return None;
     }
     let palette = *p;
-    let content = inspector_content(app, p);
+    let (content, close_message) = if app.calendar_day_sheet() {
+        (
+            super::super::calendar::calendar_day_panel_content(app, view, p),
+            Message::CalendarDayPanelClose,
+        )
+    } else {
+        (inspector_content(app, p), Message::InspectorClose)
+    };
     let divider = container(space())
         .width(Length::Fixed(1.0))
         .height(Length::Fill)
@@ -55,7 +67,7 @@ pub(crate) fn task_sheet_layer<'a>(app: &'a RelayApp, p: &Palette) -> Option<Ele
         .align_y(Vertical::Top);
     Some(
         stack![
-            backdrop_with_opacity(Some(Message::InspectorClose), p, app.task_sheet_backdrop()),
+            backdrop_with_opacity(Some(close_message), p, app.task_sheet_backdrop()),
             outer
         ]
         .width(Length::Fill)

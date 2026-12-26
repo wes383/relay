@@ -8,6 +8,8 @@ mod batch_tests;
 mod board;
 mod cache;
 mod calendar;
+#[cfg(test)]
+mod calendar_sheet_tests;
 mod command_palette;
 mod config;
 mod content;

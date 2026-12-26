@@ -144,7 +144,7 @@ impl RelayApp {
 
     pub(super) fn open_calendar_day_panel(&mut self, date_key: &str) {
         self.prepare_task_switch();
-        self.task_sheet_open = false;
+        self.task_sheet_open = !crate::logic::layout::inspector_docked(self.tier());
         self.selected_task_id = None;
         self.inspector_closing = false;
         self.toolbar_menu = None;
@@ -164,7 +164,11 @@ impl RelayApp {
             }
             return;
         }
-        self.calendar_day = None;
+        // Keep the date until the side-sheet slide-out finishes so the panel
+        // content stays painted while closing; `sync_animations` clears it.
+        if self.calendar_day.is_some() {
+            self.task_sheet_open = false;
+        }
     }
 
     pub(super) fn toggle_calendar_unscheduled(&mut self) {

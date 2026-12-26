@@ -85,16 +85,34 @@ fn titlebar_bar<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
         .into()
 }
 
-fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Element<'a, Message> {
-    let palette = *p;
-    let narrow = app.tier() == LayoutTier::Narrow;
-    let (icon, message, tip) = if narrow {
-        (Icon::Menu, Message::MobileNavOpen, m.workspace.navigation)
-    } else if app.layout.sidebar_collapsed {
+fn nav_toggle(
+    narrow: bool,
+    mobile_open: bool,
+    sidebar_collapsed: bool,
+    m: &'static Messages,
+) -> (Icon, Message, &'static str) {
+    if narrow {
+        if mobile_open {
+            (Icon::Menu, Message::MobileNavClose, m.workspace.close_nav)
+        } else {
+            (Icon::Menu, Message::MobileNavOpen, m.workspace.navigation)
+        }
+    } else if sidebar_collapsed {
         (Icon::PanelLeft, Message::ToggleSidebar, m.sidebar.expand)
     } else {
         (Icon::PanelLeft, Message::ToggleSidebar, m.sidebar.collapse)
-    };
+    }
+}
+
+fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Element<'a, Message> {
+    let palette = *p;
+    let narrow = app.tier() == LayoutTier::Narrow;
+    let (icon, message, tip) = nav_toggle(
+        narrow,
+        app.mobile_nav_open(),
+        app.layout.sidebar_collapsed,
+        m,
+    );
     let toggle = icon_action(icon, tip, message, p);
 
     let brand = container(
@@ -200,4 +218,27 @@ fn right_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> El
         .align_x(Horizontal::Right)
         .align_y(Vertical::Center)
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::logic::i18n::Locale;
+
+    #[test]
+    fn narrow_titlebar_hamburger_toggles_mobile_nav() {
+        let m = messages(Locale::Zh);
+        assert!(matches!(
+            nav_toggle(true, false, false, m).1,
+            Message::MobileNavOpen
+        ));
+        assert!(matches!(
+            nav_toggle(true, true, false, m).1,
+            Message::MobileNavClose
+        ));
+        assert!(matches!(
+            nav_toggle(false, false, true, m).1,
+            Message::ToggleSidebar
+        ));
+    }
 }

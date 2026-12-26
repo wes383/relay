@@ -26,21 +26,6 @@ pub(super) fn mobile_topbar<'a>(
     let m = messages(app.settings.locale);
     let palette = *p;
 
-    let hamburger = tooltip(
-        mobile_action_button(
-            icon(Icon::Menu, 18.0, p.ink.c900),
-            BUTTON_SIZE,
-            BUTTON_RADIUS,
-            p.ink.c900,
-            p.ink.c150,
-            p.ink.c200,
-            Message::MobileNavOpen,
-        ),
-        m.topbar.open_menu_aria,
-        iced::widget::tooltip::Position::Bottom,
-        p,
-    );
-
     let title = container(ellipsis_text(
         view.view_label.clone(),
         13.0,
@@ -138,21 +123,17 @@ pub(super) fn mobile_topbar<'a>(
     ));
 
     let bar = container(
-        row![
-            hamburger,
-            title,
-            row(controls).spacing(2.0).align_y(Vertical::Center),
-        ]
-        .spacing(4.0)
-        .align_y(Vertical::Center)
-        .width(Length::Fill),
+        row![title, row(controls).spacing(2.0).align_y(Vertical::Center),]
+            .spacing(4.0)
+            .align_y(Vertical::Center)
+            .width(Length::Fill),
     )
     .width(Length::Fill)
     .height(Length::Fixed(TOPBAR_HEIGHT))
     .padding(Padding {
         top: 0.0,
         bottom: 0.0,
-        left: 8.0,
+        left: 12.0,
         right: 8.0,
     })
     .align_x(Horizontal::Left)

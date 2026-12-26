@@ -225,7 +225,11 @@ impl RelayApp {
             }
             OverlayLayer::TaskSheet => {
                 if self.task_sheet_open() {
-                    self.close_inspector();
+                    if self.selected_task().is_none() && self.calendar_day.is_some() {
+                        self.close_calendar_day_panel();
+                    } else {
+                        self.close_inspector();
+                    }
                     true
                 } else {
                     false

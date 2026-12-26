@@ -56,6 +56,14 @@ impl RelayApp {
         if context_menu_expired {
             self.context_menu = None;
         }
+        if !self.task_sheet_open
+            && self.calendar_day.is_some()
+            && !crate::logic::layout::inspector_docked(self.tier())
+            && !self.animations.task_sheet_animating()
+            && self.animations.task_sheet_progress() <= 0.0
+        {
+            self.calendar_day = None;
+        }
         if self.inspector_closing
             && !self.animations.inspector_panel_animating()
             && self.animations.inspector_panel_progress() <= 0.0

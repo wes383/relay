@@ -27,6 +27,66 @@ pub(crate) fn calendar_day_panel<'a>(
     let Some(date_key) = app.calendar_day_panel_date() else {
         return space().width(Length::Fixed(0.0)).into();
     };
+    let content = calendar_day_panel_content_for(app, view, date_key, p);
+    let palette = *p;
+    let divider = container(space())
+        .width(Length::Fixed(1.0))
+        .height(Length::Fill)
+        .style(move |_| container::Style {
+            background: Some(Background::Color(palette.ink.c200)),
+            ..container::Style::default()
+        });
+    let base: Element<'a, Message> = container(
+        row![
+            divider,
+            container(content).width(Length::Fill).height(Length::Fill)
+        ]
+        .width(Length::Fill)
+        .height(Length::Fill),
+    )
+    .width(Length::Fill)
+    .height(Length::Fill)
+    .into();
+    let width = f32::from(app.layout.inspector_width);
+    let handle = resize_handle(
+        ResizeEdge::Left,
+        8.0,
+        app.is_resizing(ResizeTarget::Inspector),
+        0.0,
+        0.0,
+        |point| Message::ResizeStart(ResizeTarget::Inspector, point.x),
+        p,
+    );
+    let overlay: Element<'a, Message> = container(handle)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .align_x(Horizontal::Left)
+        .into();
+    stack![base, overlay]
+        .width(Length::Fixed(width))
+        .height(Length::Fill)
+        .into()
+}
+
+/// Day panel body without the docked divider/resize chrome, used by the narrow
+/// side sheet layer.
+pub(crate) fn calendar_day_panel_content<'a>(
+    app: &'a RelayApp,
+    view: &WorkspaceView<'a>,
+    p: &Palette,
+) -> Element<'a, Message> {
+    let Some(date_key) = app.calendar_day_panel_date() else {
+        return space().width(Length::Fixed(0.0)).into();
+    };
+    calendar_day_panel_content_for(app, view, date_key, p)
+}
+
+fn calendar_day_panel_content_for<'a>(
+    app: &'a RelayApp,
+    view: &WorkspaceView<'a>,
+    date_key: &'a str,
+    p: &Palette,
+) -> Element<'a, Message> {
     let m = messages(app.settings.locale);
     let mut tasks: Vec<&'a Task> = view
         .scope_tasks
@@ -125,44 +185,8 @@ pub(crate) fn calendar_day_panel<'a>(
             ..container::Style::default()
         });
 
-    let content = column![header, date_section, list, footer]
+    column![header, date_section, list, footer]
         .width(Length::Fill)
-        .height(Length::Fill);
-    let divider = container(space())
-        .width(Length::Fixed(1.0))
-        .height(Length::Fill)
-        .style(move |_| container::Style {
-            background: Some(Background::Color(palette.ink.c200)),
-            ..container::Style::default()
-        });
-    let base: Element<'a, Message> = container(
-        row![
-            divider,
-            container(content).width(Length::Fill).height(Length::Fill)
-        ]
-        .width(Length::Fill)
-        .height(Length::Fill),
-    )
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .into();
-    let width = f32::from(app.layout.inspector_width);
-    let handle = resize_handle(
-        ResizeEdge::Left,
-        8.0,
-        app.is_resizing(ResizeTarget::Inspector),
-        0.0,
-        0.0,
-        |point| Message::ResizeStart(ResizeTarget::Inspector, point.x),
-        p,
-    );
-    let overlay: Element<'a, Message> = container(handle)
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .align_x(Horizontal::Left)
-        .into();
-    stack![base, overlay]
-        .width(Length::Fixed(width))
         .height(Length::Fill)
         .into()
 }

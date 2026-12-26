@@ -67,14 +67,14 @@ pub fn view(app: &RelayApp) -> Element<'_, Message> {
 fn shell_layer<'a>(
     app: &'a RelayApp,
     layer: OverlayLayer,
-    view: &WorkspaceView<'_>,
+    view: &WorkspaceView<'a>,
     p: &Palette,
     main_slot: &mut Option<Element<'a, Message>>,
 ) -> Option<Element<'a, Message>> {
     match layer {
         OverlayLayer::Base => main_slot.take(),
         OverlayLayer::ResizeHandles => resize_handle_overlay(app, p),
-        OverlayLayer::TaskSheet => task_sheet_layer(app, p),
+        OverlayLayer::TaskSheet => task_sheet_layer(app, view, p),
         OverlayLayer::MobileNav => mobile_nav_layer(app, p),
         OverlayLayer::ContextMenu => super::context_menu::context_menu_layer(app, p),
         OverlayLayer::ListFormDialog => list_form_dialog_layer(app, p),

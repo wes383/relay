@@ -1,14 +1,11 @@
 use super::*;
 use crate::app::{Message, RelayApp, SettingsMenu};
 use crate::theme::{self, Palette};
-use crate::ui::controls::tooltip;
-use crate::ui::icons::{Icon, icon};
 use crate::ui::overlay::{
     AnchorAlign, SelectConfig, SelectEvents, SelectOption, SelectVariant, select,
 };
-use crate::ui::workspace::sidebar_style::mobile_action_button;
 use iced::alignment::Vertical;
-use iced::widget::{Row, column, container, row, space, text};
+use iced::widget::{Row, column, container, space, text};
 use iced::{Element, Length, Padding};
 
 pub(in crate::ui::workspace::settings) fn setting_row<'a>(
@@ -81,30 +78,11 @@ pub(in crate::ui::workspace::settings) fn mobile_header<'a>(
     m: &'static crate::strings::Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
-    let menu = tooltip(
-        mobile_action_button(
-            icon(Icon::Menu, 18.0, p.ink.c700),
-            36.0,
-            10.0,
-            p.ink.c700,
-            p.ink.c150,
-            p.ink.c200,
-            Message::MobileNavOpen,
-        ),
-        m.topbar.open_menu_aria,
-        iced::widget::tooltip::Position::Bottom,
-        p,
-    );
     let bar = container(
-        row![
-            menu,
-            text(m.settings.title)
-                .size(13.0)
-                .font(theme::font(iced::font::Weight::Medium))
-                .color(p.ink.c950)
-        ]
-        .spacing(4.0)
-        .align_y(Vertical::Center),
+        text(m.settings.title)
+            .size(13.0)
+            .font(theme::font(iced::font::Weight::Medium))
+            .color(p.ink.c950),
     )
     .width(Length::Fill)
     .height(Length::Fixed(MOBILE_HEADER_HEIGHT))
@@ -112,7 +90,7 @@ pub(in crate::ui::workspace::settings) fn mobile_header<'a>(
         top: 0.0,
         right: 8.0,
         bottom: 0.0,
-        left: 8.0,
+        left: 16.0,
     })
     .align_y(Vertical::Center);
     column![bar, divider(p)]

@@ -27,7 +27,7 @@ mod timeline_axis;
 mod timeline_header;
 mod unscheduled;
 
-pub(crate) use day_panel::calendar_day_panel;
+pub(crate) use day_panel::{calendar_day_panel, calendar_day_panel_content};
 
 pub(super) fn drag_preview_layer<'a>(
     app: &'a RelayApp,

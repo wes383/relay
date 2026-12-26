@@ -51,8 +51,15 @@ impl RelayApp {
 
     pub fn task_sheet_open(&self) -> bool {
         self.task_sheet_open
-            && self.selected_task().is_some()
             && !layout::inspector_docked(self.tier())
+            && (self.selected_task().is_some() || self.calendar_day.is_some())
+    }
+
+    /// True while the non-docked calendar day panel owns the side sheet.
+    pub fn calendar_day_sheet(&self) -> bool {
+        !layout::inspector_docked(self.tier())
+            && self.selected_task().is_none()
+            && self.calendar_day.is_some()
     }
 
     pub fn task_sheet_progress(&self) -> f32 {

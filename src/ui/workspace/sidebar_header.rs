@@ -179,9 +179,13 @@ fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Mes
             .font(theme::font(Weight::Medium))
             .color(p.ink.c700),
     )
-    .width(Length::Fixed(22.0))
     .height(Length::Fixed(18.0))
-    .padding(Padding::ZERO)
+    .padding(Padding {
+        top: 0.0,
+        bottom: 0.0,
+        left: 9.0,
+        right: 9.0,
+    })
     .align_x(Horizontal::Center)
     .align_y(Vertical::Center)
     .style(move |_| container::Style {
