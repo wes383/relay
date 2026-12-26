@@ -5,7 +5,7 @@ use crate::logic::overlay::OverlayLayer;
 #[test]
 fn overlay_stack_has_unique_layers_in_expected_order() {
     let stack = OverlayLayer::BOTTOM_TO_TOP;
-    assert_eq!(stack.len(), 25);
+    assert_eq!(stack.len(), 26);
     let unique: HashSet<_> = stack.iter().copied().collect();
     assert_eq!(unique.len(), stack.len());
 
@@ -25,6 +25,7 @@ fn overlay_stack_has_unique_layers_in_expected_order() {
                     | OverlayLayer::TaskFormDialog
                     | OverlayLayer::DeleteTaskDialog
                     | OverlayLayer::CommandPalette
+                    | OverlayLayer::QuickAdd
                     | OverlayLayer::CloseFailedDialog
                     | OverlayLayer::BoardDragPreview
                     | OverlayLayer::CalendarDragPreview
@@ -45,6 +46,7 @@ fn overlay_stack_has_unique_layers_in_expected_order() {
             OverlayLayer::TaskFormDialog,
             OverlayLayer::DeleteTaskDialog,
             OverlayLayer::CommandPalette,
+            OverlayLayer::QuickAdd,
             OverlayLayer::CloseFailedDialog,
             OverlayLayer::BoardDragPreview,
             OverlayLayer::CalendarDragPreview,
@@ -57,12 +59,13 @@ fn overlay_stack_has_unique_layers_in_expected_order() {
 fn escape_order_is_top_down_reverse_of_dismissable_stack() {
     use OverlayLayer as L;
     let escape = OverlayLayer::escape_order();
-    assert_eq!(escape.len(), 20);
+    assert_eq!(escape.len(), 21);
     assert_eq!(
         escape,
         vec![
             L::CloseFailedDialog,
             L::ActiveDrag,
+            L::QuickAdd,
             L::CommandPalette,
             L::DeleteTaskDialog,
             L::TaskFormDialog,

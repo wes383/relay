@@ -27,6 +27,7 @@ mod message;
 mod mobile_nav;
 mod overlay;
 mod persistence;
+mod quick_add;
 mod recovery;
 mod resize;
 pub mod screenshot;
@@ -79,6 +80,7 @@ use self::keyboard::MenuNavState;
 pub use self::keyboard::SidebarFocusTarget;
 pub use self::menu_scope::MenuScope;
 pub use self::message::Message;
+pub use self::quick_add::{QUICK_ADD_INPUT_ID, QuickAddState, quick_add_input_id};
 pub use self::recovery::RecoveryState;
 pub use self::settings::SettingsMenu;
 pub use self::sidebar::{LIST_NAME_INPUT_ID, ListDialogMode, ListDialogState};
@@ -143,6 +145,7 @@ pub struct RelayApp {
     task_dialog: Option<TaskDialogState>,
     pending_delete_task: Option<String>,
     command_palette: Option<CommandPaletteState>,
+    quick_add: Option<QuickAddState>,
     context_menu: Option<ContextMenuState>,
     toasts: ToastQueue,
     pub(crate) boot_config: BootConfig,

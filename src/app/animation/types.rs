@@ -10,6 +10,7 @@ pub enum OverlayKind {
     TaskDialog,
     DeleteTaskDialog,
     CommandPalette,
+    QuickAdd,
     ContextMenu,
     /// Group-fade progress shared by anchored menus, selects, popovers, and
     /// date pickers (their slide/visibility stays widget-owned).
@@ -25,8 +26,9 @@ impl OverlayKind {
             Self::TaskDialog => 2,
             Self::DeleteTaskDialog => 3,
             Self::CommandPalette => 4,
-            Self::ContextMenu => 5,
-            Self::AnchoredMenu => 6,
+            Self::QuickAdd => 5,
+            Self::ContextMenu => 6,
+            Self::AnchoredMenu => 7,
         }
     }
 
@@ -35,12 +37,13 @@ impl OverlayKind {
     }
 }
 
-pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 7] = [
+pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 8] = [
     OverlayKind::ListDialog,
     OverlayKind::DeleteListDialog,
     OverlayKind::TaskDialog,
     OverlayKind::DeleteTaskDialog,
     OverlayKind::CommandPalette,
+    OverlayKind::QuickAdd,
     OverlayKind::ContextMenu,
     OverlayKind::AnchoredMenu,
 ];
@@ -104,7 +107,7 @@ pub(in crate::app) struct AnimationInputs<'a> {
     pub previous_task: Option<&'a str>,
     pub calendar_day: Option<&'a str>,
     pub was_sheet_open: bool,
-    pub overlays: [(OverlayKind, bool); 7],
+    pub overlays: [(OverlayKind, bool); 8],
 }
 
 impl Transition {

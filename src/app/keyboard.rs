@@ -156,6 +156,16 @@ impl RelayApp {
         {
             return self.start_new_task();
         }
+        // 'q' opens the Todoist-style quick-add bar outside modals and menus.
+        if typed.eq_ignore_ascii_case(&'q')
+            && self.quick_add.is_none()
+            && !self.modal_open()
+            && self.command_palette.is_none()
+            && self.context_menu.is_none()
+            && self.active_menu_scope().is_none()
+        {
+            return self.open_quick_add();
+        }
         Task::none()
     }
 

@@ -68,6 +68,14 @@ impl RelayApp {
                 }
             }
             OverlayLayer::ActiveDrag => self.cancel_active_drag(),
+            OverlayLayer::QuickAdd => {
+                if self.quick_add.is_some() {
+                    self.close_quick_add();
+                    true
+                } else {
+                    false
+                }
+            }
             OverlayLayer::CommandPalette => {
                 if self.command_palette.is_some() {
                     self.close_command_palette();

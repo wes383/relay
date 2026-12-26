@@ -46,6 +46,7 @@ impl RelayApp {
                         self.pending_delete_task.is_some(),
                     ),
                     (OverlayKind::CommandPalette, self.command_palette.is_some()),
+                    (OverlayKind::QuickAdd, self.quick_add.is_some()),
                     (OverlayKind::ContextMenu, self.context_menu.is_some()),
                     (OverlayKind::AnchoredMenu, anchored_open),
                 ],
@@ -133,6 +134,7 @@ impl RelayApp {
             OverlayKind::ListDialog => self.list_dialog = None,
             OverlayKind::TaskDialog => self.task_dialog = None,
             OverlayKind::CommandPalette => self.command_palette = None,
+            OverlayKind::QuickAdd => self.quick_add = None,
             OverlayKind::ContextMenu => self.context_menu = None,
             // Anchored menus are dismissed by clearing their own open flag.
             OverlayKind::AnchoredMenu => {}

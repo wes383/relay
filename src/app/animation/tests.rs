@@ -27,13 +27,14 @@ fn overlay_transition_opens_and_closes_with_distinct_durations() {
     assert!(!transition.is_animating());
 }
 
-fn closed_overlays() -> [(OverlayKind, bool); 7] {
+fn closed_overlays() -> [(OverlayKind, bool); 8] {
     [
         (OverlayKind::ListDialog, false),
         (OverlayKind::DeleteListDialog, false),
         (OverlayKind::TaskDialog, false),
         (OverlayKind::DeleteTaskDialog, false),
         (OverlayKind::CommandPalette, false),
+        (OverlayKind::QuickAdd, false),
         (OverlayKind::ContextMenu, false),
         (OverlayKind::AnchoredMenu, false),
     ]
@@ -149,8 +150,8 @@ fn menu_overlays_use_menu_durations() {
     let start = Instant::now();
     let mut state = AnimationState::new(true, true);
     let mut overlays = closed_overlays();
-    overlays[5] = (OverlayKind::ContextMenu, true);
-    overlays[6] = (OverlayKind::AnchoredMenu, true);
+    overlays[6] = (OverlayKind::ContextMenu, true);
+    overlays[7] = (OverlayKind::AnchoredMenu, true);
     let inputs = |overlays| AnimationInputs {
         mobile_open: false,
         task_open: false,

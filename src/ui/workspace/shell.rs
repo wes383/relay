@@ -82,6 +82,7 @@ fn shell_layer<'a>(
         OverlayLayer::TaskFormDialog => task_form_dialog_layer(app, p),
         OverlayLayer::DeleteTaskDialog => delete_task_dialog_layer(app, p),
         OverlayLayer::CommandPalette => super::command_palette::command_palette_layer(app, p),
+        OverlayLayer::QuickAdd => super::quick_add::quick_add_layer(app, p),
         OverlayLayer::CloseFailedDialog => super::storage_status::close_failed_layer(app, p),
         OverlayLayer::BoardDragPreview => super::board::drag_preview_layer(app, view, p),
         OverlayLayer::CalendarDragPreview => super::calendar::drag_preview_layer(app, view, p),

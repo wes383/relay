@@ -109,6 +109,7 @@ impl RelayApp {
             || self.list_dialog.is_some()
             || self.pending_delete_list.is_some()
             || self.command_palette.is_some()
+            || self.quick_add.is_some()
             || self.context_menu.is_some()
         {
             return Task::none();

@@ -7,6 +7,7 @@ use iced::{Rectangle, Task};
 
 use super::animation::OverlayKind;
 use super::command_palette::command_palette_input_id;
+use super::quick_add::quick_add_input_id;
 use super::sidebar::list_name_input_id;
 use super::task_dialog::{task_dialog_description_id, task_dialog_title_id};
 use super::{Message, RelayApp};
@@ -47,6 +48,9 @@ impl RelayApp {
         }
         if self.palette_keys_active() {
             return Some(vec![command_palette_input_id()]);
+        }
+        if self.quick_add.is_some() && !self.animations.overlay_closing(OverlayKind::QuickAdd) {
+            return Some(vec![quick_add_input_id()]);
         }
         if self.task_dialog.is_some() && !self.animations.overlay_closing(OverlayKind::TaskDialog) {
             return Some(vec![task_dialog_title_id(), task_dialog_description_id()]);

@@ -153,6 +153,7 @@ impl RelayApp {
             task_dialog: None,
             pending_delete_task: None,
             command_palette: None,
+            quick_add: None,
             context_menu: None,
             toasts: Default::default(),
             boot_config: config,

@@ -47,6 +47,10 @@ impl RelayApp {
         self.animations.overlay_motion(OverlayKind::CommandPalette)
     }
 
+    pub fn quick_add_motion(&self) -> OverlayMotion {
+        self.animations.overlay_motion(OverlayKind::QuickAdd)
+    }
+
     pub fn context_menu_motion(&self) -> OverlayMotion {
         self.animations.overlay_motion(OverlayKind::ContextMenu)
     }
@@ -69,6 +73,10 @@ impl RelayApp {
 
     pub fn command_palette(&self) -> Option<&crate::app::CommandPaletteState> {
         self.command_palette.as_ref()
+    }
+
+    pub fn quick_add(&self) -> Option<&crate::app::QuickAddState> {
+        self.quick_add.as_ref()
     }
 
     pub fn context_menu(&self) -> Option<&crate::app::ContextMenuState> {

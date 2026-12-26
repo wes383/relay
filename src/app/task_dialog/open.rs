@@ -23,6 +23,7 @@ impl RelayApp {
                 self.pending_delete_task.is_some(),
             )
             || open(OverlayKind::CommandPalette, self.command_palette.is_some())
+            || open(OverlayKind::QuickAdd, self.quick_add.is_some())
     }
 
     pub(in crate::app) fn modal_open(&self) -> bool {

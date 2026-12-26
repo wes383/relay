@@ -11,6 +11,7 @@ mod keyboard_menu;
 mod navigation_lists;
 mod palette;
 mod persistence;
+mod quick_add;
 mod settings_mobile;
 mod shell_chrome;
 mod task_dialog;
@@ -61,6 +62,9 @@ impl RelayApp {
         }
         if palette::handles(&message) {
             return self.palette_message(message);
+        }
+        if quick_add::handles(&message) {
+            return self.quick_add_message(message);
         }
         if settings_mobile::handles(&message) {
             return self.settings_mobile_message(message);

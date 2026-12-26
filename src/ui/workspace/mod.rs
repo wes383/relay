@@ -15,6 +15,7 @@ mod list_actions;
 mod list_dialogs;
 mod mobile_nav;
 mod mobile_topbar;
+mod quick_add;
 mod settings;
 mod shell;
 mod sidebar;

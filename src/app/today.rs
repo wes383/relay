@@ -39,6 +39,7 @@ impl RelayApp {
         if self.boot_config.fixed_today.is_none() {
             self.today = today_key();
         }
+        self.refresh_quick_add_parse();
         self.midnight_delay = Duration::from_millis(milliseconds_until_next_midnight(
             self.boot_config.clock.now_millis(),
         ));
