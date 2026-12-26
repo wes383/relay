@@ -53,6 +53,7 @@ impl RelayApp {
         self.toolbar_menu = None;
         self.settings_open = false;
         self.settings_menu = None;
+        self.close_context_menu();
         let keep_open = self.inspector_open();
         self.active_nav = destination.nav;
         self.active_list_id = destination.list_id;
@@ -80,6 +81,9 @@ impl RelayApp {
     }
 
     fn history_navigation_blocked(&self) -> bool {
+        // Transient menus and popovers intentionally do not block history:
+        // flipping the title-bar buttons into their disabled style whenever a
+        // context menu opened/closed made the left icons visibly flash.
         !self.bootstrapped
             || self.recovery.is_some()
             || self.close_flush_failed.is_some()
@@ -90,9 +94,6 @@ impl RelayApp {
             || self.pending_delete_list.is_some()
             || self.command_palette.is_some()
             || self.quick_add.is_some()
-            || self.context_menu.is_some()
-            || self.inspector.popover.is_some()
-            || self.active_menu_scope().is_some()
     }
 
     pub fn can_navigate_back(&self) -> bool {

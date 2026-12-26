@@ -191,6 +191,30 @@ fn history_shortcuts_are_blocked_while_overlay_is_open() {
 }
 
 #[test]
+fn context_menu_keeps_history_controls_enabled_and_navigating_dismisses_it() {
+    let mut app = test_app();
+    send(&mut app, Message::SelectNav(NavId::Today));
+    let task_id = app.data.tasks.first().expect("seed task").id.clone();
+    send(
+        &mut app,
+        Message::ContextMenuOpenTask {
+            task_id,
+            position: iced::Point::new(10.0, 10.0),
+        },
+    );
+    assert!(app.context_menu.is_some());
+    assert!(app.can_navigate_back());
+
+    send(&mut app, Message::NavigateBack);
+    assert_eq!(app.active_nav(), NavId::MyTasks);
+    for _ in 0..20 {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        send(&mut app, Message::FrameTick);
+    }
+    assert!(app.context_menu.is_none());
+}
+
+#[test]
 fn deleting_a_list_prunes_history_and_current_list_falls_back_to_all() {
     let mut app = test_app();
     send(&mut app, Message::SelectList("life".to_owned()));
