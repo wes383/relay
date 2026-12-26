@@ -10,7 +10,6 @@ use iced::{Border, Element, Length, Padding, Vector};
 
 use super::sidebar_style::icon_button;
 use crate::app::{Message, RelayApp};
-use crate::logic::animation::ChevronRotation;
 use crate::logic::sidebar as sidebar_data;
 use crate::logic::workspace_data::ListMeta;
 use crate::strings::Messages;
@@ -29,13 +28,7 @@ pub(super) fn lists_header<'a>(
 ) -> Element<'a, Message> {
     let palette = *p;
     let open = !app.lists_collapsed();
-    let chevron = rotating_chevron(
-        12.0,
-        palette.ink.c700,
-        1.9,
-        open,
-        ChevronRotation::Disclosure,
-    );
+    let chevron = rotating_chevron(12.0, palette.ink.c700, 1.9, open);
     let label = iced_button(
         row![
             text(m.sidebar.lists)

@@ -6,9 +6,7 @@ use iced::widget::{button as iced_button, container, row, text};
 use iced::{Background, Border, Element, Length, Padding};
 
 use crate::app::{Message, ToolbarMenu};
-use crate::logic::animation::ChevronRotation;
 use crate::theme::{self, Palette};
-use crate::ui::controls::rotating_chevron;
 use crate::ui::icons::{Icon, icon};
 
 pub(super) fn trigger_button<'a>(
@@ -16,7 +14,6 @@ pub(super) fn trigger_button<'a>(
     menu: ToolbarMenu,
     label: String,
     wide: bool,
-    open: bool,
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
@@ -30,13 +27,7 @@ pub(super) fn trigger_button<'a>(
                 .wrapping(iced::widget::text::Wrapping::None)
                 .into(),
         );
-        parts.push(rotating_chevron(
-            12.0,
-            palette.ink.c500,
-            2.0,
-            open,
-            ChevronRotation::Dropdown,
-        ));
+        parts.push(icon(Icon::ChevronDown, 12.0, palette.ink.c500));
     }
     let content = row(parts).spacing(6.0).align_y(Vertical::Center);
     iced_button(container(content).center_y(Length::Fill))

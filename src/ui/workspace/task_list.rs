@@ -8,7 +8,6 @@ use iced::{Background, Border, Element, Length, Padding};
 use super::list_actions::{completed_empty_state, empty_state, new_task_row};
 use super::task_row::task_row;
 use crate::app::{Message, RelayApp};
-use crate::logic::animation::ChevronRotation;
 use crate::logic::layout;
 use crate::logic::workspace_view::{TaskGroupView, WorkspaceView};
 use crate::strings::Messages;
@@ -189,13 +188,7 @@ fn group_header<'a>(
 
 fn group_toggle_button<'a>(group_id: &str, collapsed: bool, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
-    let glyph = rotating_chevron(
-        15.0,
-        palette.ink.c700,
-        2.0,
-        !collapsed,
-        ChevronRotation::Disclosure,
-    );
+    let glyph = rotating_chevron(15.0, palette.ink.c700, 2.0, !collapsed);
     iced_button(container(glyph).center(Length::Fill))
         .width(Length::Fixed(24.0))
         .height(Length::Fixed(24.0))

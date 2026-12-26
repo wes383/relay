@@ -137,7 +137,6 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
         selected_label.is_some(),
         trigger_width,
         variant,
-        open,
         on_open,
         p,
     );

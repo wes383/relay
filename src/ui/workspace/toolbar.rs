@@ -193,7 +193,6 @@ fn right_controls<'a>(
             ToolbarMenu::Group,
             group_label.to_owned(),
             show_labels,
-            app.toolbar_menu() == Some(ToolbarMenu::Group),
             p,
         );
         controls.push(dropdown_menu_with_width(
@@ -214,7 +213,6 @@ fn right_controls<'a>(
             ToolbarMenu::Sort,
             labels.sort.clone(),
             show_labels,
-            app.toolbar_menu() == Some(ToolbarMenu::Sort),
             p,
         );
         controls.push(dropdown_menu_with_width(

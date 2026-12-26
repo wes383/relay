@@ -9,7 +9,7 @@ use iced::advanced::mouse;
 use iced::widget::canvas;
 use iced::{Color, Element, Event, Length, Point, Rectangle, Renderer, Theme, Vector};
 
-use crate::logic::animation::{CHEVRON_DURATION, ChevronRotation, Curve, MotionValue};
+use crate::logic::animation::{CHEVRON_DURATION, Curve, MotionValue, disclosure_angle};
 
 struct ChevronMotion {
     value: MotionValue,
@@ -30,7 +30,6 @@ struct ChevronProgram {
     color: Color,
     stroke_width: f32,
     open: bool,
-    rotation: ChevronRotation,
 }
 
 impl<Message> canvas::Program<Message> for ChevronProgram {
@@ -78,7 +77,7 @@ impl<Message> canvas::Program<Message> for ChevronProgram {
         } else {
             0.0
         };
-        let angle = self.rotation.angle(open_progress);
+        let angle = disclosure_angle(open_progress);
 
         let unit = self.size / 24.0;
         // Lucide chevron-down path `m6 9 6 6 6-6` shifted to center (12, 12).
@@ -110,14 +109,12 @@ pub(crate) fn rotating_chevron<'a, Message: 'a>(
     color: Color,
     stroke_width: f32,
     open: bool,
-    rotation: ChevronRotation,
 ) -> Element<'a, Message> {
     canvas::Canvas::new(ChevronProgram {
         size,
         color,
         stroke_width,
         open,
-        rotation,
     })
     .width(Length::Fixed(size))
     .height(Length::Fixed(size))

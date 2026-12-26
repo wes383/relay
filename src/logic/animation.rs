@@ -4,7 +4,7 @@ use std::time::Duration;
 
 mod chevron;
 mod motion;
-pub use self::chevron::{CHEVRON_DURATION, ChevronRotation};
+pub use self::chevron::{CHEVRON_DURATION, disclosure_angle};
 pub use self::motion::MotionValue;
 
 /// Shortened from Web's 190 ms FLIP so desktop motion stays responsive.
