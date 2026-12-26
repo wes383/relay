@@ -4,6 +4,14 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 27 — slightly smaller icon chevrons & fresh notification icon (owner review)
+
+- [x] Owner request (2026-12-26): shrink the two `>` marks in the app icon a little, and fix reminder notifications still showing the old check-mark icon.
+- [x] Icon geometry (`scripts/generate_icon.py`): both chevrons scaled down ~6% and inset slightly within the same tile (x 0.2275..0.7725, y 0.270..0.730, stroke half-width 0.060 vs 0.062), keeping identical geometry/weight and colors (`#ffffff` leading, `#a1a1aa` trailing on the `#18181b` rounded square). Regenerated `assets/icon.ico` (16/32/48/64/128/256 entries) and `assets/icon_64.rgba`.
+- [x] Notification icon delivery (`src/notifications.rs`): `ensure_notification_icon` previously returned an existing `notification-icon.png` untouched, so an old icon persisted beside `state.json`. It now encodes the embedded `theme::ICON_PIXELS_RGBA` PNG, names it `notification-icon-<fingerprint>.png` (16-hex FNV-1a of the PNG bytes), rewrites it when on-disk bytes differ, and removes stale `notification-icon*.png` files (including the legacy `notification-icon.png`). The content-addressed path busts Windows toast image caching and updates the AUMID `IconUri` on the next toast; the unit test covers legacy cleanup, PNG payload, stable reuse, and corrupted-file repair.
+- [x] Verification: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`, `cargo test --all-targets` (516 lib + integration) and `cargo test --features gallery --all-targets` (517 lib + integration), `python -B scripts/check_file_lines.py` (417 files, max 298 lines), script unittest discovery (26 tests) all pass; `cargo build --release` succeeded and release screenshots compare identical against `docs/baseline/iced/` (all 8 scenes).
+- [ ] Owner manual acceptance pending: confirm the `>>` marks read slightly smaller on the taskbar/Alt+Tab, and after restarting the new build trigger a reminder toast to confirm it now shows the new `>>` icon.
+
 ### Hardening slice 26 — quick-add closes after submit & dialog subtitles removed (owner-requested)
 
 - [x] Owner request (2026-12-26): after clicking create or pressing Enter to add a task in the quick-add overlay it stayed open for another entry; it should close right after the task is added. Also remove the descriptions shown under the titles of the New task, Edit task, New list, and Edit list dialogs.

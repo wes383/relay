@@ -62,28 +62,69 @@ fn push_activation(task_id: String) {
     }
 }
 
-/// Writes a notification icon PNG beside the state file (best effort) so the
-/// Windows toast can show the app icon via the AUMID `IconUri` registry value.
+/// Writes a content-addressed notification icon PNG beside the state file
+/// (best effort) so the Windows toast can show the current app icon via the
+/// AUMID `IconUri` registry value. The filename includes a fingerprint of the
+/// PNG bytes so a redesigned icon is never masked by Windows' image cache or
+/// by a stale `notification-icon.png` written by an older build.
 pub fn ensure_notification_icon(storage_path: Option<&Path>) -> Option<PathBuf> {
     let dir = storage_path?.parent()?;
-    let path = dir.join("notification-icon.png");
-    if path.exists() {
-        return Some(path);
-    }
     std::fs::create_dir_all(dir).ok()?;
-    let file = std::fs::File::create(&path).ok()?;
-    let mut encoder = png::Encoder::new(
-        std::io::BufWriter::new(file),
-        crate::theme::ICON_PIXELS,
-        crate::theme::ICON_PIXELS,
-    );
-    encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
-    let mut writer = encoder.write_header().ok()?;
-    writer
-        .write_image_data(crate::theme::ICON_PIXELS_RGBA)
-        .ok()?;
+    let png = notification_icon_png()?;
+    let path = dir.join(format!(
+        "notification-icon-{:016x}.png",
+        icon_fingerprint(&png)
+    ));
+    if std::fs::read(&path).ok().as_deref() != Some(png.as_slice()) {
+        std::fs::write(&path, &png).ok()?;
+    }
+    remove_stale_notification_icons(dir, &path);
     Some(path)
+}
+
+fn notification_icon_png() -> Option<Vec<u8>> {
+    let mut bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(
+            &mut bytes,
+            crate::theme::ICON_PIXELS,
+            crate::theme::ICON_PIXELS,
+        );
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().ok()?;
+        writer
+            .write_image_data(crate::theme::ICON_PIXELS_RGBA)
+            .ok()?;
+    }
+    Some(bytes)
+}
+
+fn icon_fingerprint(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    for &byte in bytes {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
+fn remove_stale_notification_icons(dir: &Path, keep: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path == keep {
+            continue;
+        }
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        if name.starts_with("notification-icon") && name.ends_with(".png") {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 /// Shows a reminder toast on a background thread; failures are ignored because
@@ -196,10 +237,22 @@ mod tests {
     fn notification_icon_is_written_as_png_next_to_state_file() {
         let dir = tempfile::tempdir().expect("tempdir");
         let state_path = dir.path().join("Relay").join("state.json");
+        let legacy = dir.path().join("Relay").join("notification-icon.png");
+        std::fs::create_dir_all(legacy.parent().unwrap()).expect("create dir");
+        std::fs::write(&legacy, b"old icon").expect("write legacy icon");
+
         let icon = ensure_notification_icon(Some(&state_path)).expect("icon path");
-        assert_eq!(icon.file_name().unwrap(), "notification-icon.png");
+        let name = icon.file_name().unwrap().to_str().unwrap();
+        assert!(name.starts_with("notification-icon-"));
+        assert!(name.ends_with(".png"));
+        assert!(!legacy.exists(), "stale legacy icon is cleaned up");
         let bytes = std::fs::read(&icon).expect("icon readable");
         assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+
+        std::fs::write(&icon, b"stale").expect("corrupt cached icon");
+        let repaired = ensure_notification_icon(Some(&state_path)).expect("icon path");
+        assert_eq!(repaired, icon, "same content keeps the same fingerprint");
+        assert_eq!(std::fs::read(&repaired).unwrap(), bytes);
         assert!(ensure_notification_icon(None).is_none());
     }
 }

@@ -27,10 +27,10 @@ RADIUS_RATIO = 0.22
 # Chevron polylines in inner-square [0, 1] coordinates. The pair is centered
 # horizontally and vertically; both share the same size and stroke weight.
 CHEVRONS = (
-    ((0.2125, 0.255), (0.4475, 0.500), (0.2125, 0.745)),
-    ((0.5525, 0.255), (0.7875, 0.500), (0.5525, 0.745)),
+    ((0.2275, 0.270), (0.4475, 0.500), (0.2275, 0.730)),
+    ((0.5525, 0.270), (0.7725, 0.500), (0.5525, 0.730)),
 )
-CHEVRON_HALF_WIDTH = 0.062
+CHEVRON_HALF_WIDTH = 0.060
 SS = 4  # supersampling factor per axis
 
 
