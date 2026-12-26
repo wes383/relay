@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::strings::SettingsMessages;
-use crate::ui::controls::{ButtonSize, ButtonVariant, button, checkbox_only};
+use crate::ui::controls::{ButtonSize, ButtonVariant, button, switch};
 
 pub(in crate::ui::workspace::settings) fn system_rows<'a>(
     app: &'a RelayApp,
@@ -10,13 +10,13 @@ pub(in crate::ui::workspace::settings) fn system_rows<'a>(
     row_padding_x: f32,
     p: &Palette,
 ) -> Vec<Element<'a, Message>> {
-    let close_to_tray = checkbox_only(
+    let close_to_tray = switch(
         app.settings.close_to_tray,
         Message::SettingsSetCloseToTray,
         p,
     );
-    let autostart = checkbox_only(app.autostart_enabled(), Message::SettingsSetAutostart, p);
-    let quick_capture = checkbox_only(
+    let autostart = switch(app.autostart_enabled(), Message::SettingsSetAutostart, p);
+    let quick_capture = switch(
         app.settings.global_quick_capture,
         Message::SettingsSetGlobalQuickCapture,
         p,

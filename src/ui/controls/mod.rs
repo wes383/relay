@@ -22,6 +22,7 @@ mod reveal_height;
 mod reveal_width;
 mod right_click_area;
 mod rounded_border;
+mod switch;
 mod tooltip;
 mod translate;
 
@@ -51,5 +52,6 @@ pub(crate) use style::{
     PAGE_SCROLLBAR_GUTTER, menu_scrollbar, page_scrollbar, scrollable_style,
     scrollable_style_with_visibility, scrollbar,
 };
+pub use switch::switch;
 pub use tooltip::{tooltip, tooltip_with_shortcut};
 pub(crate) use translate::translate;

@@ -7,6 +7,8 @@ mod motion;
 pub use self::chevron::{CHEVRON_DURATION, disclosure_angle};
 pub use self::motion::MotionValue;
 
+/// Toggle switch thumb slide duration.
+pub const SWITCH_DURATION: Duration = Duration::from_millis(150);
 /// Shortened from Web's 190 ms FLIP so desktop motion stays responsive.
 pub const LIST_FLIP_DURATION: Duration = Duration::from_millis(110);
 /// During sidebar lists expand; collapse uses the shorter close duration.
