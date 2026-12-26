@@ -111,3 +111,19 @@ fn list_menu_matches_two_items_and_sidebar_width() {
     assert_eq!(LIST_MENU_WIDTH, 156.0);
     assert_eq!(MOVE_SUBMENU_OFFSET, PRIORITY_SUBMENU_OFFSET + 30.0);
 }
+
+#[test]
+fn submenu_keys_map_to_their_trigger_offsets() {
+    use crate::logic::context_menu::{
+        LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, submenu_offset_for_key,
+    };
+    assert_eq!(
+        submenu_offset_for_key(PRIORITY_SUBMENU_KEY),
+        PRIORITY_SUBMENU_OFFSET
+    );
+    assert_eq!(
+        submenu_offset_for_key(LIST_SUBMENU_KEY),
+        MOVE_SUBMENU_OFFSET
+    );
+    assert_ne!(PRIORITY_SUBMENU_KEY, LIST_SUBMENU_KEY);
+}

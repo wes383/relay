@@ -3,6 +3,10 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// Modal-like overlays whose enter/exit transitions are driven by app state.
+///
+/// Menus, selects, popovers, date pickers, and context menus own their motion
+/// in widget state driven by `RedrawRequested` timestamps, so they are absent
+/// here and never hold the app-level `FrameTick` loop open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum OverlayKind {
     ListDialog,
@@ -11,10 +15,6 @@ pub enum OverlayKind {
     DeleteTaskDialog,
     CommandPalette,
     QuickAdd,
-    ContextMenu,
-    /// Group-fade progress shared by anchored menus, selects, popovers, and
-    /// date pickers (their slide/visibility stays widget-owned).
-    AnchoredMenu,
 }
 
 impl OverlayKind {
@@ -27,32 +27,20 @@ impl OverlayKind {
             Self::DeleteTaskDialog => 3,
             Self::CommandPalette => 4,
             Self::QuickAdd => 5,
-            Self::ContextMenu => 6,
-            Self::AnchoredMenu => 7,
         }
-    }
-
-    pub(in crate::app::animation) const fn is_menu(self) -> bool {
-        matches!(self, Self::ContextMenu | Self::AnchoredMenu)
     }
 }
 
-pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 8] = [
+pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 6] = [
     OverlayKind::ListDialog,
     OverlayKind::DeleteListDialog,
     OverlayKind::TaskDialog,
     OverlayKind::DeleteTaskDialog,
     OverlayKind::CommandPalette,
     OverlayKind::QuickAdd,
-    OverlayKind::ContextMenu,
-    OverlayKind::AnchoredMenu,
 ];
 
 pub(in crate::app::animation) const OVERLAY_COUNT: usize = OVERLAY_KINDS.len();
-
-/// Keep frame ticks alive slightly longer than the longest menu transition
-/// (140 ms) so widget-owned anchored motion finishes smoothly.
-pub(in crate::app::animation) const ANCHORED_MOTION_TAIL: Duration = Duration::from_millis(200);
 
 /// Current motion state exposed to overlay layers while rendering.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -92,8 +80,7 @@ pub(in crate::app) struct AnimationState {
     pub(super) task_sheet_task_id: Option<String>,
     pub(super) overlays: [Transition; OVERLAY_COUNT],
     pub(super) closing_overlays: [bool; OVERLAY_COUNT],
-    pub(super) anchored_signature: Option<u64>,
-    pub(super) anchored_watch_until: Instant,
+    pub(super) context_menu_close_deadline: Option<Instant>,
     pub(super) last_update: Instant,
 }
 
@@ -107,7 +94,7 @@ pub(in crate::app) struct AnimationInputs<'a> {
     pub previous_task: Option<&'a str>,
     pub calendar_day: Option<&'a str>,
     pub was_sheet_open: bool,
-    pub overlays: [(OverlayKind, bool); 8],
+    pub overlays: [(OverlayKind, bool); OVERLAY_COUNT],
 }
 
 impl Transition {

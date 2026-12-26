@@ -37,6 +37,7 @@ pub enum MenuItemVariant {
     Destructive,
 }
 
+#[derive(Clone)]
 pub struct MenuItem<'a, Message> {
     pub label: &'a str,
     pub icon: Option<Icon>,
@@ -93,6 +94,7 @@ impl<'a, Message> MenuItem<'a, Message> {
     }
 }
 
+#[derive(Clone)]
 pub enum MenuEntry<'a, Message> {
     Item(MenuItem<'a, Message>),
     Separator,
@@ -162,45 +164,47 @@ pub fn dropdown_menu_with_width<'a, Message: Clone + 'a>(
     width: f32,
     p: &Palette,
 ) -> Element<'a, Message> {
-    let palette = *p;
-    let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(entries.len());
-    for entry in entries {
-        match entry {
-            MenuEntry::Item(item) => rows.push(item_row(item, p)),
-            MenuEntry::Label(label) => {
-                rows.push(
-                    container(
-                        text(label)
-                            .size(FONT_XS)
-                            .font(theme::font(Weight::Medium))
-                            .color(p.muted_foreground),
-                    )
-                    .padding(Padding {
-                        top: 4.0,
-                        bottom: 4.0,
-                        left: SPACE_1_5,
-                        right: SPACE_1_5,
-                    })
-                    .width(Length::Fill)
-                    .into(),
-                );
-            }
-            MenuEntry::Separator => {
-                let line = container(space())
-                    .width(Length::Fill)
-                    .height(Length::Fixed(1.0))
-                    .style(divider_style(palette));
-                rows.push(
-                    container(line)
-                        .padding(Padding::from([4, 0]))
+    let base_palette = *p;
+    let popup_builder = move |popup_p: &Palette| {
+        let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(entries.len());
+        for entry in entries.iter() {
+            match entry {
+                MenuEntry::Item(item) => rows.push(item_row(item.clone(), popup_p)),
+                MenuEntry::Label(label) => {
+                    rows.push(
+                        container(
+                            text(*label)
+                                .size(FONT_XS)
+                                .font(theme::font(Weight::Medium))
+                                .color(popup_p.muted_foreground),
+                        )
+                        .padding(Padding {
+                            top: 4.0,
+                            bottom: 4.0,
+                            left: SPACE_1_5,
+                            right: SPACE_1_5,
+                        })
                         .width(Length::Fill)
                         .into(),
-                );
+                    );
+                }
+                MenuEntry::Separator => {
+                    let line = container(space())
+                        .width(Length::Fill)
+                        .height(Length::Fixed(1.0))
+                        .style(divider_style(*popup_p));
+                    rows.push(
+                        container(line)
+                            .padding(Padding::from([4, 0]))
+                            .width(Length::Fill)
+                            .into(),
+                    );
+                }
             }
         }
-    }
-    let popup = menu_panel_with_width(rows, width, p);
-    Anchored::new(trigger, popup, open, Some(on_dismiss))
+        menu_panel_with_width(rows, width, popup_p)
+    };
+    Anchored::new(trigger, base_palette, popup_builder, open, Some(on_dismiss))
         .align(align)
         .gap(4.0)
         .into()

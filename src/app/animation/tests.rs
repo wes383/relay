@@ -1,6 +1,6 @@
 use super::*;
 use crate::logic::animation::{
-    Curve, MENU_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION,
+    Curve, MENU_CLOSE_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION,
     PANEL_DURATION,
 };
 use std::time::{Duration, Instant};
@@ -27,7 +27,7 @@ fn overlay_transition_opens_and_closes_with_distinct_durations() {
     assert!(!transition.is_animating());
 }
 
-fn closed_overlays() -> [(OverlayKind, bool); 8] {
+fn closed_overlays() -> [(OverlayKind, bool); 6] {
     [
         (OverlayKind::ListDialog, false),
         (OverlayKind::DeleteListDialog, false),
@@ -35,8 +35,6 @@ fn closed_overlays() -> [(OverlayKind, bool); 8] {
         (OverlayKind::DeleteTaskDialog, false),
         (OverlayKind::CommandPalette, false),
         (OverlayKind::QuickAdd, false),
-        (OverlayKind::ContextMenu, false),
-        (OverlayKind::AnchoredMenu, false),
     ]
 }
 
@@ -146,40 +144,27 @@ fn inspector_snapshot_stays_while_closing_and_clears_when_settled() {
 }
 
 #[test]
-fn menu_overlays_use_menu_durations() {
+fn context_menu_close_deadline_only_expires_while_still_closing() {
     let start = Instant::now();
     let mut state = AnimationState::new(true, true);
-    let mut overlays = closed_overlays();
-    overlays[6] = (OverlayKind::ContextMenu, true);
-    overlays[7] = (OverlayKind::AnchoredMenu, true);
-    let inputs = |overlays| AnimationInputs {
-        mobile_open: false,
-        task_open: false,
-        lists_collapsed: false,
-        sidebar_open: true,
-        inspector_open: false,
-        selected_task: None,
-        previous_task: None,
-        calendar_day: None,
-        was_sheet_open: false,
-        overlays,
-    };
-    state.sync(inputs(overlays), start);
-    assert_eq!(
-        state.overlays[OverlayKind::ContextMenu.index()].duration,
-        MENU_DURATION
+    state.start_context_menu_close(start);
+    assert!(!state.sync_context_menu_deadline(true, start));
+    assert!(state.is_animating());
+    assert!(
+        !state.sync_context_menu_deadline(
+            true,
+            start + MENU_CLOSE_DURATION - Duration::from_millis(1)
+        )
     );
-    assert_eq!(
-        state.overlays[OverlayKind::AnchoredMenu.index()].duration,
-        MENU_DURATION
-    );
-    state.sync(inputs(overlays), start + MENU_DURATION);
-    assert_eq!(state.overlay_motion(OverlayKind::ContextMenu).progress, 1.0);
-    assert_eq!(
-        state.overlay_motion(OverlayKind::AnchoredMenu).progress,
-        1.0
-    );
-    assert!(!state.overlays[OverlayKind::AnchoredMenu.index()].is_animating());
+    assert!(state.sync_context_menu_deadline(true, start + MENU_CLOSE_DURATION));
+    assert!(state.context_menu_close_deadline.is_none());
+
+    state.start_context_menu_close(start);
+    assert!(!state.sync_context_menu_deadline(
+        false,
+        start + MENU_CLOSE_DURATION + Duration::from_millis(1)
+    ));
+    assert!(state.context_menu_close_deadline.is_none());
 }
 
 #[test]
@@ -187,7 +172,6 @@ fn idle_sync_skips_work_once_inputs_match_settled_state() {
     let start = Instant::now();
     let later = start + Duration::from_millis(50);
     let mut state = AnimationState::new(true, true);
-    state.watch_anchored_overlays(7, later);
     let inputs = || AnimationInputs {
         mobile_open: false,
         task_open: false,

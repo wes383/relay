@@ -6,8 +6,7 @@ use iced::advanced::{Clipboard, Layout, Overlay, Renderer as _, Shell, layout, m
 
 use iced::{Element, Event, Point, Rectangle, Renderer, Size, Theme, Transformation, Vector};
 
-use super::anchored::AnchorAlign;
-
+use super::anchored::{AnchorAlign, MotionState, cursor_in_layout_space, shifted_rect_y};
 use crate::logic::animation::overlay_slide_offset;
 
 #[cfg(test)]
@@ -18,15 +17,14 @@ const VIEWPORT_MARGIN: f32 = 8.0;
 pub(super) struct AnchoredOverlay<'a, 'b, Message> {
     pub(super) popup: &'b mut Element<'a, Message>,
     pub(super) popup_tree: &'b mut widget::Tree,
-    pub(super) backdrop: Element<'a, Message>,
-    pub(super) backdrop_tree: widget::Tree,
+    pub(super) backdrop: &'b mut Element<'a, Message>,
+    pub(super) backdrop_tree: &'b mut widget::Tree,
+    pub(super) motion: &'b mut MotionState,
     pub(super) anchor: Rectangle,
     pub(super) align: AnchorAlign,
     pub(super) gap: f32,
     pub(super) open: bool,
-    pub(super) progress: f32,
     pub(super) slide: f32,
-    pub(super) above: bool,
 }
 
 pub(super) fn popup_position(
@@ -56,13 +54,19 @@ pub(super) fn popup_position(
     Point::new(x, y.clamp(margin, max_y))
 }
 
-impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Message> {
+impl<Message> AnchoredOverlay<'_, '_, Message> {
+    fn slide_y(&self) -> f32 {
+        overlay_slide_offset(self.motion.value(), self.motion.above, self.slide)
+    }
+}
+
+impl<Message: Clone> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Message> {
     fn layout(&mut self, renderer: &Renderer, bounds: Size) -> layout::Node {
         let limits = layout::Limits::new(Size::ZERO, bounds);
         let backdrop_node =
             self.backdrop
                 .as_widget_mut()
-                .layout(&mut self.backdrop_tree, renderer, &limits);
+                .layout(self.backdrop_tree, renderer, &limits);
         let popup_node = self
             .popup
             .as_widget_mut()
@@ -74,7 +78,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
             popup_node.bounds().size(),
             bounds,
         );
-        self.above = position.y < self.anchor.y;
+        self.motion.above = position.y < self.anchor.y;
         let popup_node = popup_node.translate(Vector::new(position.x, position.y));
         layout::Node::with_children(bounds, vec![backdrop_node, popup_node])
     }
@@ -95,12 +99,13 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
         let mut children = layout.children();
         let backdrop_layout = children.next().expect("backdrop layout");
         let popup_layout = children.next().expect("popup layout");
+        let cursor_local = cursor_in_layout_space(cursor, self.slide_y());
 
         self.popup.as_widget_mut().update(
             self.popup_tree,
             event,
             popup_layout,
-            cursor,
+            cursor_local,
             renderer,
             clipboard,
             shell,
@@ -110,7 +115,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
             return;
         }
         self.backdrop.as_widget_mut().update(
-            &mut self.backdrop_tree,
+            self.backdrop_tree,
             event,
             backdrop_layout,
             cursor,
@@ -133,11 +138,11 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
         let backdrop_layout = children.next().expect("backdrop layout");
         let popup_layout = children.next().expect("popup layout");
         let viewport = Rectangle::with_size(layout.bounds().size());
+        let cursor_local = cursor_in_layout_space(cursor, self.slide_y());
 
-        let backdrop_opacity = if self.open { 1.0 } else { 0.0 };
-        if backdrop_opacity > 0.0 {
+        if self.open {
             self.backdrop.as_widget().draw(
-                &self.backdrop_tree,
+                self.backdrop_tree,
                 renderer,
                 theme,
                 style,
@@ -146,7 +151,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
                 &viewport,
             );
         }
-        let slide_y = overlay_slide_offset(self.progress, self.above, self.slide);
+        let slide_y = self.slide_y();
         if slide_y.abs() < 1.0e-3 {
             self.popup.as_widget().draw(
                 self.popup_tree,
@@ -154,7 +159,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
                 theme,
                 style,
                 popup_layout,
-                cursor,
+                cursor_local,
                 &viewport,
             );
             return;
@@ -167,7 +172,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
                 theme,
                 style,
                 popup_layout,
-                cursor,
+                cursor_local,
                 &viewport,
             );
         });
@@ -182,13 +187,17 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
         if !self.open {
             return mouse::Interaction::None;
         }
+        let slide_y = self.slide_y();
         if let Some(popup_layout) = layout.children().nth(1)
-            && cursor.position_over(popup_layout.bounds()).is_some()
+            && cursor
+                .position_over(shifted_rect_y(popup_layout.bounds(), slide_y))
+                .is_some()
         {
+            let cursor_local = cursor_in_layout_space(cursor, slide_y);
             return self.popup.as_widget().mouse_interaction(
                 self.popup_tree,
                 popup_layout,
-                cursor,
+                cursor_local,
                 &Rectangle::with_size(layout.bounds().size()),
                 renderer,
             );
@@ -214,7 +223,7 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
                 .as_widget_mut()
                 .operate(self.popup_tree, popup_layout, renderer, operation);
             self.backdrop.as_widget_mut().operate(
-                &mut self.backdrop_tree,
+                self.backdrop_tree,
                 backdrop_layout,
                 renderer,
                 operation,
@@ -232,12 +241,13 @@ impl<Message> Overlay<Message, Theme, Renderer> for AnchoredOverlay<'_, '_, Mess
         }
         let popup_layout = layout.children().nth(1)?;
         let viewport = Rectangle::with_size(layout.bounds().size());
+        let slide_y = self.slide_y();
         self.popup.as_widget_mut().overlay(
             self.popup_tree,
             popup_layout,
             renderer,
             &viewport,
-            Vector::ZERO,
+            Vector::new(0.0, slide_y),
         )
     }
 }

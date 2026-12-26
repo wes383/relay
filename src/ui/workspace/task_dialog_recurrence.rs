@@ -51,7 +51,6 @@ pub(super) fn recurrence_section<'a>(
         .highlighted(app.menu_highlight(crate::app::MenuScope::TaskDialogRepeat)),
         Message::TaskDialogRepeatPreset,
         p,
-        app.anchored_menu_fade(),
     );
     let mut fields: Vec<Element<'a, Message>> =
         vec![field_label(m.dialogs.repeat_label, false, p), repeat_select];
@@ -133,32 +132,32 @@ pub(super) fn recurrence_section<'a>(
             let min_date = due_date
                 .filter(|value| parse_date_key(value).is_some())
                 .unwrap_or(&app.today);
-            let end_popup_p = theme::faded(p, app.anchored_menu_fade());
-            let panel = date_picker_panel(
-                DatePickerPanelProps {
-                    date: &draft.end_date,
-                    today: &app.today,
-                    view_month: &month,
-                    min_date: Some(min_date),
-                    locale,
-                    week_start: app.settings.week_start,
-                    quick_dates: &[],
-                    show_clear: false,
-                    clear_label: "",
-                    on_date: Message::TaskDialogRepeatEndDate,
-                    on_quick: None,
-                    on_clear: None,
-                    on_prev_month: Message::TaskDialogRepeatEndMonthShift(-1),
-                    on_next_month: Message::TaskDialogRepeatEndMonthShift(1),
-                },
-                &end_popup_p,
-            );
             fields.push(date_picker_popup(
                 trigger,
-                panel,
+                move |popup_p: &Palette| {
+                    date_picker_panel(
+                        DatePickerPanelProps {
+                            date: &draft.end_date,
+                            today: &app.today,
+                            view_month: &month,
+                            min_date: Some(min_date),
+                            locale,
+                            week_start: app.settings.week_start,
+                            quick_dates: &[],
+                            show_clear: false,
+                            clear_label: "",
+                            on_date: Message::TaskDialogRepeatEndDate,
+                            on_quick: None,
+                            on_clear: None,
+                            on_prev_month: Message::TaskDialogRepeatEndMonthShift(-1),
+                            on_next_month: Message::TaskDialogRepeatEndMonthShift(1),
+                        },
+                        popup_p,
+                    )
+                },
                 open,
                 Message::TaskDialogDropdownClose,
-                &end_popup_p,
+                p,
             ));
             fields.push(
                 text(m.recurrence_controls.end_date_hint)

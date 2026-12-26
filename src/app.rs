@@ -10,6 +10,8 @@ mod config;
 mod content;
 mod context_menu;
 mod context_menu_rows;
+#[cfg(test)]
+mod context_menu_tests;
 mod description_edit;
 mod drag_session;
 mod focus;

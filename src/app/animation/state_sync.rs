@@ -1,7 +1,7 @@
 use super::*;
 use crate::logic::animation::{
     BACKDROP_CLOSE_DURATION, BACKDROP_DURATION, Curve, LIST_FLIP_DURATION, MENU_CLOSE_DURATION,
-    MENU_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION,
+    OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION, PANEL_DURATION,
     SHEET_CLOSE_DURATION, SHEET_DURATION, SIDEBAR_SECTION_CLOSE_DURATION, SIDEBAR_SECTION_DURATION,
 };
 use std::collections::HashMap;
@@ -23,21 +23,36 @@ impl AnimationState {
             task_sheet_task_id: None,
             overlays: std::array::from_fn(|_| Transition::new(0.0)),
             closing_overlays: [false; OVERLAY_COUNT],
-            anchored_signature: None,
-            anchored_watch_until: Instant::now(),
+            context_menu_close_deadline: None,
             last_update: Instant::now(),
         }
     }
 
-    pub(in crate::app) fn watch_anchored_overlays(&mut self, signature: u64, now: Instant) {
-        match self.anchored_signature {
-            None => self.anchored_signature = Some(signature),
-            Some(previous) if previous != signature => {
-                self.anchored_signature = Some(signature);
-                self.anchored_watch_until = now + ANCHORED_MOTION_TAIL;
-            }
-            Some(_) => {}
+    pub(in crate::app) fn start_context_menu_close(&mut self, now: Instant) {
+        self.context_menu_close_deadline = Some(now + MENU_CLOSE_DURATION);
+    }
+
+    pub(in crate::app) fn cancel_context_menu_close(&mut self) {
+        self.context_menu_close_deadline = None;
+    }
+
+    pub(in crate::app) fn sync_context_menu_deadline(
+        &mut self,
+        closing: bool,
+        now: Instant,
+    ) -> bool {
+        if !closing {
+            self.context_menu_close_deadline = None;
+            return false;
         }
+        if self
+            .context_menu_close_deadline
+            .is_some_and(|deadline| now >= deadline)
+        {
+            self.context_menu_close_deadline = None;
+            return true;
+        }
+        false
     }
 
     pub(in crate::app) fn sync(
@@ -146,13 +161,7 @@ impl AnimationState {
             let target = if open && !closing { 1.0 } else { 0.0 };
             let transition = &mut self.overlays[slot];
             let duration = if target >= 1.0 {
-                if kind.is_menu() {
-                    MENU_DURATION
-                } else {
-                    OVERLAY_DURATION
-                }
-            } else if kind.is_menu() {
-                MENU_CLOSE_DURATION
+                OVERLAY_DURATION
             } else {
                 OVERLAY_CLOSE_DURATION
             };
@@ -171,9 +180,9 @@ impl AnimationState {
     pub(in crate::app::animation) fn is_idle(
         &self,
         inputs: &AnimationInputs<'_>,
-        now: Instant,
+        _now: Instant,
     ) -> bool {
-        if self.anchored_signature.is_none() || now < self.anchored_watch_until {
+        if self.context_menu_close_deadline.is_some() {
             return false;
         }
         if !self.list_shifts.is_empty() || self.closing_overlays.contains(&true) {

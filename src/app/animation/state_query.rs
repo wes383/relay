@@ -99,7 +99,7 @@ impl AnimationState {
             || self.inspector_panel.is_animating()
             || !self.list_shifts.is_empty()
             || self.overlays.iter().any(Transition::is_animating)
-            || Instant::now() < self.anchored_watch_until
+            || self.context_menu_close_deadline.is_some()
     }
 
     pub(in crate::app) fn list_offset(&self, list_id: &str, now: Instant) -> f32 {

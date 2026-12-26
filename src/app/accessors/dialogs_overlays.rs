@@ -51,18 +51,6 @@ impl RelayApp {
         self.animations.overlay_motion(OverlayKind::QuickAdd)
     }
 
-    pub fn context_menu_motion(&self) -> OverlayMotion {
-        self.animations.overlay_motion(OverlayKind::ContextMenu)
-    }
-
-    /// Group-fade progress (0..1) for anchored menus, selects, popovers, and
-    /// date pickers while they open or close.
-    pub fn anchored_menu_fade(&self) -> f32 {
-        self.animations
-            .overlay_motion(OverlayKind::AnchoredMenu)
-            .progress
-    }
-
     pub fn list_menu_open(&self) -> Option<&str> {
         self.list_menu_open.as_deref()
     }

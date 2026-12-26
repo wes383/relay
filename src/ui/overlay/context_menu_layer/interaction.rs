@@ -1,9 +1,10 @@
 use super::*;
+use crate::ui::overlay::anchored::{cursor_in_layout_space, shifted_rect_y};
 use iced::advanced::widget;
 use iced::advanced::{Clipboard, Layout, Shell, mouse};
 use iced::{Event, Rectangle, Renderer};
 
-impl<Message: Clone> ContextMenuLayer<'_, Message> {
+impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
     // Mirrors the Widget trait method signature, delegated from the trait impl.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn update_layer(
@@ -17,9 +18,16 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
         shell: &mut Shell<'_, Message>,
         _viewport: &Rectangle,
     ) {
-        if self.closing {
+        if let Event::Window(iced::window::Event::RedrawRequested(now)) = event {
+            let animating = self.advance_motion(tree, *now);
+            if animating {
+                shell.request_redraw();
+            }
+        }
+        if !self.open {
             return;
         }
+
         let viewport = Rectangle::with_size(layout.bounds().size());
         let mut layouts = layout.children();
         let Some(backdrop_layout) = layouts.next() else {
@@ -30,16 +38,19 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
         };
         let submenu_layout = layouts.next();
 
-        if let (Some(submenu), Some(submenu_tree), Some(submenu_layout)) = (
-            self.submenu.as_mut(),
-            tree.children.get_mut(2),
-            submenu_layout,
-        ) {
-            submenu.as_widget_mut().update(
+        let menu_slide = Self::menu_slide_y(tree);
+        let sub_slide = Self::submenu_slide_y(tree);
+
+        if self.built_submenu_key.is_some()
+            && let (Some(submenu_tree), Some(submenu_layout)) =
+                (tree.children.get_mut(2), submenu_layout)
+        {
+            let cursor_sub = cursor_in_layout_space(cursor, sub_slide);
+            self.submenu.as_widget_mut().update(
                 submenu_tree,
                 event,
                 submenu_layout,
-                cursor,
+                cursor_sub,
                 renderer,
                 clipboard,
                 shell,
@@ -49,11 +60,13 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
                 return;
             }
         }
+
+        let cursor_menu = cursor_in_layout_space(cursor, menu_slide);
         self.menu.as_widget_mut().update(
             &mut tree.children[1],
             event,
             menu_layout,
-            cursor,
+            cursor_menu,
             renderer,
             clipboard,
             shell,
@@ -65,8 +78,10 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
 
         let cursor_position = cursor.position();
         let over_popup = cursor_position.is_some_and(|position| {
-            menu_layout.bounds().contains(position)
-                || submenu_layout.is_some_and(|layout| layout.bounds().contains(position))
+            shifted_rect_y(menu_layout.bounds(), menu_slide).contains(position)
+                || (self.built_submenu_key.is_some()
+                    && submenu_layout
+                        .is_some_and(|l| shifted_rect_y(l.bounds(), sub_slide).contains(position)))
         });
         if over_popup {
             if matches!(
@@ -94,9 +109,7 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
             &viewport,
         );
     }
-}
 
-impl<Message: Clone> ContextMenuLayer<'_, Message> {
     pub(super) fn mouse_interaction_layer(
         &self,
         tree: &widget::Tree,
@@ -105,7 +118,7 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
         viewport: &Rectangle,
         renderer: &Renderer,
     ) -> mouse::Interaction {
-        if self.closing {
+        if !self.open {
             return mouse::Interaction::None;
         }
         let mut layouts = layout.children();
@@ -113,23 +126,28 @@ impl<Message: Clone> ContextMenuLayer<'_, Message> {
         let Some(menu_layout) = layouts.next() else {
             return mouse::Interaction::None;
         };
-        if let (Some(submenu), Some(submenu_tree), Some(submenu_layout)) =
-            (self.submenu.as_ref(), tree.children.get(2), layouts.next())
-            && cursor.is_over(submenu_layout.bounds())
+        let menu_slide = Self::menu_slide_y(tree);
+        let sub_slide = Self::submenu_slide_y(tree);
+
+        if self.built_submenu_key.is_some()
+            && let (Some(submenu_tree), Some(submenu_layout)) =
+                (tree.children.get(2), layouts.next())
+            && cursor.is_over(shifted_rect_y(submenu_layout.bounds(), sub_slide))
         {
-            return submenu.as_widget().mouse_interaction(
+            let cursor_sub = cursor_in_layout_space(cursor, sub_slide);
+            return self.submenu.as_widget().mouse_interaction(
                 submenu_tree,
                 submenu_layout,
-                cursor,
+                cursor_sub,
                 viewport,
                 renderer,
             );
         }
-        if cursor.is_over(menu_layout.bounds()) {
+        if cursor.is_over(shifted_rect_y(menu_layout.bounds(), menu_slide)) {
             return self.menu.as_widget().mouse_interaction(
                 &tree.children[1],
                 menu_layout,
-                cursor,
+                cursor_in_layout_space(cursor, menu_slide),
                 viewport,
                 renderer,
             );

@@ -22,8 +22,7 @@ impl RelayApp {
         {
             return None;
         }
-        if self.context_menu.is_some() && !self.animations.overlay_closing(OverlayKind::ContextMenu)
-        {
+        if self.context_menu.is_some() && !self.context_menu_closing() {
             return Some(
                 if self
                     .context_menu

@@ -1,4 +1,4 @@
-//! Task context menu: quick actions plus priority and list submenus.
+//! Task context menu: main panel plus priority and list submenu panels.
 
 use iced::alignment::Vertical;
 use iced::font::Weight;
@@ -6,9 +6,9 @@ use iced::widget::{container, row, space, text};
 use iced::{Background, Border, Color, Element, Length};
 
 use super::items::{self, ItemVariant};
-use crate::app::{ContextMenuAction, ContextSubmenuKind, MenuScope, Message, RelayApp};
+use crate::app::{ContextMenuAction, MenuScope, Message, RelayApp};
 use crate::logic::context_menu::{
-    LIST_SUBMENU_MAX_HEIGHT, LIST_SUBMENU_WIDTH, MOVE_SUBMENU_OFFSET, PRIORITY_SUBMENU_OFFSET,
+    LIST_SUBMENU_KEY, LIST_SUBMENU_MAX_HEIGHT, LIST_SUBMENU_WIDTH, PRIORITY_SUBMENU_KEY,
     PRIORITY_SUBMENU_WIDTH, TASK_MENU_WIDTH,
 };
 use crate::logic::workspace_data::{Task, TaskPriority, get_priority_options};
@@ -16,12 +16,6 @@ use crate::strings::Messages;
 use crate::theme::{self, Palette};
 use crate::ui::controls::ellipsis_text;
 use crate::ui::icons::{Icon, icon};
-
-pub(super) struct MenuBuild<'a> {
-    pub menu: Element<'a, Message>,
-    pub submenu: Option<Element<'a, Message>>,
-    pub submenu_offset: f32,
-}
 
 fn priority_dot_color(priority: TaskPriority, p: &Palette) -> Color {
     match priority {
@@ -32,12 +26,12 @@ fn priority_dot_color(priority: TaskPriority, p: &Palette) -> Color {
     }
 }
 
-pub(super) fn build<'a>(
+pub(super) fn build_main<'a>(
     app: &'a RelayApp,
     task: &Task,
     m: &'static Messages,
     p: &Palette,
-) -> MenuBuild<'a> {
+) -> Element<'a, Message> {
     let task_id = task.id.clone();
     let main_highlighted = |row: usize| app.menu_highlight(MenuScope::ContextMain) == Some(row);
     let (done_label, done_icon) = if task.done {
@@ -73,16 +67,16 @@ pub(super) fn build<'a>(
     let priority_trigger = items::submenu_trigger(
         m.inspector.priority,
         Icon::Flag,
-        ContextSubmenuKind::Priority,
-        open == Some(ContextSubmenuKind::Priority),
+        crate::app::ContextSubmenuKind::Priority,
+        open == Some(crate::app::ContextSubmenuKind::Priority),
         main_highlighted(3),
         p,
     );
     let move_trigger = items::submenu_trigger(
         m.context_menu.move_to_list,
         Icon::FolderInput,
-        ContextSubmenuKind::MoveToList,
-        open == Some(ContextSubmenuKind::MoveToList),
+        crate::app::ContextSubmenuKind::MoveToList,
+        open == Some(crate::app::ContextSubmenuKind::MoveToList),
         main_highlighted(4),
         p,
     );
@@ -98,7 +92,7 @@ pub(super) fn build<'a>(
         Message::ContextMenuAction(ContextMenuAction::DeleteTask(task_id)),
         p,
     );
-    let menu = items::menu_panel(
+    items::menu_panel(
         vec![
             toggle,
             edit,
@@ -110,29 +104,30 @@ pub(super) fn build<'a>(
         ],
         TASK_MENU_WIDTH,
         p,
-    );
+    )
+}
 
-    let (submenu, submenu_offset) = match open {
-        Some(ContextSubmenuKind::Priority) => (
-            Some(priority_submenu(app, task, m, p)),
-            PRIORITY_SUBMENU_OFFSET,
-        ),
-        Some(ContextSubmenuKind::MoveToList) => {
-            (Some(list_submenu(app, task, m, p)), MOVE_SUBMENU_OFFSET)
-        }
-        None => (None, 0.0),
+pub(super) fn build_submenu<'a>(
+    app: &'a RelayApp,
+    task_id: &str,
+    m: &'static Messages,
+    key: u8,
+    p: &Palette,
+) -> Element<'a, Message> {
+    let Some(task) = app.data.tasks.iter().find(|task| task.id == task_id) else {
+        return space().into();
     };
-    MenuBuild {
-        menu,
-        submenu,
-        submenu_offset,
+    match key {
+        PRIORITY_SUBMENU_KEY => priority_submenu(app, task, m, p),
+        LIST_SUBMENU_KEY => list_submenu(app, task, m, p),
+        _ => space().into(),
     }
 }
 
 fn priority_submenu<'a>(
     app: &'a RelayApp,
     task: &Task,
-    m: &'static Messages,
+    m: &Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
@@ -194,7 +189,7 @@ fn priority_submenu<'a>(
 fn list_submenu<'a>(
     app: &'a RelayApp,
     task: &Task,
-    m: &'static Messages,
+    m: &Messages,
     p: &Palette,
 ) -> Element<'a, Message> {
     let mut children: Vec<Element<'a, Message>> =

@@ -16,6 +16,24 @@ pub const LIST_SUBMENU_MAX_HEIGHT: f32 = 260.0;
 pub const PRIORITY_SUBMENU_OFFSET: f32 =
     CONTEXT_MENU_PADDING + CONTEXT_MENU_ITEM_HEIGHT * 2.0 + CONTEXT_MENU_SEPARATOR_HEIGHT;
 pub const MOVE_SUBMENU_OFFSET: f32 = PRIORITY_SUBMENU_OFFSET + CONTEXT_MENU_ITEM_HEIGHT;
+/// Stable keys identifying which context submenu panel is mounted.
+pub const PRIORITY_SUBMENU_KEY: u8 = 1;
+pub const LIST_SUBMENU_KEY: u8 = 2;
+/// Pointer dwell before a submenu trigger opens its submenu on hover.
+pub const SUBMENU_OPEN_HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(110);
+/// Pointer dwell before a non-trigger row dismisses an open submenu on hover.
+/// Longer than a diagonal pass so crossing neighbors to reach the submenu does
+/// not close it prematurely.
+pub const SUBMENU_CLOSE_HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(140);
+
+/// Vertical offset of the submenu relative to the main panel for a submenu key.
+pub fn submenu_offset_for_key(key: u8) -> f32 {
+    if key == LIST_SUBMENU_KEY {
+        MOVE_SUBMENU_OFFSET
+    } else {
+        PRIORITY_SUBMENU_OFFSET
+    }
+}
 pub const TASK_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0
     + CONTEXT_MENU_ITEM_HEIGHT * 5.0
     + CONTEXT_MENU_SEPARATOR_HEIGHT * 2.0;

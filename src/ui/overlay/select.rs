@@ -112,7 +112,6 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
     config: SelectConfig<Message>,
     on_select: impl Fn(T) -> Message + 'a,
     p: &Palette,
-    fade: f32,
 ) -> Element<'a, Message> {
     let SelectConfig {
         open,
@@ -142,72 +141,75 @@ pub fn select<'a, Message: Clone + 'a, T: Clone + PartialEq + 'a>(
         p,
     );
     let settings = variant == SelectVariant::Settings;
-    // The trigger keeps the full palette; only the option list fades in/out.
-    let popup_p = theme::faded(p, fade);
-
-    let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(options.len());
-    for (index, option) in options.into_iter().enumerate() {
-        let is_selected = selected.is_some_and(|value| value == &option.value);
-        let is_highlighted = highlighted == Some(index);
-        let mut parts: Vec<Element<'a, Message>> = Vec::new();
-        if let Some(icon_kind) = option.icon {
-            parts.push(icon(icon_kind, 14.0, popup_p.ink.c700));
+    let base_palette = *p;
+    let selected_value = selected.cloned();
+    let popup_builder = move |popup_p: &Palette| {
+        let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(options.len());
+        for (index, option) in options.iter().enumerate() {
+            let is_selected = selected_value
+                .as_ref()
+                .is_some_and(|value| value == &option.value);
+            let is_highlighted = highlighted == Some(index);
+            let mut parts: Vec<Element<'a, Message>> = Vec::new();
+            if let Some(icon_kind) = option.icon {
+                parts.push(icon(icon_kind, 14.0, popup_p.ink.c700));
+            }
+            parts.push(
+                text(option.label)
+                    .size(if settings { FONT_XS } else { FONT_SM })
+                    .line_height(if settings { 1.5 } else { 1.0 })
+                    .font(theme::font(Weight::Normal))
+                    .color(if settings {
+                        popup_p.ink.c900
+                    } else {
+                        popup_p.popover_foreground
+                    })
+                    .into(),
+            );
+            parts.push(space().width(Length::Fill).into());
+            if is_selected {
+                parts.push(icon(
+                    Icon::Check,
+                    ICON_MD,
+                    if settings {
+                        popup_p.ink.c950
+                    } else {
+                        popup_p.popover_foreground
+                    },
+                ));
+            } else {
+                parts.push(space().width(Length::Fixed(ICON_MD)).into());
+            }
+            let content = Row::with_children(parts)
+                .spacing(SPACE_2)
+                .align_y(Vertical::Center)
+                .width(Length::Fill);
+            rows.push(if settings {
+                settings_item_button(
+                    content.into(),
+                    is_highlighted,
+                    on_select(option.value.clone()),
+                    popup_p,
+                )
+            } else {
+                item_button(
+                    content.into(),
+                    MenuItemVariant::Default,
+                    false,
+                    is_highlighted,
+                    on_select(option.value.clone()),
+                    popup_p,
+                )
+            });
         }
-        parts.push(
-            text(option.label)
-                .size(if settings { FONT_XS } else { FONT_SM })
-                .line_height(if settings { 1.5 } else { 1.0 })
-                .font(theme::font(Weight::Normal))
-                .color(if settings {
-                    popup_p.ink.c900
-                } else {
-                    popup_p.popover_foreground
-                })
-                .into(),
-        );
-        parts.push(space().width(Length::Fill).into());
-        if is_selected {
-            parts.push(icon(
-                Icon::Check,
-                ICON_MD,
-                if settings {
-                    popup_p.ink.c950
-                } else {
-                    popup_p.popover_foreground
-                },
-            ));
+        if settings {
+            settings_menu_panel(rows, menu_width, popup_p)
         } else {
-            parts.push(space().width(Length::Fixed(ICON_MD)).into());
+            menu_panel_with_width(rows, menu_width, popup_p)
         }
-        let content = Row::with_children(parts)
-            .spacing(SPACE_2)
-            .align_y(Vertical::Center)
-            .width(Length::Fill);
-        rows.push(if settings {
-            settings_item_button(
-                content.into(),
-                is_highlighted,
-                on_select(option.value),
-                &popup_p,
-            )
-        } else {
-            item_button(
-                content.into(),
-                MenuItemVariant::Default,
-                false,
-                is_highlighted,
-                on_select(option.value),
-                &popup_p,
-            )
-        });
-    }
-    let popup = if settings {
-        settings_menu_panel(rows, menu_width, &popup_p)
-    } else {
-        menu_panel_with_width(rows, menu_width, &popup_p)
     };
 
-    Anchored::new(trigger, popup, open, Some(on_dismiss))
+    Anchored::new(trigger, base_palette, popup_builder, open, Some(on_dismiss))
         .align(align)
         .gap(4.0)
         .into()

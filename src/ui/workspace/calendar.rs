@@ -37,6 +37,7 @@ pub(super) fn drag_preview_layer<'a>(
     preview::drag_preview_layer(app, view, p)
 }
 
+#[derive(Clone)]
 pub struct CalendarContext<'a> {
     pub app: &'a RelayApp,
     pub m: &'static Messages,

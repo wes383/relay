@@ -74,15 +74,7 @@ pub(in crate::ui::workspace::settings) fn settings_select<'a, T: Clone + Partial
     .align(AnchorAlign::End)
     .variant(SelectVariant::Settings)
     .highlighted(app.menu_highlight(crate::app::MenuScope::SettingsSelect(menu)));
-    select(
-        "",
-        options,
-        Some(selected),
-        config,
-        on_select,
-        p,
-        app.anchored_menu_fade(),
-    )
+    select("", options, Some(selected), config, on_select, p)
 }
 
 pub(in crate::ui::workspace::settings) fn mobile_header<'a>(

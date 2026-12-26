@@ -73,14 +73,17 @@ pub(super) fn control<'a>(ctx: &CalendarContext<'a>) -> Element<'a, Message> {
     } else {
         trigger.into()
     };
-    // Trigger keeps the full palette; the popover surface and chips fade with
-    // the anchored menu motion.
-    let popup_ctx = ctx.with_palette(theme::faded(&ctx.p, ctx.app.anchored_menu_fade()));
-    let popup = popup(&popup_ctx);
+    let base_palette = ctx.p;
+    let popup_ctx = ctx.with_palette(ctx.p);
+    let open = ctx.app.calendar_unscheduled_open();
     Anchored::new(
         trigger,
-        popup,
-        ctx.app.calendar_unscheduled_open(),
+        base_palette,
+        move |popup_p: &theme::Palette| {
+            let popup_ctx = popup_ctx.with_palette(*popup_p);
+            popup(&popup_ctx)
+        },
+        open,
         Some(Message::CalendarUnscheduledClose),
     )
     .align(AnchorAlign::End)

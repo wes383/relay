@@ -182,8 +182,6 @@ fn right_controls<'a>(
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
-    // Popup rows/panel fade with the anchored menu transition; triggers stay solid.
-    let menu_p = theme::faded(p, app.anchored_menu_fade());
     let mut controls: Vec<Element<'a, Message>> = Vec::new();
     let show_inline_controls = app.window_width() >= layout::COMPACT_MIN_WIDTH;
     if show_inline_controls && view.grouping_enabled {
@@ -204,7 +202,7 @@ fn right_controls<'a>(
             Message::CloseToolbarMenu,
             AnchorAlign::End,
             MENU_WIDTH,
-            &menu_p,
+            p,
         ));
     }
     if show_inline_controls {
@@ -224,7 +222,7 @@ fn right_controls<'a>(
             Message::CloseToolbarMenu,
             AnchorAlign::End,
             MENU_WIDTH,
-            &menu_p,
+            p,
         ));
     }
 

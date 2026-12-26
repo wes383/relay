@@ -118,8 +118,7 @@ pub(super) fn priority_popover<'a>(
 pub(super) struct RowPopover<'a> {
     pub open: bool,
     pub kind: InspectorPopover,
-    pub content: Element<'a, Message>,
-    pub palette: Palette,
+    pub build_content: crate::ui::overlay::OverlayContentBuilder<'a, Message>,
 }
 
 pub(super) fn property_row<'a>(
@@ -133,8 +132,7 @@ pub(super) fn property_row<'a>(
     let RowPopover {
         open,
         kind,
-        content,
-        palette: popover_palette,
+        build_content,
     } = popover;
     let value_row = row![
         container(value).width(Length::Fill),
@@ -179,12 +177,12 @@ pub(super) fn property_row<'a>(
     };
     let anchored = popover_with_options(
         trigger,
-        content,
+        build_content,
         open,
         Message::InspectorPopoverClose,
         popover_align(),
         options,
-        &popover_palette,
+        p,
     );
     let label_width = if locale == Locale::En {
         super::properties::LABEL_WIDTH_EN

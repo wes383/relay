@@ -232,14 +232,13 @@ fn list_row<'a>(
             palette.ink.c950,
             Message::ToggleListMenu(list.id.clone()),
         );
-        let menu_p = theme::faded(p, app.anchored_menu_fade());
         let menu = dropdown_menu(
             trigger,
             menu_open,
             app.list_menu_entries(&list.id),
             Message::CloseListMenu,
             AnchorAlign::End,
-            &menu_p,
+            p,
         );
         container(menu)
             .width(Length::Fill)

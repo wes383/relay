@@ -31,8 +31,7 @@ impl RelayApp {
             || self.recovery.is_some()
             || self.close_flush_failed.is_some()
             || self.other_modal_open()
-            || (self.context_menu.is_some()
-                && !self.animations.overlay_closing(OverlayKind::ContextMenu))
+            || (self.context_menu.is_some() && !self.context_menu_closing())
     }
 
     pub(in crate::app) fn start_new_task(&mut self) -> Task<Message> {

@@ -40,28 +40,29 @@ pub(super) fn recurrence_end_picker<'a>(
     let min_date = due_date
         .filter(|value| parse_date_key(value).is_some())
         .unwrap_or(&app.today);
-    let panel = date_picker_panel(
-        DatePickerPanelProps {
-            date: &draft.end_date,
-            today: &app.today,
-            view_month: &month,
-            min_date: Some(min_date),
-            locale,
-            week_start: app.settings.week_start,
-            quick_dates: &[],
-            show_clear: false,
-            clear_label: "",
-            on_date: Message::InspectorRecurrenceEndDate,
-            on_quick: None,
-            on_clear: None,
-            on_prev_month: Message::InspectorRecurrenceEndMonthShift(-1),
-            on_next_month: Message::InspectorRecurrenceEndMonthShift(1),
-        },
-        p,
-    );
     let picker = date_picker_popup(
         trigger,
-        panel,
+        move |popup_p: &Palette| {
+            date_picker_panel(
+                DatePickerPanelProps {
+                    date: &draft.end_date,
+                    today: &app.today,
+                    view_month: &month,
+                    min_date: Some(min_date),
+                    locale,
+                    week_start: app.settings.week_start,
+                    quick_dates: &[],
+                    show_clear: false,
+                    clear_label: "",
+                    on_date: Message::InspectorRecurrenceEndDate,
+                    on_quick: None,
+                    on_clear: None,
+                    on_prev_month: Message::InspectorRecurrenceEndMonthShift(-1),
+                    on_next_month: Message::InspectorRecurrenceEndMonthShift(1),
+                },
+                popup_p,
+            )
+        },
         open,
         Message::InspectorRecurrenceEndPickerClose,
         p,

@@ -2,6 +2,9 @@
 
 use std::time::Duration;
 
+mod motion;
+pub use self::motion::MotionValue;
+
 /// Shortened from Web's 190 ms FLIP so desktop motion stays responsive.
 pub const LIST_FLIP_DURATION: Duration = Duration::from_millis(110);
 /// During sidebar lists expand; collapse uses the shorter close duration.
@@ -21,12 +24,15 @@ pub const BACKDROP_CLOSE_DURATION: Duration = Duration::from_millis(35);
 pub const OVERLAY_DURATION: Duration = Duration::from_millis(60);
 /// Dialog/command palette close duration (shorter than enter).
 pub const OVERLAY_CLOSE_DURATION: Duration = Duration::from_millis(35);
-/// Context menus, dropdowns, selects, popovers, and date pickers enter
-/// duration. Longer than dialogs so the short slide-and-fade reads as motion
-/// instead of a flash on high-refresh displays.
-pub const MENU_DURATION: Duration = Duration::from_millis(140);
+/// Dropdowns, selects, context menus, popovers, and date pickers enter
+/// duration. Paired with `Curve::Menu` so the first frame already shows motion.
+pub const MENU_DURATION: Duration = Duration::from_millis(120);
 /// Menu close duration (shorter than enter).
-pub const MENU_CLOSE_DURATION: Duration = Duration::from_millis(90);
+pub const MENU_CLOSE_DURATION: Duration = Duration::from_millis(80);
+/// Context-menu submenu enter duration.
+pub const SUBMENU_DURATION: Duration = Duration::from_millis(100);
+/// Context-menu submenu close duration.
+pub const SUBMENU_CLOSE_DURATION: Duration = Duration::from_millis(70);
 /// Sidebar collapse/expand and docked inspector open width duration; shortened
 /// from Web's 300 ms panel width transition for desktop.
 pub const PANEL_DURATION: Duration = Duration::from_millis(120);
@@ -46,6 +52,7 @@ pub enum Curve {
     Sheet,
     Sidebar,
     Overlay,
+    Menu,
 }
 
 impl Curve {
@@ -55,6 +62,7 @@ impl Curve {
             Self::Linear => t,
             Self::Sheet => cubic_bezier(0.4, 0.0, 0.2, 1.0, t),
             Self::Sidebar => cubic_bezier(0.22, 1.0, 0.36, 1.0, t),
+            Self::Menu => cubic_bezier(0.2, 0.9, 0.25, 1.0, t),
             // Tailwind default `ease` used by `tw-animate-css`.
             Self::Overlay => cubic_bezier(0.25, 0.1, 0.25, 1.0, t),
         }
@@ -170,5 +178,16 @@ mod tests {
         assert_eq!(Curve::Overlay.evaluate(1.0), 1.0);
         let mid = Curve::Overlay.evaluate(0.5);
         assert!(mid > 0.0 && mid < 1.0);
+    }
+
+    #[test]
+    fn menu_curve_shows_motion_on_first_frame() {
+        let t = Curve::Menu.evaluate(16.0 / 120.0);
+        assert!(
+            t > 0.35 && t < 0.75,
+            "expected visible first-frame motion, got {t}"
+        );
+        assert_eq!(Curve::Menu.evaluate(0.0), 0.0);
+        assert_eq!(Curve::Menu.evaluate(1.0), 1.0);
     }
 }

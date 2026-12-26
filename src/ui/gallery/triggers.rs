@@ -88,10 +88,9 @@ pub(super) fn overlays_section<'a>(
     .align_y(Vertical::Center);
 
     let popover_trigger = trigger(g.open_popover, Message::OpenPopover, p);
-    let popover_body = popover_content(g, p);
     let popover_el = popover(
         popover_trigger,
-        popover_body,
+        move |content_p: &Palette| popover_content(g, content_p),
         app.popover_open,
         Message::ClosePopover,
         AnchorAlign::Start,
@@ -133,7 +132,6 @@ pub(super) fn overlays_section<'a>(
         ),
         Message::SelectFilter,
         p,
-        1.0,
     );
 
     let toast_button = trigger(g.show_toast, Message::ShowToast, p);

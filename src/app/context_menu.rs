@@ -28,6 +28,7 @@ pub struct ContextMenuState {
     pub target: ContextMenuTarget,
     pub position: Point,
     pub open_submenu: Option<ContextSubmenuKind>,
+    pub closing: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -64,13 +65,13 @@ impl RelayApp {
         }
         self.commit_inspector_edits();
         self.close_competing_popups();
-        self.animations
-            .cancel_overlay_close(OverlayKind::ContextMenu);
+        self.animations.cancel_context_menu_close();
         self.menu_nav = Default::default();
         self.context_menu = Some(ContextMenuState {
             target: ContextMenuTarget::Task(task_id),
             position,
             open_submenu: None,
+            closing: false,
         });
     }
 
@@ -80,21 +81,28 @@ impl RelayApp {
         }
         self.commit_inspector_edits();
         self.close_competing_popups();
-        self.animations
-            .cancel_overlay_close(OverlayKind::ContextMenu);
+        self.animations.cancel_context_menu_close();
         self.menu_nav = Default::default();
         self.context_menu = Some(ContextMenuState {
             target: ContextMenuTarget::List(list_id),
             position,
             open_submenu: None,
+            closing: false,
         });
     }
 
     pub(super) fn close_context_menu(&mut self) {
-        if self.context_menu.is_some() && !self.animations.overlay_closing(OverlayKind::ContextMenu)
+        if let Some(menu) = self.context_menu.as_mut()
+            && !menu.closing
         {
-            self.animations.close_overlay(OverlayKind::ContextMenu);
+            menu.closing = true;
+            let now = self.boot_config.clock.now_instant();
+            self.animations.start_context_menu_close(now);
         }
+    }
+
+    pub(crate) fn context_menu_closing(&self) -> bool {
+        self.context_menu.as_ref().is_some_and(|menu| menu.closing)
     }
 
     pub(super) fn set_context_submenu(&mut self, submenu: Option<ContextSubmenuKind>) {
@@ -159,6 +167,7 @@ impl RelayApp {
         );
         if opens_other_modal {
             self.context_menu = None;
+            self.animations.cancel_context_menu_close();
         } else {
             self.close_context_menu();
         }

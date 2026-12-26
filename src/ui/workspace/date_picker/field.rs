@@ -69,16 +69,24 @@ pub fn date_field_trigger<'a>(
 }
 
 /// Anchors a picker panel below its trigger (or above when space is tight).
-pub fn date_picker_popup<'a>(
+pub fn date_picker_popup<'a, F>(
     trigger: impl Into<Element<'a, Message>>,
-    panel: impl Into<Element<'a, Message>>,
+    build_panel: F,
     open: bool,
     on_dismiss: Message,
     p: &Palette,
-) -> Element<'a, Message> {
-    let palette = *p;
-    let popup = container(panel).padding(0).style(date_panel_style(palette));
-    Anchored::new(trigger, popup, open, Some(on_dismiss))
+) -> Element<'a, Message>
+where
+    F: Fn(&Palette) -> Element<'a, Message> + 'a,
+{
+    let base_palette = *p;
+    let popup_builder = move |popup_p: &Palette| {
+        container(build_panel(popup_p))
+            .padding(0)
+            .style(date_panel_style(*popup_p))
+            .into()
+    };
+    Anchored::new(trigger, base_palette, popup_builder, open, Some(on_dismiss))
         .align(AnchorAlign::Start)
         .gap(6.0)
         .duration(MENU_DURATION)

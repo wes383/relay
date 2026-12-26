@@ -4,15 +4,15 @@ use iced::alignment::Vertical;
 use iced::border::Border;
 use iced::font::Weight;
 use iced::widget::scrollable::Direction;
-use iced::widget::{
-    button as iced_button, column, container, mouse_area, row, scrollable, space, text,
-};
+use iced::widget::{button as iced_button, column, container, row, scrollable, space, text};
 use iced::{Background, Color, Element, Length, Padding, Shadow, Theme};
 
 use crate::app::{ContextSubmenuKind, Message};
-use crate::logic::context_menu::CONTEXT_MENU_ITEM_HEIGHT;
+use crate::logic::context_menu::{
+    CONTEXT_MENU_ITEM_HEIGHT, SUBMENU_CLOSE_HOVER_DELAY, SUBMENU_OPEN_HOVER_DELAY,
+};
 use crate::theme::{self, Palette};
-use crate::ui::controls::{menu_scrollbar, scrollable_style};
+use crate::ui::controls::{hover_intent, menu_scrollbar, scrollable_style};
 use crate::ui::icons::{Icon, icon};
 
 pub(super) const RADIUS_MENU: f32 = 12.0;
@@ -210,9 +210,11 @@ pub(super) fn plain_item<'a>(
         p,
     ));
     if close_submenu {
-        mouse_area(button)
-            .on_enter(Message::ContextMenuSubmenu(None))
-            .into()
+        hover_intent(
+            button,
+            SUBMENU_CLOSE_HOVER_DELAY,
+            Message::ContextMenuSubmenu(None),
+        )
     } else {
         button
     }
@@ -251,9 +253,11 @@ pub(super) fn submenu_trigger<'a>(
         Message::ContextMenuSubmenu(Some(submenu)),
         p,
     ));
-    mouse_area(button)
-        .on_enter(Message::ContextMenuSubmenu(Some(submenu)))
-        .into()
+    hover_intent(
+        button,
+        SUBMENU_OPEN_HOVER_DELAY,
+        Message::ContextMenuSubmenu(Some(submenu)),
+    )
 }
 
 pub(super) fn menu_label<'a>(label: &'a str, p: &Palette) -> Element<'a, Message> {

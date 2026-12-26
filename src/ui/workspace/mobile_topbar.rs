@@ -25,7 +25,6 @@ pub(super) fn mobile_topbar<'a>(
 ) -> Element<'a, Message> {
     let m = messages(app.settings.locale);
     let palette = *p;
-    let menu_p = theme::faded(p, app.anchored_menu_fade());
 
     let hamburger = tooltip(
         mobile_action_button(
@@ -72,7 +71,7 @@ pub(super) fn mobile_topbar<'a>(
             Message::CloseToolbarMenu,
             AnchorAlign::End,
             MENU_WIDTH,
-            &menu_p,
+            p,
         ));
     }
 
@@ -91,7 +90,7 @@ pub(super) fn mobile_topbar<'a>(
         Message::CloseToolbarMenu,
         AnchorAlign::End,
         MENU_WIDTH,
-        &menu_p,
+        p,
     ));
 
     let search = tooltip(

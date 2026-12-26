@@ -34,9 +34,6 @@ pub(super) fn properties_section<'a>(
     let date_order = app.settings.date_format;
     let time_format = app.settings.time_format;
     let mut rows: Vec<Element<'a, Message>> = Vec::new();
-    // Popover surfaces and their content fade with the anchored menu motion;
-    // the property rows and triggers keep the full palette.
-    let popover_p = theme::faded(p, app.anchored_menu_fade());
 
     let list = app.data.lists.iter().find(|item| item.id == task.list_id);
     let list_value = match list {
@@ -62,8 +59,7 @@ pub(super) fn properties_section<'a>(
         RowPopover {
             open: open == Some(InspectorPopover::List),
             kind: InspectorPopover::List,
-            content: list_popover(app, task, &popover_p),
-            palette: popover_p,
+            build_content: Box::new(move |popup_p: &Palette| list_popover(app, task, popup_p)),
         },
         locale,
         p,
@@ -84,8 +80,9 @@ pub(super) fn properties_section<'a>(
         RowPopover {
             open: open == Some(InspectorPopover::Priority),
             kind: InspectorPopover::Priority,
-            content: priority_popover(task, locale, &popover_p),
-            palette: popover_p,
+            build_content: Box::new(move |popup_p: &Palette| {
+                priority_popover(task, locale, popup_p)
+            }),
         },
         locale,
         p,
@@ -137,8 +134,7 @@ pub(super) fn properties_section<'a>(
         RowPopover {
             open: open == Some(InspectorPopover::Due),
             kind: InspectorPopover::Due,
-            content: due_editor(app, &popover_p),
-            palette: popover_p,
+            build_content: Box::new(move |popup_p: &Palette| due_editor(app, popup_p)),
         },
         locale,
         p,
@@ -173,8 +169,7 @@ pub(super) fn properties_section<'a>(
         RowPopover {
             open: open == Some(InspectorPopover::Repeat),
             kind: InspectorPopover::Repeat,
-            content: recurrence_editor(app, &popover_p),
-            palette: popover_p,
+            build_content: Box::new(move |popup_p: &Palette| recurrence_editor(app, popup_p)),
         },
         locale,
         p,
@@ -202,8 +197,7 @@ pub(super) fn properties_section<'a>(
             RowPopover {
                 open: open == Some(InspectorPopover::CompletedAt),
                 kind: InspectorPopover::CompletedAt,
-                content: completed_editor(app, &popover_p),
-                palette: popover_p,
+                build_content: Box::new(move |popup_p: &Palette| completed_editor(app, popup_p)),
             },
             locale,
             p,

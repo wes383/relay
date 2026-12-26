@@ -134,8 +134,6 @@ pub fn date_time_panel<'a>(props: DateTimePanelProps<'a, '_>, p: &Palette) -> El
             on_close: props.on_time_close,
         },
         p,
-        // The enclosing date/time popover already carries the fade palette.
-        1.0,
     );
     let time_section = container(column![header, input].spacing(6.0).width(Length::Fill))
         .padding(Padding::from([8, 8]))

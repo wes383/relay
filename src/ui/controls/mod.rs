@@ -8,6 +8,7 @@ mod cursor_override;
 mod display;
 mod ellipsis_text;
 mod hover_area;
+mod hover_intent;
 mod hover_select;
 mod ignore_input;
 mod input;
@@ -29,6 +30,7 @@ pub(crate) use cursor_override::cursor_override;
 pub use display::{AvatarSize, BadgeVariant, avatar, badge, kbd};
 pub use ellipsis_text::ellipsis_text;
 pub use hover_area::hover_area;
+pub(crate) use hover_intent::hover_intent;
 pub use hover_select::hover_select;
 pub(crate) use ignore_input::IgnoreInput;
 pub use input::{

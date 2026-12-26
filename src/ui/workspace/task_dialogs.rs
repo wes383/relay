@@ -105,7 +105,6 @@ pub(super) fn task_form_dialog_layer<'a>(
         .highlighted(app.menu_highlight(crate::app::MenuScope::TaskDialogList)),
         Message::TaskDialogListSelected,
         p,
-        app.anchored_menu_fade(),
     );
     let list_field = column![field_label(m.dialogs.list_label, false, p), list_select,]
         .spacing(6.0)
@@ -128,34 +127,36 @@ pub(super) fn task_form_dialog_layer<'a>(
     );
     let due_month = month_or_today(&dialog.due_picker_month, &app.today);
     let quick_dates = get_quick_date_options(&app.today, locale, app.settings.week_start);
-    let due_popup_p = theme::faded(p, app.anchored_menu_fade());
-    let due_panel = date_picker_panel(
-        DatePickerPanelProps {
-            date: &dialog.due_date,
-            today: &app.today,
-            view_month: &due_month,
-            min_date: None,
-            locale,
-            week_start: app.settings.week_start,
-            quick_dates: &quick_dates,
-            show_clear: true,
-            clear_label: m.date_picker.clear_date,
-            on_date: Message::TaskDialogDueDateChanged,
-            on_quick: None,
-            on_clear: Some(Message::TaskDialogDueDateChanged(String::new())),
-            on_prev_month: Message::TaskDialogDueMonthShift(-1),
-            on_next_month: Message::TaskDialogDueMonthShift(1),
-        },
-        &due_popup_p,
-    );
+    let base_palette = *p;
+    let build_due_panel = move |popup_p: &Palette| {
+        date_picker_panel(
+            DatePickerPanelProps {
+                date: &dialog.due_date,
+                today: &app.today,
+                view_month: &due_month,
+                min_date: None,
+                locale,
+                week_start: app.settings.week_start,
+                quick_dates: &quick_dates,
+                show_clear: true,
+                clear_label: m.date_picker.clear_date,
+                on_date: Message::TaskDialogDueDateChanged,
+                on_quick: None,
+                on_clear: Some(Message::TaskDialogDueDateChanged(String::new())),
+                on_prev_month: Message::TaskDialogDueMonthShift(-1),
+                on_next_month: Message::TaskDialogDueMonthShift(1),
+            },
+            popup_p,
+        )
+    };
     let date_field = column![
         field_label(m.date_picker.due_date, false, p),
         date_picker_popup(
             due_trigger,
-            due_panel,
+            build_due_panel,
             due_open,
             Message::TaskDialogDropdownClose,
-            &due_popup_p,
+            &base_palette,
         ),
     ]
     .spacing(6.0)
@@ -179,7 +180,6 @@ pub(super) fn task_form_dialog_layer<'a>(
                 on_close: Message::TaskDialogDropdownClose,
             },
             p,
-            app.anchored_menu_fade(),
         ),
     ]
     .spacing(6.0)

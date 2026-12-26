@@ -32,17 +32,20 @@ impl Default for PopoverOptions {
     }
 }
 
-pub fn popover<'a, Message: Clone + 'a>(
+pub fn popover<'a, Message: Clone + 'a, F>(
     trigger: impl Into<Element<'a, Message>>,
-    content: Element<'a, Message>,
+    build_content: F,
     open: bool,
     on_dismiss: Message,
     align: AnchorAlign,
     p: &Palette,
-) -> Element<'a, Message> {
+) -> Element<'a, Message>
+where
+    F: Fn(&Palette) -> Element<'a, Message> + 'a,
+{
     popover_with_options(
         trigger,
-        content,
+        build_content,
         open,
         on_dismiss,
         align,
@@ -51,55 +54,61 @@ pub fn popover<'a, Message: Clone + 'a>(
     )
 }
 
-pub fn popover_with_options<'a, Message: Clone + 'a>(
+pub fn popover_with_options<'a, Message: Clone + 'a, F>(
     trigger: impl Into<Element<'a, Message>>,
-    content: Element<'a, Message>,
+    build_content: F,
     open: bool,
     on_dismiss: Message,
     align: AnchorAlign,
     options: PopoverOptions,
     p: &Palette,
-) -> Element<'a, Message> {
-    let palette = *p;
-    let body: Element<'a, Message> = if options.scrollable {
-        let inner = container(content)
-            .padding(Padding {
-                top: 0.0,
-                bottom: 0.0,
-                left: options.padding.left,
-                right: options.padding.right,
-            })
-            .width(Length::Fill);
-        scrollable(column![inner].width(Length::Fill))
-            .direction(Direction::Vertical(menu_scrollbar()))
-            .width(Length::Fill)
-            .height(Length::Shrink)
-            .style(scrollable_style(palette))
-            .into()
-    } else {
-        content
-    };
-    let panel_padding = if options.scrollable {
-        // Keep the scrollbar at the panel edge so every floating menu has
-        // the same 3 px visual right gap; horizontal inset lives inside
-        // the scrollable content instead.
-        Padding {
-            top: options.padding.top,
-            bottom: options.padding.bottom,
-            left: 0.0,
-            right: 0.0,
+) -> Element<'a, Message>
+where
+    F: Fn(&Palette) -> Element<'a, Message> + 'a,
+{
+    let base_palette = *p;
+    let popup_builder = move |popup_p: &Palette| {
+        let content = build_content(popup_p);
+        let body: Element<'a, Message> = if options.scrollable {
+            let inner = container(content)
+                .padding(Padding {
+                    top: 0.0,
+                    bottom: 0.0,
+                    left: options.padding.left,
+                    right: options.padding.right,
+                })
+                .width(Length::Fill);
+            scrollable(column![inner].width(Length::Fill))
+                .direction(Direction::Vertical(menu_scrollbar()))
+                .width(Length::Fill)
+                .height(Length::Shrink)
+                .style(scrollable_style(*popup_p))
+                .into()
+        } else {
+            content
+        };
+        let panel_padding = if options.scrollable {
+            // Keep the scrollbar at the panel edge so every floating menu has
+            // the same 3 px visual right gap.
+            Padding {
+                top: options.padding.top,
+                bottom: options.padding.bottom,
+                left: 0.0,
+                right: 0.0,
+            }
+        } else {
+            options.padding
+        };
+        let mut panel = container(body)
+            .padding(panel_padding)
+            .width(Length::Fixed(options.width))
+            .style(popover_panel_style(*popup_p));
+        if let Some(max_height) = options.max_height {
+            panel = panel.max_height(max_height);
         }
-    } else {
-        options.padding
+        panel.into()
     };
-    let mut panel = container(body)
-        .padding(panel_padding)
-        .width(Length::Fixed(options.width))
-        .style(popover_panel_style(palette));
-    if let Some(max_height) = options.max_height {
-        panel = panel.max_height(max_height);
-    }
-    Anchored::new(trigger, panel, open, Some(on_dismiss))
+    Anchored::new(trigger, base_palette, popup_builder, open, Some(on_dismiss))
         .align(align)
         .gap(4.0)
         .duration(MENU_DURATION)

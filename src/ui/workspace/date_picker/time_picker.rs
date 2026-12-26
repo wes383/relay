@@ -84,7 +84,7 @@ pub struct TimeInputProps<'a> {
     pub on_close: Message,
 }
 
-pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette, fade: f32) -> Element<'a, Message> {
+pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     let trimmed = props.value.trim();
     let formatted = format_time_value(
@@ -156,16 +156,27 @@ pub fn time_input<'a>(props: TimeInputProps<'a>, p: &Palette, fade: f32) -> Elem
         ))
         .on_press_maybe(props.enabled.then_some(props.on_toggle))
         .into();
-    // Trigger keeps the full palette; the hour/minute popup fades with the
-    // anchored menu motion.
-    let popup_p = theme::faded(p, fade);
-    let panel = time_picker_panel(
-        props.value,
-        props.time_format,
-        props.locale,
-        props.ids,
-        props.on_change,
-        &popup_p,
-    );
-    date_picker_popup(trigger, panel, props.open, props.on_close, &popup_p)
+    let open = props.open;
+    let on_close = props.on_close.clone();
+    let popup_value = props.value;
+    let popup_format = props.time_format;
+    let popup_locale = props.locale;
+    let popup_ids = props.ids;
+    let popup_on_change = props.on_change;
+    date_picker_popup(
+        trigger,
+        move |popup_p: &Palette| {
+            time_picker_panel(
+                popup_value,
+                popup_format,
+                popup_locale,
+                popup_ids,
+                popup_on_change,
+                popup_p,
+            )
+        },
+        open,
+        on_close,
+        p,
+    )
 }

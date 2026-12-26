@@ -15,6 +15,7 @@ use crate::logic::quick_date_options::QuickDateOption;
 use crate::logic::week_start::WeekStart;
 use crate::theme::{self, Palette};
 
+#[derive(Clone)]
 pub struct DatePickerPanelProps<'a> {
     pub date: &'a str,
     pub today: &'a str,

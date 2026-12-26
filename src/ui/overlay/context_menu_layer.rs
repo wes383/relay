@@ -1,84 +1,105 @@
-//! Full-window right-click menu layer: backdrop, cursor placement, and submenu flip.
+//! Full-window right-click menu layer: backdrop, cursor placement, and submenu motion.
 
 use iced::advanced::widget;
-
 use iced::advanced::widget::Widget;
 
 use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, layout, mouse, renderer};
 
 use iced::widget::{container, mouse_area, space};
 
-use iced::{
-    Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Transformation, Vector,
-};
+use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector};
 
-use crate::logic::animation::{OVERLAY_SLIDE, overlay_slide_offset};
-
+use super::{ContextSubmenuBuilder, OverlayContentBuilder};
 use crate::logic::context_menu::{MenuPoint, context_menu_position, submenu_position};
+use crate::theme::Palette;
 
 mod draw;
-
 mod interaction;
+mod motion;
+
+use self::motion::ContextMenuMotion;
+
+pub(crate) struct ContextMenuLayerProps<'a, Message> {
+    pub build_menu: OverlayContentBuilder<'a, Message>,
+    pub submenu_key: Option<u8>,
+    pub build_submenu: ContextSubmenuBuilder<'a, Message>,
+    pub submenu_offset: f32,
+    pub palette: Palette,
+    pub anchor: Point,
+    pub on_dismiss: Message,
+    pub open: bool,
+}
 
 pub(crate) struct ContextMenuLayer<'a, Message> {
     backdrop: Element<'a, Message>,
     menu: Element<'a, Message>,
-    submenu: Option<Element<'a, Message>>,
+    submenu: Element<'a, Message>,
+    build_menu: OverlayContentBuilder<'a, Message>,
+    build_submenu: ContextSubmenuBuilder<'a, Message>,
+    base_palette: Palette,
     anchor: Point,
+    submenu_key: Option<u8>,
     submenu_offset: f32,
-    progress: f32,
-    closing: bool,
+    built_menu_value: f32,
+    built_submenu_value: f32,
+    built_submenu_key: Option<u8>,
+    open: bool,
 }
 
 pub(crate) fn context_menu_layer<'a, Message: Clone + 'a>(
-    menu: Element<'a, Message>,
-    submenu: Option<Element<'a, Message>>,
-    anchor: Point,
-    submenu_offset: f32,
-    on_dismiss: Message,
-    progress: f32,
-    closing: bool,
+    props: ContextMenuLayerProps<'a, Message>,
 ) -> Element<'a, Message> {
     let surface = container(space()).width(Length::Fill).height(Length::Fill);
-    let backdrop = mouse_area(surface).on_press(on_dismiss).into();
+    let backdrop = mouse_area(surface).on_press(props.on_dismiss).into();
+    let initial_palette = crate::theme::faded(&props.palette, 0.0);
+    let menu = (props.build_menu)(&initial_palette);
+    let submenu = match props.submenu_key {
+        Some(key) => (props.build_submenu)(key, &initial_palette),
+        None => space().into(),
+    };
     Element::new(ContextMenuLayer {
         backdrop,
         menu,
         submenu,
-        anchor,
-        submenu_offset,
-        progress,
-        closing,
+        build_menu: props.build_menu,
+        build_submenu: props.build_submenu,
+        base_palette: props.palette,
+        anchor: props.anchor,
+        submenu_key: props.submenu_key,
+        submenu_offset: props.submenu_offset,
+        built_menu_value: 0.0,
+        built_submenu_value: 0.0,
+        built_submenu_key: props.submenu_key,
+        open: props.open,
     })
 }
 
-fn overlay_transform(progress: f32) -> Transformation {
-    let slide = overlay_slide_offset(progress, false, OVERLAY_SLIDE);
-    Transformation::translate(0.0, slide)
-}
+impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLayer<'a, Message> {
+    fn tag(&self) -> widget::tree::Tag {
+        widget::tree::Tag::of::<ContextMenuMotion>()
+    }
 
-impl<Message: Clone> Widget<Message, Theme, Renderer> for ContextMenuLayer<'_, Message> {
+    fn state(&self) -> widget::tree::State {
+        widget::tree::State::new(ContextMenuMotion::new(
+            self.submenu_key,
+            self.submenu_offset,
+        ))
+    }
+
     fn children(&self) -> Vec<widget::Tree> {
-        let mut trees = vec![
+        vec![
             widget::Tree::new(&self.backdrop),
             widget::Tree::new(&self.menu),
-        ];
-        if let Some(submenu) = &self.submenu {
-            trees.push(widget::Tree::new(submenu));
-        }
-        trees
+            widget::Tree::new(&self.submenu),
+        ]
     }
 
     fn diff(&self, tree: &mut widget::Tree) {
-        if let Some(submenu) = &self.submenu {
-            tree.diff_children(&[
-                self.backdrop.as_widget(),
-                self.menu.as_widget(),
-                submenu.as_widget(),
-            ]);
-        } else {
-            tree.diff_children(&[self.backdrop.as_widget(), self.menu.as_widget()]);
-        }
+        tree.diff_children(&[
+            self.backdrop.as_widget(),
+            self.menu.as_widget(),
+            self.submenu.as_widget(),
+        ]);
     }
 
     fn size(&self) -> Size<Length> {
@@ -91,6 +112,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for ContextMenuLayer<'_, M
         renderer: &Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
+        self.sync_elements(tree);
         let bounds = limits.max();
         let child_limits = layout::Limits::new(Size::ZERO, bounds);
         let backdrop_node =
@@ -110,13 +132,15 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for ContextMenuLayer<'_, M
         let menu_node = menu_node.translate(Vector::new(position.x, position.y));
         let mut nodes = vec![backdrop_node, menu_node];
 
-        if let (Some(submenu), Some(submenu_tree)) =
-            (self.submenu.as_mut(), tree.children.get_mut(2))
-        {
-            let submenu_node =
-                submenu
-                    .as_widget_mut()
-                    .layout(submenu_tree, renderer, &child_limits);
+        let (active_submenu, active_offset) = {
+            let motion = tree.state.downcast_ref::<ContextMenuMotion>();
+            (motion.active_submenu, motion.active_submenu_offset)
+        };
+        let submenu_node =
+            self.submenu
+                .as_widget_mut()
+                .layout(&mut tree.children[2], renderer, &child_limits);
+        if active_submenu.is_some() {
             let submenu_size = submenu_node.bounds().size();
             let submenu_position = submenu_position(
                 MenuPoint {
@@ -124,11 +148,13 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for ContextMenuLayer<'_, M
                     y: position.y,
                 },
                 menu_size.width,
-                self.submenu_offset,
+                active_offset,
                 (submenu_size.width, submenu_size.height),
                 (bounds.width, bounds.height),
             );
             nodes.push(submenu_node.translate(Vector::new(submenu_position.x, submenu_position.y)));
+        } else {
+            nodes.push(submenu_node);
         }
         layout::Node::with_children(bounds, nodes)
     }
@@ -167,35 +193,32 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for ContextMenuLayer<'_, M
         renderer: &Renderer,
         operation: &mut dyn widget::Operation,
     ) {
-        if self.closing {
+        if !self.open {
             return;
         }
         operation.container(None, layout.bounds());
         operation.traverse(&mut |op| {
             let mut layouts = layout.children();
-            let Some(backdrop_layout) = layouts.next() else {
-                return;
-            };
-            let Some(menu_layout) = layouts.next() else {
-                return;
-            };
-            self.menu
-                .as_widget_mut()
-                .operate(&mut tree.children[1], menu_layout, renderer, op);
-            self.backdrop.as_widget_mut().operate(
-                &mut tree.children[0],
-                backdrop_layout,
-                renderer,
-                op,
-            );
-            if let (Some(submenu), Some(submenu_tree), Some(submenu_layout)) = (
-                self.submenu.as_mut(),
-                tree.children.get_mut(2),
-                layouts.next(),
-            ) {
-                submenu
+            if let Some(backdrop_layout) = layouts.next() {
+                self.backdrop.as_widget_mut().operate(
+                    &mut tree.children[0],
+                    backdrop_layout,
+                    renderer,
+                    op,
+                );
+            }
+            if let Some(menu_layout) = layouts.next() {
+                self.menu
                     .as_widget_mut()
-                    .operate(submenu_tree, submenu_layout, renderer, op);
+                    .operate(&mut tree.children[1], menu_layout, renderer, op);
+            }
+            if let Some(submenu_layout) = layouts.next() {
+                self.submenu.as_widget_mut().operate(
+                    &mut tree.children[2],
+                    submenu_layout,
+                    renderer,
+                    op,
+                );
             }
         });
     }

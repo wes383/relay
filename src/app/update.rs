@@ -1,6 +1,5 @@
 use super::{Message, RelayApp};
 use iced::Task;
-use std::time::Instant;
 
 mod calendar_board;
 mod context_menu;
@@ -29,7 +28,7 @@ impl RelayApp {
             }
             _ => {}
         }
-        let now = Instant::now();
+        let now = self.boot_config.clock.now_instant();
         let was_sheet_open = self.task_sheet_open();
         let previous_task = if was_sheet_open {
             self.selected_task_id.clone()
