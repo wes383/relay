@@ -1,4 +1,4 @@
-//! Bilingual copy catalog ported 1:1 from `messages.ts` (355 entries).
+//! Bilingual copy catalog ported 1:1 from `messages.ts` (355 entries), plus quick-add bar copy.
 
 mod en;
 #[cfg(feature = "gallery")]

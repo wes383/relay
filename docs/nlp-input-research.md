@@ -1,6 +1,6 @@
 # Natural-language task input — research and recommendation
 
-- Status: research only, no product code changed (2026-12-25)
+- Status: implemented (2026-12-26) — offline zh/en parser in `src/logic/nlp_input/` and quick-add overlay; see `docs/PROGRESS.md` hardening slice 19 and `docs/DEVIATIONS.md` for heuristic boundaries
 - Scope: typed natural-language capture in Relay Desktop (Rust 2024 + Iced 0.14, Windows personal todo app)
 
 ## 1. Question
