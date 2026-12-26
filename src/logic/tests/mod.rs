@@ -12,6 +12,7 @@ mod layout;
 mod nlp_input;
 mod overlay;
 mod persistence;
+mod quick_add;
 mod recurrence;
 mod screenshot;
 mod sidebar;

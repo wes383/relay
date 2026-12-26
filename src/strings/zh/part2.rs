@@ -173,6 +173,18 @@ pub const CONTEXT_MENU: ContextMenuMessages = ContextMenuMessages {
     no_lists: "暂无清单",
 };
 
+pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
+    placeholder: "添加任务，试试「明天下午3点 开会 #工作 p1」",
+    input_aria: "快速添加任务",
+    preview_label: "待创建",
+    preview_empty: "输入任务标题，可附带日期、循环、#清单 和 p1–p4 优先级",
+    title_missing: "请输入任务标题",
+    submit: "添加",
+    submit_aria: "创建任务",
+    syntax_hint: "#清单 指定清单 · p1–p4 指定优先级",
+    keys_hint: "Enter 创建 · Esc 关闭",
+};
+
 fn toast_completed_next(date: &str) -> String {
     format!("已完成 · 下次 {date}")
 }

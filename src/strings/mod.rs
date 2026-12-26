@@ -31,6 +31,7 @@ static ZH: Messages = Messages {
     date_picker: zh::DATE_PICKER,
     recurrence_controls: zh::RECURRENCE_CONTROLS,
     context_menu: zh::CONTEXT_MENU,
+    quick_add: zh::QUICK_ADD,
     toast: zh::TOAST,
     storage: zh::STORAGE,
 };
@@ -51,6 +52,7 @@ static EN: Messages = Messages {
     date_picker: en::DATE_PICKER,
     recurrence_controls: en::RECURRENCE_CONTROLS,
     context_menu: en::CONTEXT_MENU,
+    quick_add: en::QUICK_ADD,
     toast: en::TOAST,
     storage: en::STORAGE,
 };
@@ -128,6 +130,9 @@ mod tests {
             assert!(!m.date_picker.quick_today.is_empty());
             assert!(!m.recurrence_controls.every.is_empty());
             assert!(!m.context_menu.no_lists.is_empty());
+            assert!(!m.quick_add.placeholder.is_empty());
+            assert!(!m.quick_add.preview_empty.is_empty());
+            assert!(!m.quick_add.submit.is_empty());
             assert!(!m.toast.completed.is_empty());
             assert!(!m.dialogs.create_desc.is_empty());
             assert!(!m.dialogs.list_desc.is_empty());

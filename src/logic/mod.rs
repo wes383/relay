@@ -19,6 +19,7 @@ pub mod limits;
 pub mod nlp_input;
 pub mod overlay;
 pub mod persistence;
+pub mod quick_add;
 pub mod quick_date_options;
 pub mod recurrence;
 pub mod screenshot;

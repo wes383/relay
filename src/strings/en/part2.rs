@@ -182,6 +182,18 @@ pub const CONTEXT_MENU: ContextMenuMessages = ContextMenuMessages {
     no_lists: "No lists yet",
 };
 
+pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
+    placeholder: "Add a task — try “tomorrow 3pm meeting #Work p1”",
+    input_aria: "Quick add task",
+    preview_label: "New task",
+    preview_empty: "Type a title with optional date, repeat, #list, and p1–p4 priority",
+    title_missing: "Enter a task title",
+    submit: "Add",
+    submit_aria: "Create task",
+    syntax_hint: "#list sets a list · p1–p4 sets priority",
+    keys_hint: "Enter to add · Esc to close",
+};
+
 fn toast_completed_next(date: &str) -> String {
     format!("Completed · Next {date}")
 }

@@ -80,6 +80,19 @@ pub struct ContextMenuMessages {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct QuickAddMessages {
+    pub placeholder: &'static str,
+    pub input_aria: &'static str,
+    pub preview_label: &'static str,
+    pub preview_empty: &'static str,
+    pub title_missing: &'static str,
+    pub submit: &'static str,
+    pub submit_aria: &'static str,
+    pub syntax_hint: &'static str,
+    pub keys_hint: &'static str,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct ToastMessages {
     pub undo: &'static str,
     pub completed_next: fn(&str) -> String,

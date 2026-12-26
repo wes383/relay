@@ -17,6 +17,7 @@ pub struct Messages {
     pub date_picker: DatePickerMessages,
     pub recurrence_controls: RecurrenceControlsMessages,
     pub context_menu: ContextMenuMessages,
+    pub quick_add: QuickAddMessages,
     pub toast: ToastMessages,
     pub storage: StorageMessages,
 }
