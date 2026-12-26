@@ -15,13 +15,15 @@ use crate::ui::icons::{Icon, icon_inherit};
 const ACTION_ICON_SIZE: f32 = 28.0;
 const ACTION_ICON_PADDING: f32 = 8.0;
 const NEW_TASK_ICON: f32 = 14.0;
-const NEW_TASK_GAP: f32 = 8.0;
+const NEW_TASK_ICON_GAP: f32 = 8.0;
 const NEW_TASK_BUTTON_INSET: f32 = 20.0;
 const NEW_TASK_ROW_INSET: f32 = 20.0;
 const NEW_TASK_ACTION_GROUP: f32 = ACTION_ICON_SIZE * 2.0 + 2.0;
 const NEW_TASK_ROW_GAP: f32 = 8.0;
-const KBD_PAD_MAX: f32 = 9.0;
-const KBD_PAD_MIN: f32 = 3.0;
+const KBD_PAD: f32 = 9.0;
+/// Minimum gap kept between the label and the shortcut pill before the pill
+/// is dropped entirely.
+const NEW_TASK_PILL_MIN_GAP: f32 = 4.0;
 
 fn action_icon<'a>(
     icon: Icon,
@@ -140,28 +142,33 @@ pub(super) fn new_task_button<'a>(
     button_width: Option<f32>,
 ) -> Element<'a, Message> {
     let palette = *p;
-    let kbd_pad = button_width
+    let label_width = measure_width(m.common.new_task, 12.0, theme::font(Weight::Medium));
+    let glyph_width = measure_width("C", 9.0, theme::font(Weight::Medium));
+    let show_kbd = button_width
         .map(|width| {
             let inner = width - NEW_TASK_BUTTON_INSET;
-            let label_width = measure_width(m.common.new_task, 12.0, theme::font(Weight::Medium));
-            let glyph_width = measure_width("C", 9.0, theme::font(Weight::Medium));
-            kbd_padding_for(inner, label_width, glyph_width)
+            pill_gap(inner, label_width, glyph_width).is_some()
         })
-        .unwrap_or(KBD_PAD_MAX);
+        .unwrap_or(true);
+    let mut parts: Vec<Element<'a, Message>> = vec![
+        icon_inherit(Icon::SquarePen, NEW_TASK_ICON, 1.9),
+        space().width(Length::Fixed(NEW_TASK_ICON_GAP)).into(),
+        text(m.common.new_task)
+            .size(12.0)
+            .font(theme::font(Weight::Medium))
+            .color(palette.ink.c900)
+            .wrapping(iced::widget::text::Wrapping::None)
+            .into(),
+        space().width(Length::Fill).into(),
+    ];
+    if show_kbd {
+        parts.push(new_task_kbd("C", p));
+    }
     let content = container(
-        row![
-            icon_inherit(Icon::SquarePen, NEW_TASK_ICON, 1.9),
-            text(m.common.new_task)
-                .size(12.0)
-                .font(theme::font(Weight::Medium))
-                .color(palette.ink.c900)
-                .wrapping(iced::widget::text::Wrapping::None),
-            space().width(Length::Fill),
-            new_task_kbd("C", kbd_pad, p),
-        ]
-        .spacing(NEW_TASK_GAP)
-        .align_y(Vertical::Center)
-        .width(Length::Fill),
+        row(parts)
+            .spacing(0.0)
+            .align_y(Vertical::Center)
+            .width(Length::Fill),
     )
     .padding(Padding {
         left: 10.0,
@@ -197,20 +204,17 @@ pub(super) fn new_task_button<'a>(
         .into()
 }
 
-/// Horizontal padding for the shortcut pill: full padding normally, shrinking
-/// first when the sidebar is narrow so the label never truncates or overflows.
-fn kbd_padding_for(inner_width: f32, label_width: f32, glyph_width: f32) -> f32 {
-    let fixed = NEW_TASK_ICON + NEW_TASK_GAP * 3.0 + label_width + glyph_width;
-    ((inner_width - fixed) / 2.0)
-        .clamp(KBD_PAD_MIN, KBD_PAD_MAX)
-        .floor()
+/// Flexible gap between the label and the shortcut pill. The pill keeps its
+/// full 9 px horizontal padding; when the sidebar narrows this gap shrinks
+/// first, and once it would drop below the minimum the pill is hidden.
+fn pill_gap(inner_width: f32, label_width: f32, glyph_width: f32) -> Option<f32> {
+    let pill_width = glyph_width + KBD_PAD * 2.0;
+    let fixed = NEW_TASK_ICON + NEW_TASK_ICON_GAP + label_width + pill_width;
+    let gap = inner_width - fixed;
+    (gap >= NEW_TASK_PILL_MIN_GAP).then_some(gap)
 }
 
-fn new_task_kbd<'a, Message: 'a>(
-    label: &'a str,
-    horizontal_padding: f32,
-    p: &Palette,
-) -> Element<'a, Message> {
+fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
     container(
         text(label)
@@ -222,8 +226,8 @@ fn new_task_kbd<'a, Message: 'a>(
     .padding(Padding {
         top: 0.0,
         bottom: 0.0,
-        left: horizontal_padding,
-        right: horizontal_padding,
+        left: KBD_PAD,
+        right: KBD_PAD,
     })
     .align_x(Horizontal::Center)
     .align_y(Vertical::Center)
@@ -244,13 +248,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shortcut_pill_shrinks_padding_before_text_overflows() {
+    fn shortcut_pill_gap_shrinks_first_and_hides_when_too_narrow() {
         let zh_label = 48.0;
         let glyph = 6.4;
-        assert_eq!(kbd_padding_for(118.0, zh_label, glyph), 9.0);
-        let narrow = kbd_padding_for(102.0, zh_label, glyph);
-        assert!((KBD_PAD_MIN..9.0).contains(&narrow));
-        let needed = NEW_TASK_ICON + NEW_TASK_GAP * 3.0 + zh_label + glyph + narrow * 2.0;
-        assert!(needed <= 102.0, "label must fit without truncation");
+        let wide = pill_gap(118.0, zh_label, glyph).expect("default width shows pill");
+        let narrow = pill_gap(102.0, zh_label, glyph).expect("minimum sidebar still fits pill");
+        assert!(narrow < wide);
+        assert!(narrow >= NEW_TASK_PILL_MIN_GAP);
+        assert!(pill_gap(90.0, zh_label, glyph).is_none());
     }
 }
