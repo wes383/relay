@@ -9,11 +9,19 @@ use super::sidebar_style::icon_button;
 use crate::app::Message;
 use crate::strings::{APP_NAME, Messages};
 use crate::theme::{self, Palette};
-use crate::ui::controls::{ellipsis_text, tooltip_with_shortcut};
+use crate::ui::controls::{measure_width, tooltip_with_shortcut};
 use crate::ui::icons::{Icon, icon_inherit};
 
 const ACTION_ICON_SIZE: f32 = 28.0;
 const ACTION_ICON_PADDING: f32 = 8.0;
+const NEW_TASK_ICON: f32 = 14.0;
+const NEW_TASK_GAP: f32 = 8.0;
+const NEW_TASK_BUTTON_INSET: f32 = 20.0;
+const NEW_TASK_ROW_INSET: f32 = 20.0;
+const NEW_TASK_ACTION_GROUP: f32 = ACTION_ICON_SIZE * 2.0 + 2.0;
+const NEW_TASK_ROW_GAP: f32 = 8.0;
+const KBD_PAD_MAX: f32 = 9.0;
+const KBD_PAD_MIN: f32 = 3.0;
 
 fn action_icon<'a>(
     icon: Icon,
@@ -81,10 +89,16 @@ pub(super) fn top_actions<'a>(m: &'static Messages, p: &Palette) -> Element<'a, 
 
 /// Desktop expanded sidebar first row: the New Task button fills the remaining
 /// width with Search and Settings icon buttons on its right (same 36 px row).
-pub(super) fn new_task_row<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
+pub(super) fn new_task_row<'a>(
+    m: &'static Messages,
+    p: &Palette,
+    sidebar_width: f32,
+) -> Element<'a, Message> {
+    let button_width =
+        sidebar_width - NEW_TASK_ROW_INSET - NEW_TASK_ACTION_GROUP - NEW_TASK_ROW_GAP;
     container(
         row![
-            new_task_button(m, p),
+            new_task_button(m, p, Some(button_width)),
             row![
                 action_icon(
                     Icon::Search,
@@ -120,26 +134,32 @@ pub(super) fn new_task_row<'a>(m: &'static Messages, p: &Palette) -> Element<'a,
     .into()
 }
 
-pub(super) fn new_task_button<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
+pub(super) fn new_task_button<'a>(
+    m: &'static Messages,
+    p: &Palette,
+    button_width: Option<f32>,
+) -> Element<'a, Message> {
     let palette = *p;
-    // The label takes the remaining width and truncates with an ellipsis so
-    // the C pill keeps its full width and right padding at the minimum sidebar
-    // width instead of overflowing the button's right inset.
-    let label = container(ellipsis_text(
-        m.common.new_task,
-        12.0,
-        theme::font(Weight::Medium),
-        palette.ink.c900,
-    ))
-    .width(Length::Fill)
-    .clip(true);
+    let kbd_pad = button_width
+        .map(|width| {
+            let inner = width - NEW_TASK_BUTTON_INSET;
+            let label_width = measure_width(m.common.new_task, 12.0, theme::font(Weight::Medium));
+            let glyph_width = measure_width("C", 9.0, theme::font(Weight::Medium));
+            kbd_padding_for(inner, label_width, glyph_width)
+        })
+        .unwrap_or(KBD_PAD_MAX);
     let content = container(
         row![
-            icon_inherit(Icon::SquarePen, 14.0, 1.9),
-            label,
-            new_task_kbd("C", p),
+            icon_inherit(Icon::SquarePen, NEW_TASK_ICON, 1.9),
+            text(m.common.new_task)
+                .size(12.0)
+                .font(theme::font(Weight::Medium))
+                .color(palette.ink.c900)
+                .wrapping(iced::widget::text::Wrapping::None),
+            space().width(Length::Fill),
+            new_task_kbd("C", kbd_pad, p),
         ]
-        .spacing(8.0)
+        .spacing(NEW_TASK_GAP)
         .align_y(Vertical::Center)
         .width(Length::Fill),
     )
@@ -177,7 +197,20 @@ pub(super) fn new_task_button<'a>(m: &'static Messages, p: &Palette) -> Element<
         .into()
 }
 
-fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Message> {
+/// Horizontal padding for the shortcut pill: full padding normally, shrinking
+/// first when the sidebar is narrow so the label never truncates or overflows.
+fn kbd_padding_for(inner_width: f32, label_width: f32, glyph_width: f32) -> f32 {
+    let fixed = NEW_TASK_ICON + NEW_TASK_GAP * 3.0 + label_width + glyph_width;
+    ((inner_width - fixed) / 2.0)
+        .clamp(KBD_PAD_MIN, KBD_PAD_MAX)
+        .floor()
+}
+
+fn new_task_kbd<'a, Message: 'a>(
+    label: &'a str,
+    horizontal_padding: f32,
+    p: &Palette,
+) -> Element<'a, Message> {
     let palette = *p;
     container(
         text(label)
@@ -189,8 +222,8 @@ fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Mes
     .padding(Padding {
         top: 0.0,
         bottom: 0.0,
-        left: 9.0,
-        right: 9.0,
+        left: horizontal_padding,
+        right: horizontal_padding,
     })
     .align_x(Horizontal::Center)
     .align_y(Vertical::Center)
@@ -204,4 +237,20 @@ fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Mes
         ..Default::default()
     })
     .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shortcut_pill_shrinks_padding_before_text_overflows() {
+        let zh_label = 48.0;
+        let glyph = 6.4;
+        assert_eq!(kbd_padding_for(118.0, zh_label, glyph), 9.0);
+        let narrow = kbd_padding_for(102.0, zh_label, glyph);
+        assert!((KBD_PAD_MIN..9.0).contains(&narrow));
+        let needed = NEW_TASK_ICON + NEW_TASK_GAP * 3.0 + zh_label + glyph + narrow * 2.0;
+        assert!(needed <= 102.0, "label must fit without truncation");
+    }
 }

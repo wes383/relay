@@ -32,6 +32,7 @@ pub(crate) use chevron::rotating_chevron;
 pub(crate) use cursor_override::cursor_override;
 pub use display::{AvatarSize, BadgeVariant, avatar, badge, kbd};
 pub use ellipsis_text::ellipsis_text;
+pub(crate) use ellipsis_text::measure_width;
 pub use hover_area::hover_area;
 pub(crate) use hover_intent::hover_intent;
 pub use hover_select::hover_select;

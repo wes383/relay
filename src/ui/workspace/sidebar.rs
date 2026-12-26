@@ -112,8 +112,9 @@ fn sidebar_body<'a>(app: &'a RelayApp, p: &Palette, sheet: bool) -> Element<'a, 
     let lists_body: Element<'a, Message> =
         reveal_height(lists_scroll(app, m, p, sheet), app.lists_section_progress());
 
+    let sidebar_width = f32::from(layout::clamp_sidebar_width(app.layout.sidebar_width));
     let new_task: Element<'a, Message> = if sheet {
-        container(new_task_button(m, p))
+        container(new_task_button(m, p, None))
             .width(Length::Fill)
             .padding(Padding {
                 top: 4.0,
@@ -123,7 +124,7 @@ fn sidebar_body<'a>(app: &'a RelayApp, p: &Palette, sheet: bool) -> Element<'a, 
             })
             .into()
     } else {
-        new_task_row(m, p)
+        new_task_row(m, p, sidebar_width)
     };
     let mut sections: Vec<Element<'a, Message>> = Vec::new();
     if sheet {

@@ -51,6 +51,12 @@ fn is_flattened_break(ch: char) -> bool {
     )
 }
 
+/// Measures the single-line width of `content` with the same text settings the
+/// ellipsis widget uses, for layout helpers that need exact label widths.
+pub(crate) fn measure_width(content: &str, size: f32, font: Font) -> f32 {
+    measure(content, size, font).width
+}
+
 /// Flattens line breaks and tabs into single spaces so the widget always lays out on one line.
 /// Text without flattened breaks is returned borrowed without allocating.
 fn single_line(content: Cow<'_, str>) -> Cow<'_, str> {
