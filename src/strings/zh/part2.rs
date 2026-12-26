@@ -181,6 +181,7 @@ pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
     title_missing: "请输入任务标题",
     submit: "添加",
     submit_aria: "创建任务",
+    open_details: "详情",
     enter_action: "创建",
     escape_action: "关闭",
 };

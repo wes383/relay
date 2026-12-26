@@ -147,18 +147,8 @@ impl RelayApp {
             }
             return Task::none();
         }
-        // 'c' starts a new task only when no menu or modal consumes keys.
+        // 'c' opens the quick-add bar only when no menu or modal consumes keys.
         if typed.eq_ignore_ascii_case(&'c')
-            && !self.modal_open()
-            && self.command_palette.is_none()
-            && self.context_menu.is_none()
-            && self.active_menu_scope().is_none()
-        {
-            return self.start_new_task();
-        }
-        // 'q' opens the Todoist-style quick-add bar outside modals and menus.
-        if typed.eq_ignore_ascii_case(&'q')
-            && self.quick_add.is_none()
             && !self.modal_open()
             && self.command_palette.is_none()
             && self.context_menu.is_none()

@@ -88,6 +88,7 @@ pub struct QuickAddMessages {
     pub title_missing: &'static str,
     pub submit: &'static str,
     pub submit_aria: &'static str,
+    pub open_details: &'static str,
     pub enter_action: &'static str,
     pub escape_action: &'static str,
 }

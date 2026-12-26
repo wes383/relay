@@ -4,10 +4,10 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use chrono::Local;
 use iced::theme::Mode;
 
-use crate::app::{BootConfig, Message, RelayApp};
+use crate::app::{BootConfig, Message, RelayApp, TaskDialogMode};
 use crate::logic::clock::Clock;
 use crate::logic::i18n::Locale;
-use crate::logic::recurrence::RecurrenceFreq;
+use crate::logic::recurrence::{RecurrenceFreq, RecurrencePresetId, RecurrenceStopMode};
 use crate::logic::week_start::WeekStart;
 use crate::logic::workspace_data::TaskPriority;
 use crate::storage::{StoredState, UserSettings};
@@ -69,7 +69,7 @@ fn added_task<'a>(
 }
 
 #[test]
-fn q_opens_quick_add_and_submit_creates_parsed_task() {
+fn c_opens_quick_add_and_submit_creates_parsed_task() {
     let mut app = test_app("2026-12-25", 10, 0);
     send(&mut app, Message::SelectList("life".to_owned()));
     let nav_before = app.active_nav();
@@ -78,8 +78,9 @@ fn q_opens_quick_add_and_submit_creates_parsed_task() {
     let count_before = app.data.tasks.len();
     let ids_before = task_ids(&app);
 
-    send(&mut app, Message::MenuTypeahead('q'));
+    send(&mut app, Message::MenuTypeahead('c'));
     assert!(app.quick_add().is_some());
+    assert!(app.task_dialog.is_none());
     assert_eq!(app.quick_add().unwrap().resolved_list_id(), Some("life"));
     assert_eq!(app.quick_add().unwrap().input, "");
 
@@ -187,6 +188,7 @@ fn modal_guards_are_mutual_between_quick_add_and_command_palette() {
     assert!(app.command_palette().is_some());
 
     send(&mut app, Message::QuickAddOpen);
+    send(&mut app, Message::MenuTypeahead('c'));
     send(&mut app, Message::MenuTypeahead('q'));
     assert!(app.quick_add().is_none());
 
@@ -198,7 +200,10 @@ fn modal_guards_are_mutual_between_quick_add_and_command_palette() {
     }
     assert!(app.command_palette().is_none());
 
-    send(&mut app, Message::QuickAddOpen);
+    // `q` no longer opens quick add; `c` does.
+    send(&mut app, Message::MenuTypeahead('q'));
+    assert!(app.quick_add().is_none());
+    send(&mut app, Message::MenuTypeahead('c'));
     assert!(app.quick_add().is_some());
     send(&mut app, Message::CommandPaletteOpen);
     assert!(app.command_palette().is_none());
@@ -210,4 +215,84 @@ fn modal_guards_are_mutual_between_quick_add_and_command_palette() {
         send(&mut app, Message::FrameTick);
     }
     assert!(app.quick_add().is_none());
+}
+
+#[test]
+fn details_opens_prefilled_create_dialog_from_natural_language_input() {
+    let mut app = test_app("2026-12-25", 10, 0);
+    send(&mut app, Message::SelectList("life".to_owned()));
+    let ids_before = task_ids(&app);
+
+    send(&mut app, Message::MenuTypeahead('c'));
+    send(
+        &mut app,
+        Message::QuickAddInputChanged("明天 15:30 写周报 #工作 p1".to_owned()),
+    );
+    send(&mut app, Message::QuickAddOpenDetails);
+
+    assert!(app.quick_add().is_none());
+    let dialog = app.task_dialog.as_ref().expect("task dialog opens");
+    assert_eq!(dialog.mode, TaskDialogMode::Create);
+    assert_eq!(dialog.title, "写周报");
+    assert_eq!(dialog.description.text().trim(), "");
+    assert_eq!(dialog.list_id, "work");
+    assert_eq!(dialog.due_date, "2026-12-26");
+    assert_eq!(dialog.due_time, "15:30");
+    assert_eq!(dialog.priority, TaskPriority::P1);
+    assert_eq!(dialog.recurrence.preset, RecurrencePresetId::None);
+    assert_eq!(dialog.initial_due_date, "2026-12-26");
+    assert!(dialog.error.is_none());
+    assert_eq!(task_ids(&app), ids_before);
+}
+
+#[test]
+fn details_carries_recurrence_and_blank_input_opens_empty_dialog_with_default_list() {
+    let mut app = test_app("2026-12-25", 10, 0);
+    send(&mut app, Message::SelectList("life".to_owned()));
+    let ids_before = task_ids(&app);
+    send(&mut app, Message::QuickAddOpen);
+    send(
+        &mut app,
+        Message::QuickAddInputChanged("每天 跑步 共3次".to_owned()),
+    );
+    send(&mut app, Message::QuickAddOpenDetails);
+
+    assert!(app.quick_add().is_none());
+    {
+        let dialog = app.task_dialog.as_ref().expect("task dialog opens");
+        assert_eq!(dialog.title, "跑步");
+        assert_eq!(dialog.list_id, "life");
+        assert_eq!(dialog.due_date, "2026-12-25");
+        assert_eq!(dialog.due_time, "");
+        assert_eq!(dialog.priority, TaskPriority::P4);
+        assert_eq!(dialog.recurrence.preset, RecurrencePresetId::Daily);
+        assert_eq!(dialog.recurrence.stop_mode, RecurrenceStopMode::Count);
+        assert_eq!(dialog.recurrence.max_occurrences, "3");
+    }
+    send(&mut app, Message::TaskDialogSubmit);
+    let task = added_task(&app, &ids_before);
+    assert_eq!(task.title, "跑步");
+    assert_eq!(task.list_id, "life");
+    assert_eq!(task.due_date.as_deref(), Some("2026-12-25"));
+    let rule = task.recurrence.as_ref().expect("daily recurrence");
+    assert_eq!(rule.freq, RecurrenceFreq::Daily);
+    assert_eq!(rule.max_occurrences, Some(3));
+
+    let mut blank = test_app("2026-12-25", 10, 0);
+    send(&mut blank, Message::SelectList("life".to_owned()));
+    let count_before = blank.data.tasks.len();
+    send(&mut blank, Message::MenuTypeahead('c'));
+    send(&mut blank, Message::QuickAddInputChanged("   ".to_owned()));
+    send(&mut blank, Message::QuickAddOpenDetails);
+
+    assert!(blank.quick_add().is_none());
+    let dialog = blank.task_dialog.as_ref().expect("task dialog opens");
+    assert_eq!(dialog.mode, TaskDialogMode::Create);
+    assert_eq!(dialog.title, "");
+    assert_eq!(dialog.list_id, "life");
+    assert_eq!(dialog.due_date, "");
+    assert_eq!(dialog.due_time, "");
+    assert_eq!(dialog.priority, TaskPriority::P4);
+    assert_eq!(dialog.recurrence.preset, RecurrencePresetId::None);
+    assert_eq!(blank.data.tasks.len(), count_before);
 }

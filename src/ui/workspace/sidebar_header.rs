@@ -147,7 +147,7 @@ pub(super) fn new_task_button<'a>(m: &'static Messages, p: &Palette) -> Element<
         .width(Length::Fill)
         .height(Length::Fixed(36.0))
         .padding(0)
-        .on_press(Message::StartNewTask)
+        .on_press(Message::QuickAddOpen)
         .style(move |_, status| {
             let hovered = matches!(
                 status,
@@ -181,7 +181,7 @@ fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Mes
     )
     .width(Length::Fixed(19.0))
     .height(Length::Fixed(18.0))
-    .padding(Padding::from([0, 6]))
+    .padding(Padding::ZERO)
     .align_x(Horizontal::Center)
     .align_y(Vertical::Center)
     .style(move |_| container::Style {

@@ -190,6 +190,7 @@ pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
     title_missing: "Enter a task title",
     submit: "Add",
     submit_aria: "Create task",
+    open_details: "Details",
     enter_action: "to add",
     escape_action: "to close",
 };

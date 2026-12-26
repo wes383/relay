@@ -47,12 +47,12 @@ impl RelayApp {
         } else {
             None
         };
-        self.open_create_task_dialog(TaskDialogSeed {
+        self.open_create_task_dialog(TaskDialogSeed::new(
             list_id,
             due_date,
-            due_time: None,
-            priority: TaskPriority::P4,
-        })
+            None,
+            TaskPriority::P4,
+        ))
     }
 
     pub(in crate::app) fn start_new_task_for_view(&mut self) -> Task<Message> {
@@ -71,12 +71,12 @@ impl RelayApp {
         } else if view.is_today_view {
             due_date = Some(self.today.clone());
         }
-        self.open_create_task_dialog(TaskDialogSeed {
+        self.open_create_task_dialog(TaskDialogSeed::new(
             list_id,
             due_date,
-            due_time: None,
-            priority: TaskPriority::P4,
-        })
+            None,
+            TaskPriority::P4,
+        ))
     }
 
     pub(in crate::app) fn start_group_new_task(&mut self, group_id: &str) -> Task<Message> {
@@ -88,14 +88,14 @@ impl RelayApp {
             return Task::none();
         };
         let defaults = group.add_defaults.clone().unwrap_or_default();
-        let seed = TaskDialogSeed {
-            list_id: defaults
+        let seed = TaskDialogSeed::new(
+            defaults
                 .list_id
                 .or_else(|| view.default_list_for_add.map(str::to_string)),
-            due_date: defaults.due_date.flatten(),
-            due_time: None,
-            priority: defaults.priority.unwrap_or(TaskPriority::P4),
-        };
+            defaults.due_date.flatten(),
+            None,
+            defaults.priority.unwrap_or(TaskPriority::P4),
+        );
         self.collapsed_groups.remove(group_id);
         self.open_create_task_dialog(seed)
     }

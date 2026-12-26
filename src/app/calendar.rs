@@ -133,12 +133,12 @@ impl RelayApp {
             return Task::none();
         }
         self.calendar_unscheduled_open = false;
-        let seed = TaskDialogSeed {
-            list_id: self.active_list_id.clone(),
-            due_date: Some(date_key.to_owned()),
+        let seed = TaskDialogSeed::new(
+            self.active_list_id.clone(),
+            Some(date_key.to_owned()),
             due_time,
-            priority: TaskPriority::P4,
-        };
+            TaskPriority::P4,
+        );
         self.open_create_task_dialog(seed)
     }
 

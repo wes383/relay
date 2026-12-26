@@ -4,9 +4,9 @@ use iced::widget::{Id, text_editor};
 
 use super::{RecurrenceDraft, RelayApp};
 
-use crate::logic::recurrence::RecurrenceFreq;
+use crate::logic::recurrence::{RecurrenceFreq, RecurrenceRule};
 
-use crate::logic::workspace_data::{ListMeta, Task as DataTask, TaskPriority};
+use crate::logic::workspace_data::{ListMeta, Task as DataTask, TaskDraft, TaskPriority};
 
 mod handlers;
 
@@ -64,10 +64,49 @@ pub struct TaskDialogState {
 }
 
 pub(in crate::app) struct TaskDialogSeed {
+    pub title: String,
     pub list_id: Option<String>,
     pub due_date: Option<String>,
     pub due_time: Option<String>,
     pub priority: TaskPriority,
+    pub recurrence: Option<RecurrenceRule>,
+}
+
+impl TaskDialogSeed {
+    pub fn new(
+        list_id: Option<String>,
+        due_date: Option<String>,
+        due_time: Option<String>,
+        priority: TaskPriority,
+    ) -> Self {
+        Self {
+            title: String::new(),
+            list_id,
+            due_date,
+            due_time,
+            priority,
+            recurrence: None,
+        }
+    }
+
+    pub fn from_draft(draft: Option<TaskDraft>, default_list_id: &str) -> Self {
+        match draft {
+            Some(draft) => Self {
+                title: draft.title,
+                list_id: (!draft.list_id.is_empty()).then_some(draft.list_id),
+                due_date: draft.due_date,
+                due_time: draft.due_time,
+                priority: draft.priority,
+                recurrence: draft.recurrence,
+            },
+            None => Self::new(
+                (!default_list_id.is_empty()).then(|| default_list_id.to_owned()),
+                None,
+                None,
+                TaskPriority::P4,
+            ),
+        }
+    }
 }
 
 impl TaskDialogState {
@@ -79,12 +118,17 @@ impl TaskDialogState {
             .unwrap_or_default();
         let due_date = seed.due_date.unwrap_or_default();
         let due_ref = (!due_date.trim().is_empty()).then_some(due_date.as_str());
-        let recurrence = RecurrenceDraft::new(None, due_ref, today);
+        let recurrence_rule = seed.recurrence;
+        let recurrence = RecurrenceDraft::new(recurrence_rule.as_ref(), due_ref, today);
+        let weekdays_touched = recurrence_rule.as_ref().is_some_and(|rule| {
+            rule.freq == RecurrenceFreq::Weekly
+                && rule.weekdays.as_ref().is_some_and(|days| !days.is_empty())
+        });
         let due_time = seed.due_time.unwrap_or_default();
         Self {
             mode: TaskDialogMode::Create,
             task_id: None,
-            title: String::new(),
+            title: seed.title,
             description: text_editor::Content::default(),
             list_id,
             initial_due_date: due_date.clone(),
@@ -94,7 +138,7 @@ impl TaskDialogState {
             priority: seed.priority,
             recurrence,
             repeat_end_picker_month: String::new(),
-            weekdays_touched: false,
+            weekdays_touched,
             open_dropdown: None,
             error: None,
         }

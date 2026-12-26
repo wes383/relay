@@ -4,6 +4,7 @@ use iced::Task;
 use iced::widget::{Id, operation};
 
 use super::animation::OverlayKind;
+use super::task_dialog::TaskDialogSeed;
 use super::{Message, RelayApp};
 use crate::logic::nlp_input::{ParseContext, ParsedTaskInput, parse_task_input};
 use crate::logic::quick_add::{build_quick_add_draft, default_quick_add_list_id};
@@ -71,6 +72,23 @@ impl RelayApp {
             default_list_id,
         });
         operation::focus(quick_add_input_id())
+    }
+
+    pub(super) fn open_quick_add_details(&mut self) -> Task<Message> {
+        if self.animations.overlay_closing(OverlayKind::QuickAdd) {
+            return Task::none();
+        }
+        let Some(state) = self.quick_add.as_ref() else {
+            return Task::none();
+        };
+        let input = state.input.clone();
+        let default_list_id = state.default_list_id.clone();
+        let parsed = self.parse_quick_add_input(&input);
+        let draft = build_quick_add_draft(&parsed, &default_list_id, &self.data.lists, &self.today);
+        self.quick_add = None;
+        self.animations.cancel_overlay_close(OverlayKind::QuickAdd);
+        let seed = TaskDialogSeed::from_draft(draft, &default_list_id);
+        self.open_create_task_dialog(seed)
     }
 
     pub(super) fn close_quick_add(&mut self) {

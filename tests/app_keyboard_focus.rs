@@ -182,8 +182,9 @@ fn list_and_toolbar_menus_rove_and_keep_ui_entries_aligned() {
     let wrapped = app.menu_highlight(MenuScope::ToolbarSort).expect("wrap");
     assert_ne!(first, wrapped);
 
-    // Typing 'c' inside an open toolbar menu runs typeahead, not New Task.
+    // Typing 'c' inside an open toolbar menu runs typeahead, not quick add.
     send(&mut app, Message::MenuTypeahead('c'));
+    assert!(app.quick_add().is_none());
     assert!(app.task_dialog().is_none());
     assert_eq!(app.toolbar_menu(), Some(ToolbarMenu::Sort));
 }
@@ -213,21 +214,21 @@ fn settings_select_roving_moves_modulo_and_closes_on_selection() {
 }
 
 #[test]
-fn c_typeahead_starts_new_task_only_outside_menus_and_modals() {
+fn c_typeahead_opens_quick_add_only_outside_menus_and_modals() {
     let _guard = lock_clock();
     let temp = TempDir::new().expect("temp dir");
 
     let mut idle_app = boot_app(&temp);
     send(&mut idle_app, Message::MenuTypeahead('c'));
-    assert!(
-        idle_app.task_dialog().is_some(),
-        "idle 'c' opens task dialog"
-    );
+    assert!(idle_app.quick_add().is_some(), "idle 'c' opens quick add");
+    assert!(idle_app.task_dialog().is_none());
 
     let mut modal_app = boot_app(&temp);
     send(&mut modal_app, Message::StartNewTask);
     assert!(modal_app.task_dialog().is_some());
     assert_eq!(modal_app.list_menu_open(), None);
+    send(&mut modal_app, Message::MenuTypeahead('c'));
+    assert!(modal_app.quick_add().is_none());
     send(&mut modal_app, Message::MenuContext);
     assert_eq!(
         modal_app.list_menu_open(),
@@ -241,6 +242,7 @@ fn c_typeahead_starts_new_task_only_outside_menus_and_modals() {
     send(&mut palette_app, Message::CommandPaletteOpen);
     assert!(palette_app.command_palette().is_some());
     send(&mut palette_app, Message::MenuTypeahead('c'));
+    assert!(palette_app.quick_add().is_none());
     assert!(palette_app.task_dialog().is_none());
 }
 

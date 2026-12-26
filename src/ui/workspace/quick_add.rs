@@ -141,20 +141,29 @@ fn quick_add_footer<'a>(
     .spacing(6.0)
     .align_y(Vertical::Center)
     .width(Length::Fill);
-    row![
-        hints,
+    let actions = row![
+        button(
+            m.quick_add.open_details,
+            ButtonVariant::Outline,
+            ButtonSize::Sm,
+            Some(Message::QuickAddOpenDetails),
+            &palette,
+        ),
         button(
             m.quick_add.submit,
             ButtonVariant::Default,
             ButtonSize::Sm,
             can_submit.then_some(Message::QuickAddSubmit),
             &palette,
-        )
+        ),
     ]
-    .spacing(10.0)
-    .align_y(Vertical::Center)
-    .width(Length::Fill)
-    .into()
+    .spacing(8.0)
+    .align_y(Vertical::Center);
+    row![hints, actions]
+        .spacing(10.0)
+        .align_y(Vertical::Center)
+        .width(Length::Fill)
+        .into()
 }
 
 fn quick_add_hint<'a>(label: &'static str, p: &Palette) -> Element<'a, Message> {

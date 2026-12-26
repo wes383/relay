@@ -88,6 +88,7 @@ pub enum Message {
     CommandPaletteSubmit,
     CommandPaletteSelectTask(String),
     QuickAddOpen,
+    QuickAddOpenDetails,
     QuickAddClose,
     QuickAddInputChanged(String),
     QuickAddSubmit,
