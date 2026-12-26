@@ -65,7 +65,7 @@ const ROW_PADDING_Y: f32 = 14.0;
 const CARD_RADIUS: f32 = 14.0;
 
 const MOBILE_HEADER_HEIGHT: f32 = 47.0;
-const SETTINGS_SCROLLBAR_INSET_Y: f32 = 8.0;
+const SETTINGS_SCROLLBAR_INSET_Y: f32 = 12.0;
 
 pub(super) fn settings_panel<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, Message> {
     let m = messages(app.settings.locale);
