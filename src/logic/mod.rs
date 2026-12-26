@@ -16,6 +16,7 @@ pub mod ime;
 pub mod keyboard;
 pub mod layout;
 pub mod limits;
+pub mod navigation_history;
 pub mod nlp_input;
 pub mod overlay;
 pub mod persistence;

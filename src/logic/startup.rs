@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::logic::navigation_history::ViewDestination;
 use crate::logic::workspace_data::{ListMeta, NavId, ViewMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -24,27 +25,9 @@ pub const STARTUP_VIEW_OPTIONS: [StartupView; 4] = [
 
 pub const VIEW_MODE_OPTIONS: [ViewMode; 3] = [ViewMode::List, ViewMode::Board, ViewMode::Calendar];
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct LastVisitedView {
-    pub nav: NavId,
-    pub list_id: Option<String>,
-}
+pub use crate::logic::navigation_history::ViewDestination as LastVisitedView;
 
-impl Default for LastVisitedView {
-    fn default() -> Self {
-        Self {
-            nav: NavId::MyTasks,
-            list_id: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StartupDestination {
-    pub nav: NavId,
-    pub list_id: Option<String>,
-}
+pub type StartupDestination = ViewDestination;
 
 /// Resolves the launch destination. Unknown/deleted lists fall back to All
 /// tasks so stale state never blocks startup.
@@ -59,10 +42,7 @@ pub fn resolve_startup_view(
             .map(str::to_owned)
     };
     match startup {
-        StartupView::All => StartupDestination {
-            nav: NavId::MyTasks,
-            list_id: None,
-        },
+        StartupView::All => StartupDestination::all(),
         StartupView::Today => StartupDestination {
             nav: NavId::Today,
             list_id: None,
