@@ -119,7 +119,14 @@ impl RelayApp {
 
     pub(super) fn on_quick_capture_window_opened(&mut self, id: window::Id) -> Task<Message> {
         if self.quick_capture.window == Some(id) {
-            operation::focus(quick_capture_input_id())
+            // Windows can deny initial foreground activation to a newly created
+            // window (for example when the main window is already active), which
+            // leaves the popup visible but unfocused so clicking outside never
+            // produces an Unfocused event. Explicitly activate it once it exists.
+            Task::batch([
+                window::gain_focus(id),
+                operation::focus(quick_capture_input_id()),
+            ])
         } else {
             Task::none()
         }
