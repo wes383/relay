@@ -1,7 +1,8 @@
 use crate::logic::context_menu::{
     CONTEXT_MENU_MARGIN, LIST_MENU_HEIGHT, LIST_MENU_WIDTH, LIST_SUBMENU_WIDTH,
-    MOVE_SUBMENU_OFFSET, MenuPoint, PRIORITY_SUBMENU_OFFSET, PRIORITY_SUBMENU_WIDTH, SUBMENU_GAP,
-    TASK_MENU_HEIGHT, TASK_MENU_WIDTH, context_menu_position, submenu_position,
+    MOVE_SUBMENU_OFFSET, MenuPoint, PRIORITY_SUBMENU_OFFSET, PRIORITY_SUBMENU_WIDTH,
+    REMINDER_SUBMENU_OFFSET, SUBMENU_GAP, TASK_MENU_HEIGHT, TASK_MENU_WIDTH, context_menu_position,
+    submenu_position,
 };
 use crate::logic::titlebar::{TITLEBAR_HEIGHT, workspace_layer_point};
 
@@ -109,21 +110,29 @@ fn submenu_clamps_vertically_near_bottom() {
 fn list_menu_matches_two_items_and_sidebar_width() {
     assert_eq!(LIST_MENU_HEIGHT, 68.0);
     assert_eq!(LIST_MENU_WIDTH, 156.0);
-    assert_eq!(MOVE_SUBMENU_OFFSET, PRIORITY_SUBMENU_OFFSET + 30.0);
+    assert_eq!(TASK_MENU_HEIGHT, 206.0);
+    assert_eq!(REMINDER_SUBMENU_OFFSET, PRIORITY_SUBMENU_OFFSET + 30.0);
+    assert_eq!(MOVE_SUBMENU_OFFSET, REMINDER_SUBMENU_OFFSET + 30.0);
 }
 
 #[test]
 fn submenu_keys_map_to_their_trigger_offsets() {
     use crate::logic::context_menu::{
-        LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, submenu_offset_for_key,
+        LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, REMINDER_SUBMENU_KEY, submenu_offset_for_key,
     };
     assert_eq!(
         submenu_offset_for_key(PRIORITY_SUBMENU_KEY),
         PRIORITY_SUBMENU_OFFSET
     );
     assert_eq!(
+        submenu_offset_for_key(REMINDER_SUBMENU_KEY),
+        REMINDER_SUBMENU_OFFSET
+    );
+    assert_eq!(
         submenu_offset_for_key(LIST_SUBMENU_KEY),
         MOVE_SUBMENU_OFFSET
     );
     assert_ne!(PRIORITY_SUBMENU_KEY, LIST_SUBMENU_KEY);
+    assert_ne!(REMINDER_SUBMENU_KEY, PRIORITY_SUBMENU_KEY);
+    assert_ne!(REMINDER_SUBMENU_KEY, LIST_SUBMENU_KEY);
 }

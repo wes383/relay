@@ -8,12 +8,15 @@ use super::animation::OverlayKind;
 use super::inspector::InspectorState;
 use super::task_dialog::task_dialog_title_id;
 use super::{Message, RelayApp, TaskDialogState};
-use crate::logic::task_mutations::{set_task_list_in_place, set_task_priority_in_place};
+use crate::logic::task_mutations::{
+    set_task_list_in_place, set_task_priority_in_place, set_task_reminder_in_place,
+};
 use crate::logic::workspace_data::TaskPriority;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContextSubmenuKind {
     Priority,
+    Reminder,
     MoveToList,
 }
 
@@ -36,6 +39,7 @@ pub enum ContextMenuAction {
     ToggleTask(String),
     EditTask(String),
     SetPriority(String, TaskPriority),
+    SetReminder(String, Option<u32>),
     MoveToList(String, String),
     DeleteTask(String),
     RenameList(String),
@@ -145,6 +149,12 @@ impl RelayApp {
         }
     }
 
+    fn apply_task_reminder(&mut self, task_id: &str, lead_minutes: Option<u32>) {
+        if set_task_reminder_in_place(&mut self.data, task_id, lead_minutes) {
+            self.mark_dirty();
+        }
+    }
+
     fn apply_task_list(&mut self, task_id: &str, list_id: &str) {
         if !self.data.lists.iter().any(|list| list.id == list_id) {
             return;
@@ -179,6 +189,10 @@ impl RelayApp {
             ContextMenuAction::EditTask(task_id) => self.open_edit_task_dialog(&task_id),
             ContextMenuAction::SetPriority(task_id, priority) => {
                 self.apply_task_priority(&task_id, priority);
+                Task::none()
+            }
+            ContextMenuAction::SetReminder(task_id, lead_minutes) => {
+                self.apply_task_reminder(&task_id, lead_minutes);
                 Task::none()
             }
             ContextMenuAction::MoveToList(task_id, list_id) => {

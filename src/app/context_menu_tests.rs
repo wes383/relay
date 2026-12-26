@@ -5,7 +5,9 @@ use std::time::{Duration, Instant};
 
 use iced::theme::Mode;
 
-use super::{BootConfig, Clock, Message, RelayApp};
+use super::{
+    BootConfig, Clock, ContextMenuAction, ContextSubmenuKind, MenuScope, Message, RelayApp,
+};
 use crate::logic::animation::MENU_CLOSE_DURATION;
 use crate::logic::startup::StartupView;
 use crate::logic::workspace_data::NavId;
@@ -88,4 +90,107 @@ fn reopening_while_closing_cancels_pending_close_deadline() {
     advance(MENU_CLOSE_DURATION.as_millis() as u64 * 2);
     let _ = app.update(Message::FrameTick);
     assert!(app.context_menu.is_some());
+}
+
+fn seed_due_task(app: &mut RelayApp) -> String {
+    let task = app.data.tasks.first_mut().expect("seed task");
+    task.due_date = Some(TODAY.to_owned());
+    task.due_time = Some("09:30".to_owned());
+    task.reminder_lead_minutes = None;
+    task.reminder_fired_key = None;
+    task.id.clone()
+}
+
+fn open_reminder_submenu(app: &mut RelayApp, task_id: &str) {
+    let _ = app.update(Message::ContextMenuOpenTask {
+        task_id: task_id.to_owned(),
+        position: iced::Point::new(40.0, 40.0),
+    });
+    let _ = app.update(Message::ContextMenuSubmenu(Some(
+        ContextSubmenuKind::Reminder,
+    )));
+}
+
+#[test]
+fn reminder_submenu_lists_presets_without_custom_and_sets_lead() {
+    FAKE_INSTANT.with(|cell| cell.set(Instant::now()));
+    let mut app = test_app();
+    let task_id = seed_due_task(&mut app);
+    open_reminder_submenu(&mut app, &task_id);
+
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(
+        &rows.labels[1..],
+        &[
+            "No reminder",
+            "At due time",
+            "5 minutes before",
+            "15 minutes before",
+            "30 minutes before",
+            "1 hour before",
+        ]
+    );
+    assert_eq!(rows.selected, Some(1));
+    assert!(rows.enabled[1..].iter().all(|enabled| *enabled));
+    assert!(!rows.labels.iter().any(|label| label.contains("Custom")));
+
+    let _ = app.update(Message::ContextMenuAction(ContextMenuAction::SetReminder(
+        task_id.clone(),
+        Some(15),
+    )));
+    let task = app
+        .data
+        .tasks
+        .iter()
+        .find(|task| task.id == task_id)
+        .expect("task");
+    assert_eq!(task.reminder_lead_minutes, Some(15));
+    assert!(app.context_menu_closing());
+
+    let _ = app.update(Message::ContextMenuOpenTask {
+        task_id: task_id.clone(),
+        position: iced::Point::new(40.0, 40.0),
+    });
+    let _ = app.update(Message::ContextMenuAction(ContextMenuAction::SetReminder(
+        task_id.clone(),
+        None,
+    )));
+    let task = app
+        .data
+        .tasks
+        .iter()
+        .find(|task| task.id == task_id)
+        .expect("task");
+    assert_eq!(task.reminder_lead_minutes, None);
+}
+
+#[test]
+fn reminder_submenu_shows_disabled_hint_without_due_time() {
+    FAKE_INSTANT.with(|cell| cell.set(Instant::now()));
+    let mut app = test_app();
+    let task_id = seed_due_task(&mut app);
+    let task = app.data.tasks.first_mut().expect("seed task");
+    task.due_date = None;
+    task.due_time = None;
+    open_reminder_submenu(&mut app, &task_id);
+
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(rows.labels[1], "Set a due time to add a reminder");
+    assert!(!rows.enabled[1]);
+    assert!(rows.messages[1].is_none());
+    assert_eq!(rows.selected, None);
+}
+
+#[test]
+fn reminder_submenu_keeps_existing_custom_lead_checked() {
+    FAKE_INSTANT.with(|cell| cell.set(Instant::now()));
+    let mut app = test_app();
+    let task_id = seed_due_task(&mut app);
+    app.data.tasks[0].reminder_lead_minutes = Some(90);
+    open_reminder_submenu(&mut app, &task_id);
+
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(rows.labels.len(), 8);
+    assert_eq!(rows.labels[7], "1 hour 30 minutes before");
+    assert_eq!(rows.selected, Some(7));
 }

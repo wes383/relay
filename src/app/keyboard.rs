@@ -236,7 +236,8 @@ impl RelayApp {
     fn submenu_for_main_row(&self, row: Option<usize>) -> Option<super::ContextSubmenuKind> {
         match row {
             Some(3) => Some(super::ContextSubmenuKind::Priority),
-            Some(4) => Some(super::ContextSubmenuKind::MoveToList),
+            Some(4) => Some(super::ContextSubmenuKind::Reminder),
+            Some(5) => Some(super::ContextSubmenuKind::MoveToList),
             _ => None,
         }
     }

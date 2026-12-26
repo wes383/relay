@@ -2,7 +2,7 @@
 
 use crate::logic::limits::{MAX_TASK_DESCRIPTION_CHARS, MAX_TASK_TITLE_CHARS, clamp_chars};
 use crate::logic::recurrence::{RecurrenceRule, with_recurrence_anchor};
-use crate::logic::reminder::clamp_reminder_lead_minutes;
+use crate::logic::reminder::{clamp_reminder_lead_minutes, task_has_due_time};
 use crate::logic::workspace_data::{AppData, Subtask, Task, TaskDraft, TaskPriority};
 
 fn with_task_mut(data: &mut AppData, task_id: &str, apply: impl FnOnce(&mut Task)) -> bool {
@@ -122,16 +122,8 @@ pub fn set_task_reminder_in_place(
         return false;
     };
     let task = &mut data.tasks[index];
-    let can_remind = task
-        .due_date
-        .as_deref()
-        .is_some_and(|value| !value.is_empty())
-        && task
-            .due_time
-            .as_deref()
-            .is_some_and(|value| !value.is_empty());
     let next = lead_minutes
-        .filter(|_| can_remind)
+        .filter(|_| task_has_due_time(task))
         .map(clamp_reminder_lead_minutes);
     if task.reminder_lead_minutes == next {
         return false;

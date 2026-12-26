@@ -3,12 +3,15 @@
 mod items;
 mod list_menu;
 mod task_menu;
+mod task_submenus;
 
 use iced::widget::space;
 use iced::{Element, Point};
 
 use crate::app::{ContextSubmenuKind, Message, RelayApp};
-use crate::logic::context_menu::{LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, submenu_offset_for_key};
+use crate::logic::context_menu::{
+    LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, REMINDER_SUBMENU_KEY, submenu_offset_for_key,
+};
 use crate::logic::titlebar::workspace_layer_point;
 use crate::strings::messages;
 use crate::theme::Palette;
@@ -59,6 +62,7 @@ pub(super) fn context_menu_layer<'a>(
             let task_id_sub = task_id.clone();
             let submenu_key = state.open_submenu.map(|kind| match kind {
                 ContextSubmenuKind::Priority => PRIORITY_SUBMENU_KEY,
+                ContextSubmenuKind::Reminder => REMINDER_SUBMENU_KEY,
                 ContextSubmenuKind::MoveToList => LIST_SUBMENU_KEY,
             });
             let submenu_offset = submenu_key.map_or(0.0, submenu_offset_for_key);

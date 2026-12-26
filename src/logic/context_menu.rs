@@ -1,4 +1,7 @@
-//! Context menu geometry constants and viewport placement math.
+//! Context menu geometry constants, preset reminder rows, and widget-free helpers.
+
+use super::i18n::Locale;
+use super::reminder::{ReminderChoice, reminder_select_choices};
 
 pub const CONTEXT_MENU_MARGIN: f32 = 8.0;
 pub const CONTEXT_MENU_PADDING: f32 = 4.0;
@@ -7,6 +10,7 @@ pub const CONTEXT_MENU_SEPARATOR_HEIGHT: f32 = 9.0;
 pub const TASK_MENU_WIDTH: f32 = 196.0;
 pub const LIST_MENU_WIDTH: f32 = 156.0;
 pub const PRIORITY_SUBMENU_WIDTH: f32 = 142.0;
+pub const REMINDER_SUBMENU_WIDTH: f32 = 184.0;
 pub const LIST_SUBMENU_WIDTH: f32 = 176.0;
 /// Radix anchors submenus to the trigger item rather than the main panel edge;
 /// the item sits 1 px border + 4 px panel padding inside the panel, so the
@@ -15,10 +19,12 @@ pub const SUBMENU_GAP: f32 = -5.0;
 pub const LIST_SUBMENU_MAX_HEIGHT: f32 = 260.0;
 pub const PRIORITY_SUBMENU_OFFSET: f32 =
     CONTEXT_MENU_PADDING + CONTEXT_MENU_ITEM_HEIGHT * 2.0 + CONTEXT_MENU_SEPARATOR_HEIGHT;
-pub const MOVE_SUBMENU_OFFSET: f32 = PRIORITY_SUBMENU_OFFSET + CONTEXT_MENU_ITEM_HEIGHT;
+pub const REMINDER_SUBMENU_OFFSET: f32 = PRIORITY_SUBMENU_OFFSET + CONTEXT_MENU_ITEM_HEIGHT;
+pub const MOVE_SUBMENU_OFFSET: f32 = REMINDER_SUBMENU_OFFSET + CONTEXT_MENU_ITEM_HEIGHT;
 /// Stable keys identifying which context submenu panel is mounted.
 pub const PRIORITY_SUBMENU_KEY: u8 = 1;
 pub const LIST_SUBMENU_KEY: u8 = 2;
+pub const REMINDER_SUBMENU_KEY: u8 = 3;
 /// Pointer dwell before a submenu trigger opens its submenu on hover.
 pub const SUBMENU_OPEN_HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(110);
 /// Pointer dwell before a non-trigger row dismisses an open submenu on hover.
@@ -30,12 +36,29 @@ pub const SUBMENU_CLOSE_HOVER_DELAY: std::time::Duration = std::time::Duration::
 pub fn submenu_offset_for_key(key: u8) -> f32 {
     if key == LIST_SUBMENU_KEY {
         MOVE_SUBMENU_OFFSET
+    } else if key == REMINDER_SUBMENU_KEY {
+        REMINDER_SUBMENU_OFFSET
     } else {
         PRIORITY_SUBMENU_OFFSET
     }
 }
+
+/// Preset-only reminder choices for the task context submenu (no custom input).
+/// `None` means no reminder; `Some(0)` fires at the due time.
+pub fn reminder_menu_choices(locale: Locale) -> Vec<(Option<u32>, &'static str)> {
+    reminder_select_choices(locale)
+        .into_iter()
+        .filter_map(|(choice, label)| match choice {
+            ReminderChoice::None => Some((None, label)),
+            ReminderChoice::AtDueTime => Some((Some(0), label)),
+            ReminderChoice::MinutesBefore(minutes) => Some((Some(minutes), label)),
+            ReminderChoice::Custom => None,
+        })
+        .collect()
+}
+
 pub const TASK_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0
-    + CONTEXT_MENU_ITEM_HEIGHT * 5.0
+    + CONTEXT_MENU_ITEM_HEIGHT * 6.0
     + CONTEXT_MENU_SEPARATOR_HEIGHT * 2.0;
 pub const LIST_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0 + CONTEXT_MENU_ITEM_HEIGHT * 2.0;
 

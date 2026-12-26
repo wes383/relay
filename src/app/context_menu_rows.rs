@@ -2,6 +2,8 @@
 
 use super::menu_scope::MenuRows;
 use super::{ContextMenuAction, ContextMenuTarget, ContextSubmenuKind, Message, RelayApp};
+use crate::logic::context_menu::reminder_menu_choices;
+use crate::logic::reminder::{REMINDER_PRESETS, task_has_due_time};
 use crate::logic::workspace_data::get_priority_options;
 use crate::strings::messages;
 
@@ -44,6 +46,13 @@ impl RelayApp {
                         m.inspector.priority.to_owned(),
                         Some(Message::ContextMenuSubmenu(Some(
                             ContextSubmenuKind::Priority,
+                        ))),
+                    ),
+                    (
+                        true,
+                        m.reminder.label.to_owned(),
+                        Some(Message::ContextMenuSubmenu(Some(
+                            ContextSubmenuKind::Reminder,
                         ))),
                     ),
                     (
@@ -108,6 +117,7 @@ impl RelayApp {
             return MenuRows::empty();
         };
         let task = self.data.tasks.iter().find(|task| &task.id == task_id);
+        let m = messages(self.settings.locale);
         let mut rows = MenuRows::empty();
         // Index 0 is always the submenu header label (non-selectable).
         rows.enabled.push(false);
@@ -125,6 +135,36 @@ impl RelayApp {
                     rows.messages.push(Some(Message::ContextMenuAction(
                         ContextMenuAction::SetPriority(task_id.clone(), option.id),
                     )));
+                }
+            }
+            Some(ContextSubmenuKind::Reminder) => {
+                let reminder_task = task.filter(|task| task_has_due_time(task));
+                if let Some(task) = reminder_task {
+                    let selected_lead = task.reminder_lead_minutes;
+                    for (lead, label) in reminder_menu_choices(self.settings.locale) {
+                        if selected_lead == lead {
+                            rows.selected = Some(rows.enabled.len());
+                        }
+                        rows.enabled.push(true);
+                        rows.labels.push(label.to_owned());
+                        rows.messages.push(Some(Message::ContextMenuAction(
+                            ContextMenuAction::SetReminder(task_id.clone(), lead),
+                        )));
+                    }
+                    if let Some(lead) =
+                        selected_lead.filter(|lead| !REMINDER_PRESETS.contains(lead))
+                    {
+                        rows.selected = Some(rows.enabled.len());
+                        rows.enabled.push(true);
+                        rows.labels.push((m.reminder.minutes_before)(lead));
+                        rows.messages.push(Some(Message::ContextMenuAction(
+                            ContextMenuAction::SetReminder(task_id.clone(), Some(lead)),
+                        )));
+                    }
+                } else {
+                    rows.enabled.push(false);
+                    rows.labels.push(m.reminder.needs_time.to_owned());
+                    rows.messages.push(None);
                 }
             }
             Some(ContextSubmenuKind::MoveToList) => {

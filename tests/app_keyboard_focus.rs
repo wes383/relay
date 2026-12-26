@@ -94,7 +94,7 @@ fn context_main_roving_skips_separators_and_arrows_manage_submenus() {
     // Mouse-opened menu starts with no keyboard highlight.
     assert_eq!(app.menu_highlight(MenuScope::ContextMain), None);
 
-    // [0 Toggle, 1 Edit, 2 Sep, 3 Priority, 4 Move, 5 Sep, 6 Delete]
+    // [0 Toggle, 1 Edit, 2 Sep, 3 Priority, 4 Reminder, 5 Move, 6 Sep, 7 Delete]
     send(&mut app, Message::MenuMove(1));
     assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(0));
     send(&mut app, Message::MenuMove(1));
@@ -126,9 +126,19 @@ fn context_main_roving_skips_separators_and_arrows_manage_submenus() {
     );
     assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(3));
 
-    // Enter on trigger opens submenu rather than executing an unrelated action.
+    // Enter on a trigger opens its submenu rather than executing an unrelated action.
     send(&mut app, Message::MenuMove(1));
     assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(4));
+    send(&mut app, Message::MenuActivate);
+    let submenu = app.context_menu().and_then(|state| state.open_submenu);
+    assert_eq!(
+        submenu,
+        Some(relay_desktop::app::ContextSubmenuKind::Reminder)
+    );
+    send(&mut app, Message::MenuHorizontal(-1));
+
+    send(&mut app, Message::MenuMove(1));
+    assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(5));
     send(&mut app, Message::MenuActivate);
     let submenu = app.context_menu().and_then(|state| state.open_submenu);
     assert_eq!(
@@ -137,13 +147,13 @@ fn context_main_roving_skips_separators_and_arrows_manage_submenus() {
     );
     send(&mut app, Message::MenuHorizontal(-1));
 
-    // Remaining roving skips separator at row 5 and wraps after Delete.
+    // Remaining roving skips separator at row 6 and wraps after Delete.
     send(&mut app, Message::MenuMove(1));
-    assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(6));
+    assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(7));
     send(&mut app, Message::MenuMove(1));
     assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(0));
     send(&mut app, Message::MenuMove(-1));
-    assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(6));
+    assert_eq!(app.menu_highlight(MenuScope::ContextMain), Some(7));
 }
 
 #[test]

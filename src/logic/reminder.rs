@@ -98,6 +98,11 @@ fn task_due_parts(task: &Task) -> Option<(&str, &str)> {
     Some((due_date, due_time))
 }
 
+/// A reminder needs both a due date and a due time.
+pub fn task_has_due_time(task: &Task) -> bool {
+    task_due_parts(task).is_some()
+}
+
 pub fn task_reminder_signature(task: &Task) -> Option<String> {
     let lead = task.reminder_lead_minutes?;
     let (due_date, due_time) = task_due_parts(task)?;
