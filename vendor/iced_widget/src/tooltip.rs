@@ -222,8 +222,27 @@ where
             let state = tree.state.downcast_mut::<State>();
             let now = Instant::now();
             let cursor_position = cursor.position_over(layout.bounds());
+            let clicked = cursor_position.is_some()
+                && matches!(
+                    event,
+                    Event::Mouse(mouse::Event::ButtonPressed(
+                        mouse::Button::Left
+                    ))
+                );
+
+            if clicked {
+                if matches!(*state, State::Open { .. }) {
+                    shell.invalidate_layout();
+                    shell.request_redraw();
+                }
+                *state = State::Suppressed;
+            }
 
             match (*state, cursor_position) {
+                (State::Suppressed, None) => {
+                    *state = State::Idle;
+                }
+                (State::Suppressed, Some(_)) => (),
                 (State::Idle, Some(cursor_position)) => {
                     if self.delay == Duration::ZERO {
                         *state = State::Open { cursor_position };
@@ -428,6 +447,7 @@ enum State {
     Open {
         cursor_position: Point,
     },
+    Suppressed,
 }
 
 struct Overlay<'a, 'b, Message, Theme, Renderer>

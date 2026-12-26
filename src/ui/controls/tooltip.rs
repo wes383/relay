@@ -11,6 +11,8 @@ use iced::{Background, Border, Element, Length, Padding};
 use super::style::tooltip_container_style;
 use crate::theme::{self, Palette};
 
+const TOOLTIP_DELAY: Duration = Duration::from_millis(350);
+
 pub fn tooltip<'a, Message: 'a>(
     content: impl Into<Element<'a, Message>>,
     label: &'a str,
@@ -29,15 +31,16 @@ pub fn tooltip<'a, Message: 'a>(
         left: 4.0,
     });
     Tooltip::new(content, tip, position)
-        .delay(Duration::from_millis(350))
+        .delay(TOOLTIP_DELAY)
         .gap(8)
         .padding(6.0)
         .style(move |theme| tooltip_container_style(palette)(theme))
         .into()
 }
 
-/// Sidebar tooltip matching Web `IconTooltipButton`: opens immediately and
-/// renders optional shortcut keys as small Kbd pills next to the label.
+/// Button tooltip that waits briefly before opening and renders optional
+/// shortcut keys as small Kbd pills next to the label. The shared Tooltip
+/// widget hides on click and stays suppressed until the pointer leaves.
 pub fn tooltip_with_shortcut<'a, Message: 'a>(
     content: impl Into<Element<'a, Message>>,
     label: &'a str,
@@ -70,7 +73,7 @@ pub fn tooltip_with_shortcut<'a, Message: 'a>(
         left: 4.0,
     });
     Tooltip::new(content, tip, position)
-        .delay(Duration::ZERO)
+        .delay(TOOLTIP_DELAY)
         .gap(8)
         .padding(6.0)
         .style(move |theme| tooltip_container_style(palette)(theme))

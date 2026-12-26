@@ -558,3 +558,42 @@ diff --git a/vendor/iced_widget/src/text_editor.rs b/vendor/iced_widget/src/text
              if let Some(placeholder) = self.placeholder.clone() {
                  renderer.fill_text(
                      Text {
+diff --git a/vendor/iced_widget/src/tooltip.rs b/vendor/iced_widget/src/tooltip.rs
+--- a/vendor/iced_widget/src/tooltip.rs
++++ b/vendor/iced_widget/src/tooltip.rs
+@@ -222,8 +222,27 @@
+             let state = tree.state.downcast_mut::<State>();
+             let now = Instant::now();
+             let cursor_position = cursor.position_over(layout.bounds());
++            let clicked = cursor_position.is_some()
++                && matches!(
++                    event,
++                    Event::Mouse(mouse::Event::ButtonPressed(
++                        mouse::Button::Left
++                    ))
++                );
++
++            if clicked {
++                if matches!(*state, State::Open { .. }) {
++                    shell.invalidate_layout();
++                    shell.request_redraw();
++                }
++                *state = State::Suppressed;
++            }
+ 
+             match (*state, cursor_position) {
++                (State::Suppressed, None) => {
++                    *state = State::Idle;
++                }
++                (State::Suppressed, Some(_)) => (),
+                 (State::Idle, Some(cursor_position)) => {
+                     if self.delay == Duration::ZERO {
+                         *state = State::Open { cursor_position };
+@@ -428,6 +447,7 @@
+     Open {
+         cursor_position: Point,
+     },
++    Suppressed,
+ }
+ 
+ struct Overlay<'a, 'b, Message, Theme, Renderer>

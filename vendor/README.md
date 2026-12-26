@@ -44,13 +44,15 @@ git apply -p1 /path/to/desktop/vendor/patches/<crate>.patch
 ## `iced_widget` 0.14.2
 
 - License: MIT.
-- Patch files (5):
+- Patch files (6):
+  - `src/tooltip.rs` — extends the tooltip state machine with click dismissal: a left-button press inside the tooltip content hides an open tooltip (`State::Suppressed`) and keeps it suppressed until the pointer leaves the content bounds, so it does not reopen while the pointer rests over a clicked button.
   - `src/text_editor.rs` — `draw()` hides the placeholder while `state.preedit` holds a non-empty IME pre-edit (`internal.editor.is_empty() && !has_preedit`), and `Ime::Commit` clears `state.preedit` so a stale pre-edit cannot keep the placeholder hidden after commit.
   - `src/pick_list.rs` — removes the unused `use std::f32;` import so `f32::INFINITY` resolves to the primitive associated constant instead of the deprecated `std::f32` module constant on rustc 1.100 (keeps the crate warning-free under `-D warnings`).
   - `src/scrollable.rs` — adds `Scrollable::track_inset` and `Scrollable::vertical_track_inset` builders (clamped to half the track span) and offsets/insets the scrollbar track and scroller bounds accordingly, clamps scroller length inside the track (`min(scrollbar_bounds.height / width)`), and eases line-based mouse wheel scrolling over frames (`WheelScroll` with exponential decay `WHEEL_SMOOTHING = 20.0`, `dt` clamped to 50 ms, 0.5 px stop threshold, cancelled on mouse button press, touch press, or pixel-precision wheel deltas). Pixel-precise touchpad deltas stay immediate.
   - `src/svg.rs` — `draw()` uses the renderer `style` (`text_color`) as a fallback SVG color when `theme_style.color` is `None` (`theme_style.color.or(Some(style.text_color))`), so bundled SVG icons inherit button/row text color (hover/active/disabled states) instead of rendering black.
   - `src/overlay/menu.rs` — adds a 4 px outer `MENU_PADDING` inside the built-in menu overlay (matching shadcn/Radix Select `p-1` content padding), includes `2 * MENU_PADDING` in menu panel height, and routes hover, press, release, and highlight painting through `option_bounds(...)` with index bounds-checking (`index < self.options.len()`). Hovering or clicking the 4 px outer margin clears hover and does not select an option or capture the click.
 - Why:
+  - `tooltip`: upstream keeps an open tooltip visible after a button click until the pointer leaves, and the app's shortcut tooltips opened instantly; Relay waits briefly before opening and dismisses/holds the tooltip closed after a click until re-hover so button actions are not obscured.
   - `text_editor`: during Chinese IME composition the pre-edit text is drawn before the buffer becomes non-empty, so upstream drew the placeholder on top of the pinyin until first commit. Single-line `text_input` already hides its placeholder during pre-edit; this aligns `text_editor`.
   - `scrollable` insets: keeps menu content padding and panel height while giving scrollbars consistent inset geometry (used for floating menus and horizontal tracks); smooth wheel easing removes the 60 px-per-notch instant jump on Windows mice.
   - `svg`: without renderer text-color inheritance, `Svg` theme overrides lose button hover/active text color inheritance.
