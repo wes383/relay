@@ -9,7 +9,7 @@ use super::sidebar_style::icon_button;
 use crate::app::Message;
 use crate::strings::{APP_NAME, Messages};
 use crate::theme::{self, Palette};
-use crate::ui::controls::tooltip_with_shortcut;
+use crate::ui::controls::{ellipsis_text, tooltip_with_shortcut};
 use crate::ui::icons::{Icon, icon_inherit};
 
 const ACTION_ICON_SIZE: f32 = 28.0;
@@ -122,15 +122,21 @@ pub(super) fn new_task_row<'a>(m: &'static Messages, p: &Palette) -> Element<'a,
 
 pub(super) fn new_task_button<'a>(m: &'static Messages, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
+    // The label takes the remaining width and truncates with an ellipsis so
+    // the C pill keeps its full width and right padding at the minimum sidebar
+    // width instead of overflowing the button's right inset.
+    let label = container(ellipsis_text(
+        m.common.new_task,
+        12.0,
+        theme::font(Weight::Medium),
+        palette.ink.c900,
+    ))
+    .width(Length::Fill)
+    .clip(true);
     let content = container(
         row![
             icon_inherit(Icon::SquarePen, 14.0, 1.9),
-            text(m.common.new_task)
-                .size(12.0)
-                .font(theme::font(Weight::Medium))
-                .color(palette.ink.c900)
-                .wrapping(iced::widget::text::Wrapping::None),
-            space().width(Length::Fill),
+            label,
             new_task_kbd("C", p),
         ]
         .spacing(8.0)
