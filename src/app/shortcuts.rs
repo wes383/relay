@@ -13,6 +13,12 @@ pub(super) fn shortcut_event(
     let ignored = status == event::Status::Ignored;
     match event {
         Event::InputMethod(ime_event) => Some(Message::ImeInput(ime_event)),
+        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => {
+            Some(Message::NavigateBack)
+        }
+        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Forward)) => {
+            Some(Message::NavigateForward)
+        }
         Event::Mouse(mouse::Event::ButtonPressed(_)) => Some(Message::InputModalityChanged(false)),
         Event::Keyboard(KeyboardEvent::KeyPressed {
             key: Key::Named(Named::Escape),
@@ -27,6 +33,46 @@ pub(super) fn shortcut_event(
         }) if ignored => Some(Message::FocusCycle {
             backwards: modifiers.shift(),
         }),
+        Event::Keyboard(KeyboardEvent::KeyPressed {
+            key: Key::Named(Named::ArrowLeft),
+            modifiers,
+            ..
+        }) if ignored && modifiers.alt() && !modifiers.control() && !modifiers.logo() => {
+            Some(Message::NavigateBack)
+        }
+        Event::Keyboard(KeyboardEvent::KeyPressed {
+            key: Key::Named(Named::ArrowRight),
+            modifiers,
+            ..
+        }) if ignored && modifiers.alt() && !modifiers.control() && !modifiers.logo() => {
+            Some(Message::NavigateForward)
+        }
+        Event::Keyboard(KeyboardEvent::KeyPressed {
+            key: Key::Character(value),
+            modifiers,
+            ..
+        }) if ignored
+            && modifiers.logo()
+            && !modifiers.alt()
+            && !modifiers.control()
+            && !modifiers.shift()
+            && value.eq_ignore_ascii_case("[") =>
+        {
+            Some(Message::NavigateBack)
+        }
+        Event::Keyboard(KeyboardEvent::KeyPressed {
+            key: Key::Character(value),
+            modifiers,
+            ..
+        }) if ignored
+            && modifiers.logo()
+            && !modifiers.alt()
+            && !modifiers.control()
+            && !modifiers.shift()
+            && value.eq_ignore_ascii_case("]") =>
+        {
+            Some(Message::NavigateForward)
+        }
         Event::Keyboard(KeyboardEvent::KeyPressed {
             key: Key::Character(value),
             modifiers,

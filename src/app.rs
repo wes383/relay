@@ -25,6 +25,8 @@ mod menu_rows;
 mod menu_scope;
 mod message;
 mod mobile_nav;
+#[cfg(test)]
+mod navigation_tests;
 mod overlay;
 mod persistence;
 mod quick_add;
@@ -56,6 +58,7 @@ use self::resize::ResizeDrag;
 use self::toast::ToastQueue;
 use self::window_chrome::WindowChromeState;
 use crate::logic::calendar::CalendarMode;
+use crate::logic::navigation_history::NavigationHistory;
 use crate::logic::persistence::SaveCoordinator;
 use crate::logic::startup::LastVisitedView;
 use crate::logic::workspace_data::{AppData, GroupBy, NavId, SortKey, TabId, ViewMode};
@@ -100,6 +103,7 @@ pub struct RelayApp {
     pub settings: UserSettings,
     pub layout: WorkspaceLayout,
     pub(crate) last_visited: LastVisitedView,
+    pub(crate) navigation_history: NavigationHistory,
     pub today: String,
     midnight_delay: Duration,
     pub system_mode: Mode,

@@ -119,6 +119,8 @@ pub enum Message {
     ContextMenuClose,
     SelectNav(NavId),
     SelectList(String),
+    NavigateBack,
+    NavigateForward,
     ToggleListsCollapsed,
     NewList,
     EditList(String),

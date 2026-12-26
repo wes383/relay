@@ -108,6 +108,9 @@ impl RelayApp {
             settings: fallback_settings.clone(),
             layout,
             last_visited: crate::logic::startup::LastVisitedView::default(),
+            navigation_history: crate::logic::navigation_history::NavigationHistory::new(
+                crate::logic::navigation_history::ViewDestination::all(),
+            ),
             today: today.clone(),
             midnight_delay,
             system_mode: initial_system_mode,

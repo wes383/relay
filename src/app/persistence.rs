@@ -112,6 +112,11 @@ impl RelayApp {
             &last_visited,
             &self.data.lists,
         );
+        self.navigation_history
+            .reset(crate::logic::navigation_history::ViewDestination {
+                nav: destination.nav,
+                list_id: destination.list_id.clone(),
+            });
         self.active_nav = destination.nav;
         self.active_list_id = destination.list_id;
         self.active_tab = TabId::All;

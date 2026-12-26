@@ -201,7 +201,7 @@ impl RelayApp {
         };
         self.active_list_id = None;
         self.active_tab = TabId::All;
-        self.remember_last_visited();
+        self.record_navigation();
         self.inspector_closing = false;
         self.selected_task_id = Some(task_id.to_owned());
         self.task_sheet_open = !crate::logic::layout::inspector_docked(self.tier());

@@ -6,6 +6,8 @@ pub(super) fn handles(message: &Message) -> bool {
         message,
         Message::SelectNav(..)
             | Message::SelectList(..)
+            | Message::NavigateBack
+            | Message::NavigateForward
             | Message::ToggleListsCollapsed
             | Message::NewList
             | Message::EditList(..)
@@ -33,6 +35,20 @@ impl RelayApp {
             Message::SelectList(list_id) => {
                 self.select_list(&list_id);
                 self.scroll_timeline_to_focus()
+            }
+            Message::NavigateBack => {
+                if self.navigate_back() {
+                    self.scroll_timeline_to_focus()
+                } else {
+                    Task::none()
+                }
+            }
+            Message::NavigateForward => {
+                if self.navigate_forward() {
+                    self.scroll_timeline_to_focus()
+                } else {
+                    Task::none()
+                }
             }
             Message::ToggleListsCollapsed => {
                 self.toggle_lists_collapsed();
