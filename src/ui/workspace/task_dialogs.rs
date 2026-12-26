@@ -40,10 +40,6 @@ pub(super) fn task_form_dialog_layer<'a>(
         TaskDialogMode::Edit => m.dialogs.edit_title,
     };
     let mut props = DialogProps::new(title, Message::TaskDialogCancel);
-    props.description = Some(match dialog.mode {
-        TaskDialogMode::Create => m.dialogs.create_desc,
-        TaskDialogMode::Edit => m.dialogs.edit_desc,
-    });
     props.show_close = false;
     props.width = TASK_DIALOG_WIDTH;
     props.body_max_height = TASK_DIALOG_BODY_MAX_HEIGHT;

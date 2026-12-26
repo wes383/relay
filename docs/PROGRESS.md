@@ -4,6 +4,15 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 26 — quick-add closes after submit & dialog subtitles removed (owner-requested)
+
+- [x] Owner request (2026-12-26): after clicking create or pressing Enter to add a task in the quick-add overlay it stayed open for another entry; it should close right after the task is added. Also remove the descriptions shown under the titles of the New task, Edit task, New list, and Edit list dialogs.
+- [x] Quick-add (`src/app/quick_add.rs`): `submit_quick_add` now creates the parsed task, marks storage dirty, and calls `close_quick_add()` (the same overlay close animation used by Esc/backdrop) instead of clearing the input and refocusing it. Both Enter (`text_input::on_submit`) and the primary create button dispatch `QuickAddSubmit`, so both close the overlay; submit during the closing animation is ignored, and a blank title still keeps the overlay open without creating a task.
+- [x] Dialog subtitles removed: task create/edit (`src/ui/workspace/task_dialogs.rs`) and list create/edit (`src/ui/workspace/list_dialogs.rs`) no longer pass `DialogProps::description`; the shared `title_block` renders the title only and `fit_body_max_height` automatically reclaims the description height. Copy catalog entries stay intact because the design-system gallery demo and string shape tests still reference them.
+- [x] Tests: `app::quick_add::tests` now asserts the close animation starts immediately after submit and the overlay state is gone once the close settles, and reopens the overlay for a second task instead of keeping it open; the dialog prefill tests moved to `src/app/quick_add/tests/details.rs` so every test module stays within the 300-line limit.
+- [x] Verification: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`, `cargo test --all-targets` (516 lib + integration suites) and `cargo test --features gallery --all-targets` (517 lib + integration suites), `python -B scripts/check_file_lines.py` (417 files, max 298 lines), and script unittest discovery (26 tests) all pass. Release screen baselines are unchanged (quick-add and dialogs are outside the 8-scene screenshot harness).
+- [ ] Owner manual acceptance pending: confirm Enter and the create button both close the quick-add overlay after adding a task, and verify the four create/edit dialogs show only their title with comfortable header spacing in zh/en.
+
 ### Hardening slice 25 — two-chevron app icon redesign (owner-requested)
 
 - [x] Owner request (2026-12-26): the app icon felt unattractive; redesign it as two greater-than signs (`>>`) with the second sign lighter than the first.

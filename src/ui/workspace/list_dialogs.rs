@@ -30,7 +30,6 @@ pub(super) fn list_form_dialog_layer<'a>(
         ListDialogMode::Edit => m.dialogs.edit_list_title,
     };
     let mut props = DialogProps::new(title, Message::CloseListDialog);
-    props.description = Some(m.dialogs.list_desc);
     props.show_close = false;
     props.width = LIST_DIALOG_WIDTH;
     props.viewport_height = Some(app.window_height());

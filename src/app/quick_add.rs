@@ -132,12 +132,8 @@ impl RelayApp {
         let now = self.now_millis();
         create_task_in_place(&mut self.data, new_id("task"), draft, now);
         self.mark_dirty();
-        let empty_parsed = self.parse_quick_add_input("");
-        if let Some(state) = self.quick_add.as_mut() {
-            state.input.clear();
-            state.parsed = empty_parsed;
-        }
-        operation::focus(quick_add_input_id())
+        self.close_quick_add();
+        Task::none()
     }
 
     /// Re-parse the current input after the local day or time context changes.
