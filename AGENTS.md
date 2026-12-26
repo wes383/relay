@@ -43,6 +43,8 @@ The Next.js rules in the repo-root `AGENTS.md` apply only to the original web ap
   - Versioned JSON at `BaseDirs::data_dir()/Relay/state.json` with `STORAGE_VERSION`, `#[serde(default)]` on persisted structs, v0→v1 migration, and load-time sanitization. Migrate Web's three `localStorage` UI keys semantics (sidebar collapsed/width, inspector width) as part of settings/layout.
   - Atomic writes (same-dir temp + `sync_all` + rename) with `.bak` rotation of previously valid payloads; single-writer `SaveCoordinator` (500 ms debounce, in-flight sequencing, exponential backoff 2 s→30 s). Close uses `exit_on_close_request(false)` + `ClosePhase` flush/retry prompt before exiting.
   - **Never auto-overwrite** a file on read, parse, or unsupported-version failure — show the non-destructive recovery screen (`src/ui/workspace/storage_recovery.rs`).
+  - Export/import (`src/storage/transfer.rs`, `src/logic/transfer.rs`) writes pretty JSON snapshots and validates imports through the same decode/migrate/sanitize path; merge is id-based and replace applies the full snapshot via `apply_loaded_snapshot`.
+- Desktop integration (`src/platform/`, `src/app/platform.rs`): tray icon, global quick-capture hotkey, launch-at-login, and close-to-tray are Windows-only and created only when `BootConfig::system_integration` is true (production `RelayApp::boot`). Tests, the gallery, and the screenshot harness keep it `false` and must never touch the tray, global hotkeys, or the registry. Window hiding uses `window::set_mode(Windowed/Hidden)` — no `unsafe` Win32 hooks. Tray **Quit** bypasses close-to-tray and runs the normal save-flush/exit path.
 
 ## Directory conventions
 
@@ -58,7 +60,8 @@ src/app/              update.rs + update/ (domain message handlers), persistence
                       focus.rs, keyboard.rs, shortcuts.rs, menu_scope.rs, menu_rows.rs, screenshot/
 src/logic/            Pure functions + #[test] tests (workspace_data, workspace_view/, task_mutations/, recurrence/,
                       date_format/, calendar/, drag.rs, ime.rs, overlay.rs, persistence.rs, animation.rs, layout.rs)
-src/storage.rs        Public storage API + state_file_path; submodules in src/storage/ (atomic, load, migrate, sanitize, types)
+src/storage.rs        Public storage API + state_file_path; submodules in src/storage/ (atomic, load, migrate, sanitize, transfer, types)
+src/platform/         Windows-only desktop integration: autostart (HKCU Run key), hotkey (Ctrl+Alt+Space), tray icon/menu; created only when BootConfig::system_integration is true
 src/theme/            Palette, Metrics, themes, system.rs (dark detection), shadow.rs (elevation tokens), icon
 src/strings/          Bilingual product copy (types/, zh/, en/) + feature-gated gallery.rs
 src/ui/controls/      Base custom widgets and styles (button, input, checkbox, select, progress, tooltip, resize_handle,
