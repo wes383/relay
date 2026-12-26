@@ -179,7 +179,7 @@ fn new_task_kbd<'a, Message: 'a>(label: &'a str, p: &Palette) -> Element<'a, Mes
             .font(theme::font(Weight::Medium))
             .color(p.ink.c700),
     )
-    .width(Length::Fixed(19.0))
+    .width(Length::Fixed(22.0))
     .height(Length::Fixed(18.0))
     .padding(Padding::ZERO)
     .align_x(Horizontal::Center)
