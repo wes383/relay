@@ -56,6 +56,21 @@ pub struct DatePickerMessages {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct ReminderMessages {
+    pub label: &'static str,
+    pub none: &'static str,
+    pub at_due_time: &'static str,
+    pub minutes_before: fn(u32) -> String,
+    pub custom_minutes_placeholder: &'static str,
+    pub custom_option: &'static str,
+    pub custom_invalid_error: &'static str,
+    pub needs_time: &'static str,
+    pub needs_time_hint: &'static str,
+    pub due_now: &'static str,
+    pub due_in: fn(u32) -> String,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct RecurrenceControlsMessages {
     pub unit_picker_aria: &'static str,
     pub weekdays_aria: &'static str,

@@ -168,6 +168,7 @@ impl RelayApp {
             persistence: Default::default(),
             recovery: None,
             close_flush_failed: None,
+            last_reminder_scan_epoch: u64::MAX,
             exit_requested: false,
             window_chrome: Default::default(),
         };

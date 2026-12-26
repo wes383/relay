@@ -4,7 +4,7 @@ use super::edit_in_place::{
     add_subtask_in_place, delete_subtask_in_place, delete_task_in_place, edit_task_in_place,
     set_task_completed_at_in_place, set_task_description_in_place, set_task_due_in_place,
     set_task_list_in_place, set_task_priority_in_place, set_task_recurrence_in_place,
-    set_task_title_in_place, toggle_subtask_in_place,
+    set_task_reminder_in_place, set_task_title_in_place, toggle_subtask_in_place,
 };
 use crate::logic::recurrence::RecurrenceRule;
 #[cfg(test)]
@@ -63,6 +63,15 @@ pub fn set_task_recurrence(
     set_task_recurrence_in_place(&mut next, task_id, rule, today).then_some(next)
 }
 
+pub fn set_task_reminder(
+    data: &AppData,
+    task_id: &str,
+    lead_minutes: Option<u32>,
+) -> Option<AppData> {
+    let mut next = data.clone();
+    set_task_reminder_in_place(&mut next, task_id, lead_minutes).then_some(next)
+}
+
 pub fn set_task_completed_at(data: &AppData, task_id: &str, completed_at: i64) -> Option<AppData> {
     let mut next = data.clone();
     set_task_completed_at_in_place(&mut next, task_id, completed_at).then_some(next)
@@ -97,6 +106,8 @@ mod tests {
             list_id: "work".to_string(),
             due_date: Some("2026-01-02".to_string()),
             due_time: Some("09:00".to_string()),
+            reminder_lead_minutes: None,
+            reminder_fired_key: None,
             priority: TaskPriority::P3,
             subtasks: vec![Subtask {
                 id: "sub-1".to_string(),
@@ -136,6 +147,7 @@ mod tests {
                 list_id: "work".to_string(),
                 due_date: Some("2026-02-01".to_string()),
                 due_time: Some("10:30".to_string()),
+                reminder_lead_minutes: None,
                 priority: TaskPriority::P1,
                 recurrence: Some(recurrence.clone()),
             },
@@ -168,6 +180,7 @@ mod tests {
                 list_id: "work".to_string(),
                 due_date: None,
                 due_time: Some("11:00".to_string()),
+                reminder_lead_minutes: None,
                 priority: TaskPriority::P4,
                 recurrence: None,
             },
@@ -185,6 +198,7 @@ mod tests {
                     list_id: "work".to_string(),
                     due_date: None,
                     due_time: None,
+                    reminder_lead_minutes: None,
                     priority: TaskPriority::P4,
                     recurrence: None,
                 }

@@ -11,13 +11,13 @@ pub use create::{create_task, create_task_in_place};
 pub use edit::{
     add_subtask, delete_subtask, delete_task, edit_task, set_task_completed_at,
     set_task_description, set_task_due, set_task_list, set_task_priority, set_task_recurrence,
-    set_task_title, toggle_subtask,
+    set_task_reminder, set_task_title, toggle_subtask,
 };
 pub use edit_in_place::{
     add_subtask_in_place, delete_subtask_in_place, delete_task_in_place, edit_task_in_place,
     set_task_completed_at_in_place, set_task_description_in_place, set_task_due_in_place,
     set_task_list_in_place, set_task_priority_in_place, set_task_recurrence_in_place,
-    set_task_title_in_place, toggle_subtask_in_place,
+    set_task_reminder_in_place, set_task_title_in_place, toggle_subtask_in_place,
 };
 pub use group_drop::{
     TaskGroupDropChange, TaskGroupDropOutcome, apply_task_group_drop,

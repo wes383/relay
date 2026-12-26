@@ -17,6 +17,8 @@ fn task(id: &str, due_date: Option<&str>, due_time: Option<&str>) -> Task {
         list_id: "work".to_string(),
         due_date: due_date.map(str::to_string),
         due_time: due_time.map(str::to_string),
+        reminder_lead_minutes: None,
+        reminder_fired_key: None,
         priority: TaskPriority::P2,
         subtasks: Vec::new(),
         recurrence: None,

@@ -1,9 +1,15 @@
 //! Task creation (from the create branch of `handleTaskSubmit` in `todo-workspace.tsx`).
 
 use crate::logic::limits::{MAX_TASK_DESCRIPTION_CHARS, MAX_TASK_TITLE_CHARS, clamp_chars};
+use crate::logic::reminder::clamp_reminder_lead_minutes;
 use crate::logic::workspace_data::{AppData, Task, TaskDraft};
 
 pub fn create_task_in_place(data: &mut AppData, id: String, draft: TaskDraft, now: i64) -> Task {
+    let reminder_lead_minutes = draft
+        .due_time
+        .as_ref()
+        .and(draft.reminder_lead_minutes)
+        .map(clamp_reminder_lead_minutes);
     let task = Task {
         id,
         title: clamp_chars(&draft.title, MAX_TASK_TITLE_CHARS),
@@ -11,6 +17,8 @@ pub fn create_task_in_place(data: &mut AppData, id: String, draft: TaskDraft, no
         list_id: draft.list_id,
         due_date: draft.due_date,
         due_time: draft.due_time,
+        reminder_lead_minutes,
+        reminder_fired_key: None,
         priority: draft.priority,
         subtasks: Vec::new(),
         recurrence: draft.recurrence,
@@ -54,6 +62,7 @@ mod tests {
             list_id: "work".to_string(),
             due_date: None,
             due_time: None,
+            reminder_lead_minutes: None,
             priority: TaskPriority::P4,
             recurrence: None,
         }

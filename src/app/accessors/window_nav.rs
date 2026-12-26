@@ -52,6 +52,10 @@ impl RelayApp {
         ));
         subscriptions.push(iced::event::listen_with(crate::app::today::window_event));
         subscriptions.push(iced::time::every(self.midnight_delay).map(|_| Message::TodayTimer));
+        subscriptions.push(crate::notifications::activation_subscription());
+        if let Some(interval) = self.reminder_tick_interval() {
+            subscriptions.push(iced::time::every(interval).map(|_| Message::ReminderTimer));
+        }
         if self.inspector.subtask_adding
             || self.inspector.title_draft.is_some()
             || self.inspector.description_draft.is_some()

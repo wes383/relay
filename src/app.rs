@@ -35,6 +35,11 @@ mod overlay;
 mod persistence;
 mod quick_add;
 mod recovery;
+#[cfg(test)]
+mod reminder_tests;
+#[cfg(test)]
+mod reminder_ui_tests;
+mod reminders;
 mod resize;
 pub mod screenshot;
 mod settings;
@@ -165,6 +170,8 @@ pub struct RelayApp {
     pub(crate) persistence: SaveCoordinator,
     pub(crate) recovery: Option<RecoveryState>,
     pub(crate) close_flush_failed: Option<String>,
+    /// Data epoch of the last due-reminder scan (`u64::MAX` forces one on boot).
+    pub(crate) last_reminder_scan_epoch: u64,
     pub(crate) exit_requested: bool,
     pub(crate) window_chrome: WindowChromeState,
 }

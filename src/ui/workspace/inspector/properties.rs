@@ -10,6 +10,7 @@ use super::due_editor::due_editor;
 use super::priority_style::priority_badge;
 use super::property_options::{RowPopover, list_popover, priority_popover, property_row};
 use super::recurrence_editor::recurrence_editor;
+use super::reminder_editor::reminder_editor;
 use crate::app::{InspectorPopover, Message, RelayApp};
 use crate::logic::recurrence::describe_recurrence;
 use crate::logic::time_format::format_time_value;
@@ -135,6 +136,51 @@ pub(super) fn properties_section<'a>(
             open: open == Some(InspectorPopover::Due),
             kind: InspectorPopover::Due,
             build_content: Box::new(move |popup_p: &Palette| due_editor(app, popup_p)),
+        },
+        locale,
+        p,
+    ));
+
+    let has_due_time = has_due
+        && task
+            .due_time
+            .as_deref()
+            .is_some_and(|value| !value.is_empty());
+    let (reminder_label, reminder_active) = match task.reminder_lead_minutes {
+        Some(lead) if has_due_time => {
+            let label = if lead == 0 {
+                m.reminder.at_due_time.to_owned()
+            } else {
+                (m.reminder.minutes_before)(lead)
+            };
+            (label, true)
+        }
+        _ if !has_due_time => (m.reminder.needs_time.to_owned(), false),
+        _ => (m.reminder.none.to_owned(), false),
+    };
+    let reminder_value = value_row(vec![
+        icon(Icon::Clock, 16.0, p.ink.c700),
+        text(reminder_label)
+            .size(12.0)
+            .font(theme::font(if reminder_active {
+                Weight::Medium
+            } else {
+                Weight::Normal
+            }))
+            .color(if reminder_active {
+                p.ink.c950
+            } else {
+                p.ink.c700
+            })
+            .into(),
+    ]);
+    rows.push(property_row(
+        m.reminder.label,
+        reminder_value,
+        RowPopover {
+            open: open == Some(InspectorPopover::Reminder),
+            kind: InspectorPopover::Reminder,
+            build_content: Box::new(move |popup_p: &Palette| reminder_editor(app, popup_p)),
         },
         locale,
         p,

@@ -250,6 +250,13 @@ impl RelayApp {
                 self.inspector.due_date_input = due_date;
                 self.inspector.due_time_input = task.due_time.unwrap_or_default();
             }
+            InspectorPopover::Reminder => {
+                let custom_lead = task
+                    .reminder_lead_minutes
+                    .filter(|lead| !crate::logic::reminder::REMINDER_PRESETS.contains(lead));
+                self.inspector.reminder_custom_input =
+                    custom_lead.map(|lead| lead.to_string()).unwrap_or_default();
+            }
             InspectorPopover::Repeat => {
                 let draft = RecurrenceDraft::new(
                     task.recurrence.as_ref(),

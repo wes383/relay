@@ -39,6 +39,8 @@ pub fn create_initial_data_with_clock(today: &str, locale: Locale, now: i64) -> 
             list_id: def.list_id.to_string(),
             due_date: Some(add_days(today, def.due_offset)),
             due_time: def.due_time.map(str::to_string),
+            reminder_lead_minutes: None,
+            reminder_fired_key: None,
             priority: def.priority.unwrap_or(TaskPriority::P4),
             subtasks: def
                 .subtasks

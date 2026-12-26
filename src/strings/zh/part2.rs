@@ -151,6 +151,33 @@ pub const DATE_PICKER: DatePickerMessages = DatePickerMessages {
     quick_two_days_ago: "前天",
 };
 
+fn reminder_minutes_before(minutes: u32) -> String {
+    if minutes >= 60 && minutes.is_multiple_of(60) {
+        format!("提前 {} 小时", minutes / 60)
+    } else if minutes > 60 {
+        format!("提前 {} 小时 {} 分钟", minutes / 60, minutes % 60)
+    } else {
+        format!("提前 {minutes} 分钟")
+    }
+}
+fn reminder_due_in(minutes: u32) -> String {
+    format!("还有 {minutes} 分钟到期")
+}
+
+pub const REMINDER: ReminderMessages = ReminderMessages {
+    label: "提醒",
+    none: "不提醒",
+    at_due_time: "准点",
+    minutes_before: reminder_minutes_before,
+    custom_minutes_placeholder: "提前多少分钟（1–10080）",
+    custom_option: "自定义…",
+    custom_invalid_error: "请输入 1–10080 之间的分钟数",
+    needs_time: "设置截止时间后可提醒",
+    needs_time_hint: "先设置截止日期和时间，再添加提醒。",
+    due_now: "现在到期",
+    due_in: reminder_due_in,
+};
+
 pub const RECURRENCE_CONTROLS: RecurrenceControlsMessages = RecurrenceControlsMessages {
     unit_picker_aria: "重复间隔单位",
     weekdays_aria: "选择每周重复的星期，可多选",

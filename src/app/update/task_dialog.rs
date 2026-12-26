@@ -28,6 +28,9 @@ pub(super) fn handles(message: &Message) -> bool {
             | Message::TaskDialogRepeatEndMonthShift(..)
             | Message::TaskDialogRepeatCount(..)
             | Message::TaskDialogPrioritySelected(..)
+            | Message::TaskDialogReminderToggle
+            | Message::TaskDialogReminderSelected(..)
+            | Message::TaskDialogReminderCustomChanged(..)
             | Message::TaskDialogDropdownClose
             | Message::TaskDialogSubmit
             | Message::TaskDialogCancel
@@ -133,6 +136,18 @@ impl RelayApp {
             }
             Message::TaskDialogPrioritySelected(priority) => {
                 self.select_task_dialog_priority(priority);
+                Task::none()
+            }
+            Message::TaskDialogReminderToggle => {
+                self.toggle_task_dialog_dropdown(crate::app::TaskDialogDropdown::Reminder);
+                Task::none()
+            }
+            Message::TaskDialogReminderSelected(choice) => {
+                self.select_task_dialog_reminder(choice);
+                Task::none()
+            }
+            Message::TaskDialogReminderCustomChanged(value) => {
+                self.change_task_dialog_reminder_custom(value);
                 Task::none()
             }
             Message::TaskDialogDropdownClose => {

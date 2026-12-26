@@ -24,6 +24,8 @@ pub fn make_task(id: &str) -> Task {
         list_id: "work".to_string(),
         due_date: None,
         due_time: None,
+        reminder_lead_minutes: None,
+        reminder_fired_key: None,
         priority: TaskPriority::P4,
         subtasks: Vec::new(),
         recurrence: None,

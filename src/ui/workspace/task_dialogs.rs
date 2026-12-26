@@ -11,6 +11,7 @@ use super::date_picker::{
 };
 use super::task_dialog_fields::{field_label, priority_field};
 use super::task_dialog_recurrence::recurrence_section;
+use super::task_dialog_reminder::reminder_field;
 use crate::app::{Message, RelayApp, TaskDialogDropdown, TaskDialogMode, task_dialog_title_id};
 use crate::logic::date_key::parse_date_key;
 use crate::logic::date_picker::{format_picker_date_label, month_or_today};
@@ -195,6 +196,7 @@ pub(super) fn task_form_dialog_layer<'a>(
             description_field,
             list_field,
             due_row,
+            reminder_field(app, dialog, p),
             recurrence_section(app, dialog, p),
             priority_field(dialog.priority, app.settings.locale, m, p),
         ]

@@ -171,9 +171,10 @@ pub(super) fn property_row<'a>(
         .on_press(Message::InspectorPopoverOpen(kind));
     let options = match kind {
         InspectorPopover::Due | InspectorPopover::CompletedAt => date_time_popover_options(locale),
-        InspectorPopover::List | InspectorPopover::Priority | InspectorPopover::Repeat => {
-            inspector_popover_options()
-        }
+        InspectorPopover::List
+        | InspectorPopover::Priority
+        | InspectorPopover::Reminder
+        | InspectorPopover::Repeat => inspector_popover_options(),
     };
     let anchored = popover_with_options(
         trigger,

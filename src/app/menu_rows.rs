@@ -40,6 +40,7 @@ impl RelayApp {
             return match self.task_dialog.as_ref().and_then(|d| d.open_dropdown) {
                 Some(TaskDialogDropdown::List) => Some(MenuScope::TaskDialogList),
                 Some(TaskDialogDropdown::Repeat) => Some(MenuScope::TaskDialogRepeat),
+                Some(TaskDialogDropdown::Reminder) => Some(MenuScope::TaskDialogReminder),
                 _ => None,
             };
         }
@@ -111,6 +112,24 @@ impl RelayApp {
                             (
                                 option.label.to_owned(),
                                 Message::TaskDialogRepeatPreset(option.id),
+                                is_sel,
+                            )
+                        })
+                        .collect(),
+                )
+            }
+            MenuScope::TaskDialogReminder => {
+                let Some(dialog) = &self.task_dialog else {
+                    return MenuRows::empty();
+                };
+                MenuRows::from_select_options(
+                    crate::logic::reminder::reminder_select_choices(self.settings.locale)
+                        .into_iter()
+                        .map(|(choice, label)| {
+                            let is_sel = choice == dialog.reminder_choice;
+                            (
+                                label.to_owned(),
+                                Message::TaskDialogReminderSelected(choice),
                                 is_sel,
                             )
                         })

@@ -75,6 +75,7 @@ pub fn build_quick_add_draft(
         list_id,
         due_date,
         due_time: parsed.due_time.clone(),
+        reminder_lead_minutes: None,
         priority: parsed.priority.unwrap_or(TaskPriority::P4),
         recurrence,
     })

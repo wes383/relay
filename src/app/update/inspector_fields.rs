@@ -9,6 +9,9 @@ pub(super) fn handles(message: &Message) -> bool {
             | Message::InspectorPopoverClose
             | Message::InspectorListSelected(..)
             | Message::InspectorPrioritySelected(..)
+            | Message::InspectorReminderSelected(..)
+            | Message::InspectorReminderCustomChanged(..)
+            | Message::InspectorReminderCustomSave
             | Message::InspectorSubtaskStart
             | Message::InspectorSubtaskTitleChanged(..)
             | Message::InspectorSubtaskSubmit
@@ -42,6 +45,18 @@ impl RelayApp {
             }
             Message::InspectorPrioritySelected(priority) => {
                 self.select_inspector_priority(priority);
+                Task::none()
+            }
+            Message::InspectorReminderSelected(lead_minutes) => {
+                self.select_inspector_reminder(lead_minutes);
+                Task::none()
+            }
+            Message::InspectorReminderCustomChanged(value) => {
+                self.change_inspector_reminder_custom(value);
+                Task::none()
+            }
+            Message::InspectorReminderCustomSave => {
+                self.save_inspector_reminder_custom();
                 Task::none()
             }
             Message::InspectorSubtaskStart => self.start_subtask_add(),

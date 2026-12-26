@@ -11,6 +11,7 @@ mod navigation_lists;
 mod palette;
 mod persistence;
 mod quick_add;
+mod reminders;
 mod settings_mobile;
 mod shell_chrome;
 mod task_dialog;
@@ -36,6 +37,7 @@ impl RelayApp {
             None
         };
         let task = self.update_inner(message);
+        self.process_reminders(false);
         self.refresh_command_palette_results();
         self.sync_animations(now, previous_task.as_deref(), was_sheet_open);
         let frame_ticks_active = self.toasts.is_animating(now) || self.animations.is_animating();
@@ -88,6 +90,9 @@ impl RelayApp {
         }
         if inspector_due::handles(&message) {
             return self.inspector_due_message(message);
+        }
+        if reminders::handles(&message) {
+            return self.reminders_message(message);
         }
 
         match message {

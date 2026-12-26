@@ -23,6 +23,7 @@ gallery = []
 embed-resource = "3.0.12"
 
 [target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.9.0"
 winreg = "0.52"
 
 [patch.crates-io]

@@ -160,6 +160,42 @@ pub const DATE_PICKER: DatePickerMessages = DatePickerMessages {
     quick_two_days_ago: "2 days ago",
 };
 
+fn reminder_minutes_before(minutes: u32) -> String {
+    let hours = minutes / 60;
+    let rest = minutes % 60;
+    match (hours, rest) {
+        (0, _) if minutes == 1 => "1 minute before".to_owned(),
+        (0, _) => format!("{minutes} minutes before"),
+        (1, 0) => "1 hour before".to_owned(),
+        (h, 0) => format!("{h} hours before"),
+        (1, 1) => "1 hour 1 minute before".to_owned(),
+        (1, m) => format!("1 hour {m} minutes before"),
+        (h, 1) => format!("{h} hours 1 minute before"),
+        (h, m) => format!("{h} hours {m} minutes before"),
+    }
+}
+fn reminder_due_in(minutes: u32) -> String {
+    if minutes == 1 {
+        "Due in 1 minute".to_owned()
+    } else {
+        format!("Due in {minutes} minutes")
+    }
+}
+
+pub const REMINDER: ReminderMessages = ReminderMessages {
+    label: "Reminder",
+    none: "No reminder",
+    at_due_time: "At due time",
+    minutes_before: reminder_minutes_before,
+    custom_minutes_placeholder: "Minutes before (1–10080)",
+    custom_option: "Custom…",
+    custom_invalid_error: "Enter a number of minutes from 1 to 10080",
+    needs_time: "Set a due time to add a reminder",
+    needs_time_hint: "Set a due date and time first, then add a reminder.",
+    due_now: "Due now",
+    due_in: reminder_due_in,
+};
+
 pub const RECURRENCE_CONTROLS: RecurrenceControlsMessages = RecurrenceControlsMessages {
     unit_picker_aria: "Repeat interval unit",
     weekdays_aria: "Select days of the week (multiple)",

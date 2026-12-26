@@ -15,6 +15,7 @@ pub enum MenuScope {
     SettingsSelect(SettingsMenu),
     TaskDialogList,
     TaskDialogRepeat,
+    TaskDialogReminder,
 }
 
 /// Flat row model aligned with canonical menu indices (selectable or not).

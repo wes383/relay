@@ -235,6 +235,12 @@ pub struct Task {
     pub list_id: String,
     pub due_date: Option<String>,
     pub due_time: Option<String>,
+    /// Minutes before the due time to send a system notification (`Some(0)` =
+    /// at the due time); `None` disables reminders for this task.
+    pub reminder_lead_minutes: Option<u32>,
+    /// Signature (`due_date|due_time|lead`) of the reminder already fired or
+    /// retired for this task, preventing duplicate notifications.
+    pub reminder_fired_key: Option<String>,
     pub priority: TaskPriority,
     pub subtasks: Vec<Subtask>,
     pub recurrence: Option<RecurrenceRule>,
@@ -252,6 +258,7 @@ pub struct TaskDraft {
     pub list_id: String,
     pub due_date: Option<String>,
     pub due_time: Option<String>,
+    pub reminder_lead_minutes: Option<u32>,
     pub priority: TaskPriority,
     pub recurrence: Option<RecurrenceRule>,
 }

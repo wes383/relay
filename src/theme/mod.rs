@@ -11,7 +11,7 @@ pub mod shadow;
 mod system;
 
 pub use fade::{faded, scale_alpha};
-pub use icon::window_icon;
+pub use icon::{ICON_PIXELS, ICON_PIXELS_RGBA, window_icon};
 
 pub use system::detect_initial_mode as initial_system_mode;
 

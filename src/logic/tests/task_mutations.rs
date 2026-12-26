@@ -1,4 +1,4 @@
-mod helpers;
+pub(crate) mod helpers;
 
 mod edit;
 mod group_drop_basic;

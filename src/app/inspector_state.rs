@@ -15,6 +15,7 @@ pub enum InspectorPopover {
     List,
     Priority,
     Due,
+    Reminder,
     Repeat,
     CompletedAt,
 }
@@ -123,6 +124,7 @@ pub struct InspectorState {
     pub due_time_input: String,
     pub due_month: String,
     pub due_time_picker_open: bool,
+    pub reminder_custom_input: String,
     pub recurrence: Option<RecurrenceDraft>,
     pub recurrence_end_month: String,
     pub recurrence_end_picker_open: bool,

@@ -14,6 +14,7 @@ use crate::logic::date_format::DateFieldOrder;
 use crate::logic::i18n::Locale;
 use crate::logic::layout::ResizeTarget;
 use crate::logic::recurrence::{RecurrenceFreq, RecurrencePresetId, RecurrenceStopMode};
+use crate::logic::reminder::ReminderChoice;
 use crate::logic::startup::StartupView;
 use crate::logic::theme::ThemePreference;
 use crate::logic::time_format::TimeFormatPreference;
@@ -55,6 +56,8 @@ pub enum Message {
     WindowTitleSystemMenu,
     RefreshToday,
     TodayTimer,
+    ReminderTimer,
+    NotificationActivated(String),
     CloseRequested,
     SidebarHover(bool),
     SidebarListHover(String, bool),
@@ -182,6 +185,9 @@ pub enum Message {
     TaskDialogRepeatEndMonthShift(i32),
     TaskDialogRepeatCount(String),
     TaskDialogPrioritySelected(TaskPriority),
+    TaskDialogReminderToggle,
+    TaskDialogReminderSelected(ReminderChoice),
+    TaskDialogReminderCustomChanged(String),
     TaskDialogDropdownClose,
     TaskDialogSubmit,
     TaskDialogCancel,
@@ -203,6 +209,9 @@ pub enum Message {
     InspectorPopoverClose,
     InspectorListSelected(String),
     InspectorPrioritySelected(TaskPriority),
+    InspectorReminderSelected(Option<u32>),
+    InspectorReminderCustomChanged(String),
+    InspectorReminderCustomSave,
     InspectorDueDateChanged(String),
     InspectorDueTimeChanged(String),
     InspectorDueTimePickerToggle,

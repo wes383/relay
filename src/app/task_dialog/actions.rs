@@ -8,6 +8,9 @@ impl RelayApp {
         if let Some(dialog) = self.task_dialog.as_mut() {
             dialog.due_time = value;
             dialog.error = None;
+            if dialog.due_time.trim().is_empty() {
+                dialog.clear_reminder();
+            }
         }
     }
 

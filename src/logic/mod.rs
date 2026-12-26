@@ -23,6 +23,7 @@ pub mod persistence;
 pub mod quick_add;
 pub mod quick_date_options;
 pub mod recurrence;
+pub mod reminder;
 pub mod screenshot;
 pub mod sidebar;
 pub mod startup;

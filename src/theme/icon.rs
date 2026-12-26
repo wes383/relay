@@ -5,6 +5,11 @@ use iced::window::icon::{self, Icon};
 const ICON_SIZE: u32 = 64;
 const ICON_RGBA: &[u8] = include_bytes!("../../assets/icon_64.rgba");
 
+/// Square pixel size of the embedded RGBA app icon.
+pub const ICON_PIXELS: u32 = ICON_SIZE;
+/// Raw 64×64 RGBA bytes shared by the window icon and notification icon.
+pub const ICON_PIXELS_RGBA: &[u8] = ICON_RGBA;
+
 /// Returns the 64×64 RGBA taskbar/titlebar icon, or `None` only if the embedded
 /// asset length were ever corrupted at build time (covered by a unit test).
 pub fn window_icon() -> Option<Icon> {

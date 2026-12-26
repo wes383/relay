@@ -18,6 +18,8 @@ fn tasks() -> Vec<Task> {
             list_id: "work".to_string(),
             due_date: None,
             due_time: None,
+            reminder_lead_minutes: None,
+            reminder_fired_key: None,
             priority: crate::logic::workspace_data::TaskPriority::P2,
             subtasks: Vec::new(),
             recurrence: None,

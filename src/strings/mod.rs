@@ -29,6 +29,7 @@ static ZH: Messages = Messages {
     inspector: zh::INSPECTOR,
     dialogs: zh::DIALOGS,
     date_picker: zh::DATE_PICKER,
+    reminder: zh::REMINDER,
     recurrence_controls: zh::RECURRENCE_CONTROLS,
     context_menu: zh::CONTEXT_MENU,
     quick_add: zh::QUICK_ADD,
@@ -50,6 +51,7 @@ static EN: Messages = Messages {
     inspector: en::INSPECTOR,
     dialogs: en::DIALOGS,
     date_picker: en::DATE_PICKER,
+    reminder: en::REMINDER,
     recurrence_controls: en::RECURRENCE_CONTROLS,
     context_menu: en::CONTEXT_MENU,
     quick_add: en::QUICK_ADD,
@@ -106,6 +108,15 @@ mod tests {
             (zh.toast.completed_next)("12月24日"),
             "已完成 · 下次 12月24日"
         );
+        assert_eq!(zh.reminder.at_due_time, "准点");
+        assert_eq!(en.reminder.none, "No reminder");
+        assert_eq!((zh.reminder.minutes_before)(60), "提前 1 小时");
+        assert_eq!((zh.reminder.minutes_before)(90), "提前 1 小时 30 分钟");
+        assert_eq!((en.reminder.minutes_before)(60), "1 hour before");
+        assert_eq!((en.reminder.minutes_before)(5), "5 minutes before");
+        assert_eq!((zh.reminder.due_in)(15), "还有 15 分钟到期");
+        assert_eq!((en.reminder.due_in)(1), "Due in 1 minute");
+        assert_eq!(en.reminder.due_now, "Due now");
     }
 
     // The typed catalog must mirror all 355 leaf entries (strings + functions).

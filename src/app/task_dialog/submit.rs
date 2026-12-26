@@ -171,12 +171,24 @@ impl RelayApp {
             }
         };
 
+        let reminder_lead_minutes = if due_time.is_some() {
+            match self.task_dialog_reminder_value() {
+                Ok(value) => value,
+                Err(error) => {
+                    self.set_task_dialog_error(error);
+                    return;
+                }
+            }
+        } else {
+            None
+        };
         let draft = TaskDraft {
             title,
             description,
             list_id,
             due_date: resolved_due_date,
             due_time,
+            reminder_lead_minutes,
             priority,
             recurrence,
         };

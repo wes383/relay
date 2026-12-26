@@ -131,6 +131,8 @@ pub fn toggle_task_in_place(
                 list_id: target.list_id.clone(),
                 due_date: Some(due_date),
                 due_time: target.due_time.clone(),
+                reminder_lead_minutes: target.reminder_lead_minutes,
+                reminder_fired_key: None,
                 priority: target.priority,
                 subtasks,
                 recurrence: Some(recurrence.clone()),

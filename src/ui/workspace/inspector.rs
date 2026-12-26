@@ -10,6 +10,7 @@ mod properties;
 mod property_options;
 mod recurrence_editor;
 mod recurrence_end_picker;
+mod reminder_editor;
 mod sheet;
 mod style;
 mod subtasks;

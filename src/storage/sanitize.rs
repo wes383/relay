@@ -81,6 +81,9 @@ pub fn sanitize_loaded_state(state: &mut StoredState, today: &str, now_ms: i64) 
             task.created_at = now_ms;
             changed = true;
         }
+        if crate::logic::reminder::sanitize_task_reminder(task) {
+            changed = true;
+        }
         subtask_ids.clear();
         for subtask in &mut task.subtasks {
             if subtask.id.trim().is_empty() || subtask_ids.contains(&subtask.id) {
@@ -130,5 +133,31 @@ mod tests {
         assert_eq!(state.settings.startup_view, StartupView::All);
         assert_eq!(state.settings.startup_list_id, None);
         assert_eq!(state.last_visited.list_id, None);
+    }
+
+    #[test]
+    fn reminder_fields_are_sanitized_for_loaded_tasks() {
+        let mut state = StoredState::default();
+        let mut task = create_initial_data("2026-12-25", crate::logic::i18n::Locale::Zh)
+            .tasks
+            .into_iter()
+            .next()
+            .expect("seed task");
+        task.id = "task-reminder".to_string();
+        task.due_date = Some("2026-12-26".to_string());
+        task.due_time = None;
+        task.reminder_lead_minutes = Some(15);
+        task.reminder_fired_key = Some("stale".to_string());
+        state.data.tasks.push(task);
+
+        assert!(sanitize_loaded_state(&mut state, "2026-12-25", 42));
+        let stored = state
+            .data
+            .tasks
+            .iter()
+            .find(|task| task.id == "task-reminder")
+            .expect("task kept");
+        assert_eq!(stored.reminder_lead_minutes, None);
+        assert_eq!(stored.reminder_fired_key, None);
     }
 }

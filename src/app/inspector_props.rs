@@ -3,3 +3,4 @@
 mod due_completed;
 
 mod recurrence;
+mod reminder;

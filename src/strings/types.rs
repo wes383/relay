@@ -15,6 +15,7 @@ pub struct Messages {
     pub inspector: InspectorMessages,
     pub dialogs: DialogsMessages,
     pub date_picker: DatePickerMessages,
+    pub reminder: ReminderMessages,
     pub recurrence_controls: RecurrenceControlsMessages,
     pub context_menu: ContextMenuMessages,
     pub quick_add: QuickAddMessages,

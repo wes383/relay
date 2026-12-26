@@ -57,7 +57,8 @@ impl RelayApp {
                 }
                 TaskDialogDropdown::List
                 | TaskDialogDropdown::Repeat
-                | TaskDialogDropdown::DueTime => {}
+                | TaskDialogDropdown::DueTime
+                | TaskDialogDropdown::Reminder => {}
             }
         }
     }
@@ -105,6 +106,9 @@ impl RelayApp {
         }
         if dialog.due_date.trim().is_empty() {
             dialog.due_time.clear();
+        }
+        if parse_date_key(dialog.due_date.trim()).is_none() || dialog.due_time.trim().is_empty() {
+            dialog.clear_reminder();
         }
         if dialog.recurrence.is_weekly() && !dialog.weekdays_touched {
             let base = if dialog.due_date.trim().is_empty() {

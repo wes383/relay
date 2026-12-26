@@ -27,6 +27,7 @@ mod storage_recovery;
 mod storage_status;
 mod task_dialog_fields;
 mod task_dialog_recurrence;
+mod task_dialog_reminder;
 mod task_dialogs;
 mod task_list;
 mod task_row;
