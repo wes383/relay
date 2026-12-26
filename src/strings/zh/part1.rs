@@ -153,6 +153,8 @@ pub const TOPBAR: TopbarMessages = TopbarMessages {
     window_restore: "还原",
     window_close: "关闭窗口",
     titlebar_count,
+    history_back: "后退",
+    history_forward: "前进",
 };
 
 fn titlebar_count(count: usize) -> String {

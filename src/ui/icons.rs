@@ -37,7 +37,7 @@ macro_rules! define_icons {
 
             pub fn handle(self) -> Handle {
                 // `Handle::from_memory` re-hashes the full SVG bytes and allocates an Arc
-                // on every call, so cache the 62 static handles once per process.
+                // on every call, so cache the 64 static handles once per process.
                 static HANDLES: std::sync::OnceLock<Vec<Handle>> =
                     std::sync::OnceLock::new();
                 HANDLES
@@ -54,6 +54,8 @@ macro_rules! define_icons {
 }
 
 define_icons!(
+    ArrowLeft => "arrow-left",
+    ArrowRight => "arrow-right",
     ArrowUpDown => "arrow-up-down",
     BookOpen => "book-open",
     Bookmark => "bookmark",
@@ -225,7 +227,7 @@ mod tests {
 
     #[test]
     fn every_bundled_icon_has_unique_slug_and_nonempty_svg() {
-        assert_eq!(Icon::ALL.len(), 62);
+        assert_eq!(Icon::ALL.len(), 64);
         let mut slugs: Vec<&str> = Icon::ALL.iter().map(|icon| icon.slug()).collect();
         slugs.sort_unstable();
         slugs.dedup();

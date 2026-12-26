@@ -155,6 +155,8 @@ pub const TOPBAR: TopbarMessages = TopbarMessages {
     window_restore: "Restore",
     window_close: "Close window",
     titlebar_count,
+    history_back: "Back",
+    history_forward: "Forward",
 };
 
 fn titlebar_count(count: usize) -> String {

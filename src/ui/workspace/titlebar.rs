@@ -5,7 +5,9 @@ use iced::font::Weight;
 use iced::widget::{Stack, column, container, mouse_area, row, space, text};
 use iced::{Background, Element, Length, Padding};
 
-use super::titlebar_controls::{WindowControlKind, icon_action, window_control_button};
+use super::titlebar_controls::{
+    WindowControlKind, history_action, icon_action, window_control_button,
+};
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::LayoutTier;
 use crate::logic::titlebar::TITLEBAR_HEIGHT;
@@ -144,7 +146,33 @@ fn left_section<'a>(app: &'a RelayApp, m: &'static Messages, p: &Palette) -> Ele
             ..Padding::ZERO
         });
 
-    let mut items: Vec<Element<'a, Message>> = vec![toggle, brand.into()];
+    let (back_shortcut, forward_shortcut) = if cfg!(target_os = "macos") {
+        ("Cmd [", "Cmd ]")
+    } else {
+        ("Alt ←", "Alt →")
+    };
+    let history = row![
+        history_action(
+            Icon::ArrowLeft,
+            m.topbar.history_back,
+            back_shortcut,
+            Message::NavigateBack,
+            app.can_navigate_back(),
+            p,
+        ),
+        history_action(
+            Icon::ArrowRight,
+            m.topbar.history_forward,
+            forward_shortcut,
+            Message::NavigateForward,
+            app.can_navigate_forward(),
+            p,
+        ),
+    ]
+    .spacing(2.0)
+    .align_y(Vertical::Center);
+
+    let mut items: Vec<Element<'a, Message>> = vec![toggle, brand.into(), history.into()];
     if !narrow {
         items.push(separator.into());
         items.push(context.into());

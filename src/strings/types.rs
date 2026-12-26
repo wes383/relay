@@ -150,6 +150,8 @@ pub struct TopbarMessages {
     pub window_restore: &'static str,
     pub window_close: &'static str,
     pub titlebar_count: fn(usize) -> String,
+    pub history_back: &'static str,
+    pub history_forward: &'static str,
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -69,6 +69,29 @@ fn icon_action_with_shortcut<'a>(
     )
 }
 
+pub(super) fn history_action<'a>(
+    icon: Icon,
+    tip: &'static str,
+    shortcut: &'static str,
+    message: Message,
+    enabled: bool,
+    p: &Palette,
+) -> Element<'a, Message> {
+    if enabled {
+        return icon_action_with_shortcut(icon, tip, Some(shortcut), message, p);
+    }
+    let palette = *p;
+    let disabled = container(icon_inherit(icon, 14.0, 1.9))
+        .center(Length::Fill)
+        .width(Length::Fixed(28.0))
+        .height(Length::Fixed(28.0))
+        .style(move |_| container::Style {
+            text_color: Some(palette.ink.c300),
+            ..Default::default()
+        });
+    tooltip_with_shortcut(disabled, tip, Some(shortcut), Position::Bottom, p)
+}
+
 fn chrome_glyph(handle: &Handle) -> Element<'static, Message> {
     Svg::new(handle.clone())
         .width(GLYPH_SIZE)
