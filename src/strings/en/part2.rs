@@ -190,8 +190,8 @@ pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
     title_missing: "Enter a task title",
     submit: "Add",
     submit_aria: "Create task",
-    syntax_hint: "#list sets a list · p1–p4 sets priority",
-    keys_hint: "Enter to add · Esc to close",
+    enter_action: "to add",
+    escape_action: "to close",
 };
 
 fn toast_completed_next(date: &str) -> String {

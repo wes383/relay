@@ -181,8 +181,8 @@ pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
     title_missing: "请输入任务标题",
     submit: "添加",
     submit_aria: "创建任务",
-    syntax_hint: "#清单 指定清单 · p1–p4 指定优先级",
-    keys_hint: "Enter 创建 · Esc 关闭",
+    enter_action: "创建",
+    escape_action: "关闭",
 };
 
 fn toast_completed_next(date: &str) -> String {

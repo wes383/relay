@@ -133,6 +133,8 @@ mod tests {
             assert!(!m.quick_add.placeholder.is_empty());
             assert!(!m.quick_add.preview_empty.is_empty());
             assert!(!m.quick_add.submit.is_empty());
+            assert!(!m.quick_add.enter_action.is_empty());
+            assert!(!m.quick_add.escape_action.is_empty());
             assert!(!m.toast.completed.is_empty());
             assert!(!m.dialogs.create_desc.is_empty());
             assert!(!m.dialogs.list_desc.is_empty());

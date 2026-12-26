@@ -12,7 +12,7 @@ use crate::logic::animation::OVERLAY_SLIDE;
 use crate::logic::quick_add::quick_add_geometry;
 use crate::strings::{Messages, messages};
 use crate::theme::{self, Palette, RADIUS_MD, RADIUS_XL};
-use crate::ui::controls::{ButtonSize, ButtonVariant, IgnoreInput, Motion, button};
+use crate::ui::controls::{ButtonSize, ButtonVariant, IgnoreInput, Motion, button, kbd};
 use crate::ui::icons::{Icon, icon};
 use crate::ui::overlay::backdrop_with_opacity;
 
@@ -125,17 +125,21 @@ fn quick_add_footer<'a>(
 ) -> Element<'a, Message> {
     let palette = *p;
     let can_submit = !state.parsed.clean_title.trim().is_empty();
-    let hints = column![
-        text(m.quick_add.syntax_hint)
-            .size(10.5)
+    let separator = || {
+        text("·")
+            .size(11.0)
             .font(theme::font(Weight::Normal))
-            .color(palette.muted_foreground),
-        text(m.quick_add.keys_hint)
-            .size(10.5)
-            .font(theme::font(Weight::Normal))
-            .color(palette.muted_foreground),
+            .color(palette.muted_foreground)
+    };
+    let hints = row![
+        kbd("Enter", &palette),
+        quick_add_hint(m.quick_add.enter_action, &palette),
+        separator(),
+        kbd("Esc", &palette),
+        quick_add_hint(m.quick_add.escape_action, &palette),
     ]
-    .spacing(2.0)
+    .spacing(6.0)
+    .align_y(Vertical::Center)
     .width(Length::Fill);
     row![
         hints,
@@ -151,6 +155,14 @@ fn quick_add_footer<'a>(
     .align_y(Vertical::Center)
     .width(Length::Fill)
     .into()
+}
+
+fn quick_add_hint<'a>(label: &'static str, p: &Palette) -> Element<'a, Message> {
+    text(label)
+        .size(11.0)
+        .font(theme::font(Weight::Normal))
+        .color(p.muted_foreground)
+        .into()
 }
 
 fn quick_add_panel_style(p: Palette) -> impl Fn(&Theme) -> container::Style {
