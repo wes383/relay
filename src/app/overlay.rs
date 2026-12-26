@@ -1,41 +1,57 @@
 //! Unified Escape dismissal driven by the single overlay z-order table.
 
-use super::{InspectorPopover, RelayApp};
+use iced::Task;
+
+use super::{InspectorPopover, Message, RelayApp};
 use crate::logic::overlay::OverlayLayer;
 
 impl RelayApp {
-    pub(super) fn handle_escape(&mut self) {
+    pub(super) fn handle_escape(&mut self) -> Task<Message> {
         // Boot and recovery screens replace the whole workspace shell; they are
         // outside the workspace overlay stack.
         if let Some(recovery) = self.recovery.as_mut() {
             recovery.confirm_fresh = false;
-            return;
+            return Task::none();
         }
         if !self.bootstrapped {
-            return;
+            return Task::none();
         }
         for layer in OverlayLayer::escape_order() {
-            if self.dismiss_overlay_layer(layer) {
-                return;
+            // Quick-add close returns a task so a tray-triggered capture can
+            // hide the window again once dismissed with Esc.
+            if layer == OverlayLayer::QuickAdd && self.quick_add.is_some() {
+                return self.close_quick_add();
             }
+            if self.dismiss_overlay_layer(layer) {
+                return Task::none();
+            }
+        }
+        if self.batch.menu.is_some() {
+            self.batch_close_menu();
+            return Task::none();
+        }
+        if !self.batch.selected.is_empty() {
+            self.clear_batch_selection();
+            return Task::none();
         }
         // No popup consumed Escape: leave the sidebar keyboard focus ring.
         self.sidebar_focus = None;
         self.menu_nav = Default::default();
+        Task::none()
     }
 
-    pub(super) fn handle_escape_key(&mut self, widget_handled: bool) {
+    pub(super) fn handle_escape_key(&mut self, widget_handled: bool) -> Task<Message> {
         self.keyboard_modality = true;
         if self.ime_state.blocks_escape(self.now_millis()) {
             // IME is composing (or just cancelled composition); Esc belongs to IME.
-            return;
+            return Task::none();
         }
         // When a widget (e.g. a focused text input) already captured Esc to blur
         // itself, only an active drag still intercepts the same press.
         if widget_handled && !self.any_drag_session_active() {
-            return;
+            return Task::none();
         }
-        self.handle_escape();
+        self.handle_escape()
     }
 
     pub(super) fn handle_ime_event(&mut self, event: &iced::advanced::input_method::Event) {
@@ -68,9 +84,18 @@ impl RelayApp {
                 }
             }
             OverlayLayer::ActiveDrag => self.cancel_active_drag(),
-            OverlayLayer::QuickAdd => {
-                if self.quick_add.is_some() {
-                    self.close_quick_add();
+            OverlayLayer::QuickAdd => false,
+            OverlayLayer::ImportDialog => {
+                if self.transfer.pending_import.is_some() {
+                    self.cancel_import();
+                    true
+                } else {
+                    false
+                }
+            }
+            OverlayLayer::BatchDeleteDialog => {
+                if self.batch.pending_delete {
+                    self.batch_cancel_delete();
                     true
                 } else {
                     false

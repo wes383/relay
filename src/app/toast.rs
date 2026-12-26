@@ -10,6 +10,7 @@ use crate::logic::task_mutations::{
     TaskGroupDropChange, TaskToggleChange, toggle_task_in_place, undo_task_group_drop_in_place,
     undo_task_toggle_in_place,
 };
+use crate::logic::workspace_data::AppData;
 use crate::strings::messages;
 use crate::ui::overlay::{TOAST_DURATION_MS, ToastEntry};
 
@@ -17,6 +18,7 @@ use crate::ui::overlay::{TOAST_DURATION_MS, ToastEntry};
 enum ToastUndo {
     Toggle(TaskToggleChange),
     GroupDrop(TaskGroupDropChange),
+    Snapshot(AppData),
 }
 
 #[derive(Default)]
@@ -159,6 +161,25 @@ impl RelayApp {
         self.toasts.push(entry, Some(ToastUndo::GroupDrop(outcome)));
     }
 
+    /// Plain informational toast without an action button.
+    pub(super) fn push_toast(&mut self, title: impl Into<String>, description: Option<String>) {
+        let id = self.toasts.allocate_id();
+        let mut entry = ToastEntry::new(id, title, Message::ToastDismiss(id));
+        if let Some(description) = description {
+            entry = entry.description(description);
+        }
+        self.toasts.push(entry, None);
+    }
+
+    /// Toast with an Undo action that restores a full data snapshot.
+    pub(super) fn push_snapshot_undo_toast(&mut self, title: impl Into<String>, snapshot: AppData) {
+        let m = messages(self.settings.locale);
+        let id = self.toasts.allocate_id();
+        let entry = ToastEntry::new(id, title, Message::ToastDismiss(id))
+            .action(m.toast.undo.to_string(), Message::ToastUndo(id));
+        self.toasts.push(entry, Some(ToastUndo::Snapshot(snapshot)));
+    }
+
     pub(super) fn undo_toast(&mut self, id: u64) {
         let Some(undo) = self.toasts.take_undo(id) else {
             self.toasts.remove(id);
@@ -171,6 +192,9 @@ impl RelayApp {
             }
             ToastUndo::GroupDrop(outcome) => {
                 undo_task_group_drop_in_place(&mut self.data, &outcome);
+            }
+            ToastUndo::Snapshot(snapshot) => {
+                self.data = snapshot;
             }
         }
         self.toasts.remove(id);

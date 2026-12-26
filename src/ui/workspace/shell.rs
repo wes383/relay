@@ -81,6 +81,8 @@ fn shell_layer<'a>(
         OverlayLayer::DeleteListDialog => delete_list_dialog_layer(app, p),
         OverlayLayer::TaskFormDialog => task_form_dialog_layer(app, p),
         OverlayLayer::DeleteTaskDialog => delete_task_dialog_layer(app, p),
+        OverlayLayer::ImportDialog => super::transfer_dialog::import_dialog_layer(app, p),
+        OverlayLayer::BatchDeleteDialog => super::batch_dialog::batch_delete_dialog_layer(app, p),
         OverlayLayer::CommandPalette => super::command_palette::command_palette_layer(app, p),
         OverlayLayer::QuickAdd => super::quick_add::quick_add_layer(app, p),
         OverlayLayer::CloseFailedDialog => super::storage_status::close_failed_layer(app, p),

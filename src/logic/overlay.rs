@@ -24,6 +24,8 @@ pub enum OverlayLayer {
     DeleteListDialog,
     TaskFormDialog,
     DeleteTaskDialog,
+    ImportDialog,
+    BatchDeleteDialog,
     CommandPalette,
     QuickAdd,
     ActiveDrag,
@@ -34,7 +36,7 @@ pub enum OverlayLayer {
 }
 
 impl OverlayLayer {
-    pub const BOTTOM_TO_TOP: [Self; 26] = [
+    pub const BOTTOM_TO_TOP: [Self; 28] = [
         Self::Base,
         Self::ResizeHandles,
         Self::ListMenu,
@@ -54,6 +56,8 @@ impl OverlayLayer {
         Self::DeleteListDialog,
         Self::TaskFormDialog,
         Self::DeleteTaskDialog,
+        Self::ImportDialog,
+        Self::BatchDeleteDialog,
         Self::CommandPalette,
         Self::QuickAdd,
         Self::ActiveDrag,

@@ -29,6 +29,15 @@ pub struct UserSettings {
     pub startup_view: StartupView,
     pub startup_list_id: Option<String>,
     pub default_view_mode: ViewMode,
+    /// Closing the window hides it to the tray instead of exiting.
+    pub close_to_tray: bool,
+    /// Register the global quick-capture hotkey (`Ctrl+Alt+Space`).
+    #[serde(default = "default_true")]
+    pub global_quick_capture: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl UserSettings {
@@ -42,6 +51,8 @@ impl UserSettings {
             startup_view: StartupView::All,
             startup_list_id: None,
             default_view_mode: ViewMode::List,
+            close_to_tray: false,
+            global_quick_capture: true,
         }
     }
 }

@@ -126,6 +126,13 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
         board: "Board",
         calendar: "Calendar",
     },
+    close_to_tray: "Minimize to tray on close",
+    launch_at_startup: "Launch at startup",
+    global_quick_capture: "Global quick capture (Ctrl+Alt+Space)",
+    export_data: "Export data",
+    import_data: "Import data",
+    export_action: "Export…",
+    import_action: "Import…",
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {

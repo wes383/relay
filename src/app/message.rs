@@ -4,6 +4,7 @@ use iced::Size;
 use iced::theme::Mode;
 use iced::widget::text_editor;
 
+use super::batch::BatchMenu;
 use super::calendar::CalendarHoverRegion;
 use super::content::ToolbarMenu;
 use super::context_menu::{ContextMenuAction, ContextSubmenuKind};
@@ -58,6 +59,29 @@ pub enum Message {
     TodayTimer,
     ReminderTimer,
     NotificationActivated(String),
+    ModifiersChanged(iced::keyboard::Modifiers),
+    TrayOpen,
+    TrayQuickCapture,
+    TrayQuit,
+    GlobalQuickCapture,
+    ExportRequested,
+    ExportFinished(Result<Option<std::path::PathBuf>, String>),
+    ImportRequested,
+    ImportPicked(Result<Option<StoredState>, String>),
+    ImportConfirmMerge,
+    ImportConfirmReplace,
+    ImportCancel,
+    BatchClear,
+    BatchSelectAll,
+    BatchMarkDone,
+    BatchMarkIncomplete,
+    BatchSetPriority(TaskPriority),
+    BatchMoveToList(String),
+    BatchMenuToggle(BatchMenu),
+    BatchMenuClose,
+    BatchRequestDelete,
+    BatchConfirmDelete,
+    BatchCancelDelete,
     CloseRequested,
     SidebarHover(bool),
     SidebarListHover(String, bool),
@@ -109,6 +133,9 @@ pub enum Message {
     SettingsSetStartupView(StartupView),
     SettingsSetStartupList(String),
     SettingsSetDefaultViewMode(ViewMode),
+    SettingsSetCloseToTray(bool),
+    SettingsSetAutostart(bool),
+    SettingsSetGlobalQuickCapture(bool),
     ContextMenuOpenTask {
         task_id: String,
         position: iced::Point,

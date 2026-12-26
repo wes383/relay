@@ -27,7 +27,7 @@ fn overlay_transition_opens_and_closes_with_distinct_durations() {
     assert!(!transition.is_animating());
 }
 
-fn closed_overlays() -> [(OverlayKind, bool); 6] {
+fn closed_overlays() -> [(OverlayKind, bool); 8] {
     [
         (OverlayKind::ListDialog, false),
         (OverlayKind::DeleteListDialog, false),
@@ -35,6 +35,8 @@ fn closed_overlays() -> [(OverlayKind, bool); 6] {
         (OverlayKind::DeleteTaskDialog, false),
         (OverlayKind::CommandPalette, false),
         (OverlayKind::QuickAdd, false),
+        (OverlayKind::ImportDialog, false),
+        (OverlayKind::BatchDeleteDialog, false),
     ]
 }
 

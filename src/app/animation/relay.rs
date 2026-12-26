@@ -41,6 +41,11 @@ impl RelayApp {
                     ),
                     (OverlayKind::CommandPalette, self.command_palette.is_some()),
                     (OverlayKind::QuickAdd, self.quick_add.is_some()),
+                    (
+                        OverlayKind::ImportDialog,
+                        self.transfer.pending_import.is_some(),
+                    ),
+                    (OverlayKind::BatchDeleteDialog, self.batch.pending_delete),
                 ],
             },
             now,
@@ -83,6 +88,8 @@ impl RelayApp {
                     self.pending_delete_task = None;
                 }
             }
+            OverlayKind::ImportDialog => self.finish_import_close(),
+            OverlayKind::BatchDeleteDialog => self.finish_batch_delete_close(),
         }
     }
 }

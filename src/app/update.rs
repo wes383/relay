@@ -1,6 +1,7 @@
 use super::{Message, RelayApp};
 use iced::Task;
 
+mod batch;
 mod calendar_board;
 mod context_menu;
 mod inspector_due;
@@ -10,11 +11,13 @@ mod keyboard_menu;
 mod navigation_lists;
 mod palette;
 mod persistence;
+mod platform;
 mod quick_add;
 mod reminders;
 mod settings_mobile;
 mod shell_chrome;
 mod task_dialog;
+mod transfer;
 
 impl RelayApp {
     pub fn update(&mut self, message: Message) -> Task<Message> {
@@ -37,7 +40,9 @@ impl RelayApp {
             None
         };
         let task = self.update_inner(message);
+        self.prune_batch_selection();
         self.process_reminders(false);
+        self.sync_tray_tooltip(false);
         self.refresh_command_palette_results();
         self.sync_animations(now, previous_task.as_deref(), was_sheet_open);
         let frame_ticks_active = self.toasts.is_animating(now) || self.animations.is_animating();
@@ -54,6 +59,15 @@ impl RelayApp {
         }
         if super::window_chrome::handles(&message) {
             return self.window_chrome_message(message);
+        }
+        if batch::handles(&message) {
+            return self.batch_message(message);
+        }
+        if platform::handles(&message) {
+            return self.platform_message(message);
+        }
+        if transfer::handles(&message) {
+            return self.transfer_message(message);
         }
         if persistence::handles(&message) {
             return self.persistence_message(message);

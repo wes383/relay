@@ -1,5 +1,7 @@
 //! Workspace views for the desktop app.
 
+mod batch_bar;
+mod batch_dialog;
 mod board;
 mod board_card;
 mod board_preview;
@@ -38,6 +40,7 @@ mod titlebar_resize;
 mod toolbar;
 mod toolbar_fit;
 mod toolbar_trigger;
+mod transfer_dialog;
 mod view_switch;
 
 pub use shell::view;

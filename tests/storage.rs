@@ -438,7 +438,7 @@ fn serialized_tokens_are_stable_and_readable() {
     );
     assert_eq!(
         serde_json::to_string(&sample_settings()).unwrap(),
-        "{\"locale\":\"zh\",\"theme\":\"dark\",\"date_format\":\"DMY\",\"time_format\":\"12h\",\"week_start\":\"sunday\",\"startup_view\":\"all\",\"startup_list_id\":null,\"default_view_mode\":\"list\"}"
+        "{\"locale\":\"zh\",\"theme\":\"dark\",\"date_format\":\"DMY\",\"time_format\":\"12h\",\"week_start\":\"sunday\",\"startup_view\":\"all\",\"startup_list_id\":null,\"default_view_mode\":\"list\",\"close_to_tray\":false,\"global_quick_capture\":true}"
     );
 }
 

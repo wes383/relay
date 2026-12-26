@@ -109,6 +109,39 @@ pub struct QuickAddMessages {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct BatchMessages {
+    pub selected: fn(usize) -> String,
+    pub complete: &'static str,
+    pub incomplete: &'static str,
+    pub priority: &'static str,
+    pub move_to_list: &'static str,
+    pub delete: &'static str,
+    pub clear: &'static str,
+    pub delete_title: &'static str,
+    pub delete_desc: fn(usize) -> String,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct TransferMessages {
+    pub export_title: &'static str,
+    pub import_title: &'static str,
+    pub import_desc: fn(usize, usize) -> String,
+    pub merge_hint: &'static str,
+    pub merge: &'static str,
+    pub replace: &'static str,
+    pub replace_hint: &'static str,
+    pub merge_result: fn(usize, usize) -> String,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct TrayMessages {
+    pub open: &'static str,
+    pub quick_capture: &'static str,
+    pub quit: &'static str,
+    pub tooltip: fn(usize) -> String,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct ToastMessages {
     pub undo: &'static str,
     pub completed_next: fn(&str) -> String,
@@ -118,4 +151,15 @@ pub struct ToastMessages {
     pub priority_changed: fn(&str) -> String,
     pub moved_to_list: fn(&str) -> String,
     pub moved_to: fn(&str) -> String,
+    pub batch_completed: fn(usize) -> String,
+    pub batch_reopened: fn(usize) -> String,
+    pub batch_priority: fn(usize) -> String,
+    pub batch_moved: fn(usize) -> String,
+    pub batch_deleted: fn(usize) -> String,
+    pub exported: &'static str,
+    pub export_failed: &'static str,
+    pub imported: &'static str,
+    pub import_failed: &'static str,
+    pub hotkey_failed: &'static str,
+    pub autostart_failed: &'static str,
 }

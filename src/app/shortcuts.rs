@@ -13,6 +13,12 @@ pub(super) fn shortcut_event(
     let ignored = status == event::Status::Ignored;
     match event {
         Event::InputMethod(ime_event) => Some(Message::ImeInput(ime_event)),
+        Event::Keyboard(KeyboardEvent::ModifiersChanged(modifiers)) => {
+            Some(Message::ModifiersChanged(modifiers))
+        }
+        Event::Window(window::Event::Unfocused) => Some(Message::ModifiersChanged(
+            iced::keyboard::Modifiers::default(),
+        )),
         Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => {
             Some(Message::NavigateBack)
         }
@@ -88,6 +94,17 @@ pub(super) fn shortcut_event(
             modifiers,
             ..
         }) if modifiers.control() || modifiers.logo() => Some(Message::ShortcutComplete),
+        Event::Keyboard(KeyboardEvent::KeyPressed {
+            key: Key::Character(value),
+            modifiers,
+            ..
+        }) if ignored
+            && (modifiers.control() || modifiers.logo())
+            && !modifiers.alt()
+            && value.eq_ignore_ascii_case("a") =>
+        {
+            Some(Message::BatchSelectAll)
+        }
         Event::Keyboard(KeyboardEvent::KeyPressed {
             key: Key::Named(Named::ArrowDown),
             ..

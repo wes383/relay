@@ -172,7 +172,9 @@ struct VersionProbe {
     version: Option<u64>,
 }
 
-fn decode_bytes(bytes: &[u8]) -> Result<(StoredState, Option<u32>), (LoadFailureKind, String)> {
+pub(super) fn decode_bytes(
+    bytes: &[u8],
+) -> Result<(StoredState, Option<u32>), (LoadFailureKind, String)> {
     // Current-schema files deserialize straight from bytes without a `Value` DOM.
     // Non-u64 or missing versions fall through to the legacy migration path.
     if let Ok(probe) = serde_json::from_slice::<VersionProbe>(bytes)

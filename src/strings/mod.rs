@@ -33,6 +33,9 @@ static ZH: Messages = Messages {
     recurrence_controls: zh::RECURRENCE_CONTROLS,
     context_menu: zh::CONTEXT_MENU,
     quick_add: zh::QUICK_ADD,
+    batch: zh::BATCH,
+    transfer: zh::TRANSFER,
+    tray: zh::TRAY,
     toast: zh::TOAST,
     storage: zh::STORAGE,
 };
@@ -55,6 +58,9 @@ static EN: Messages = Messages {
     recurrence_controls: en::RECURRENCE_CONTROLS,
     context_menu: en::CONTEXT_MENU,
     quick_add: en::QUICK_ADD,
+    batch: en::BATCH,
+    transfer: en::TRANSFER,
+    tray: en::TRAY,
     toast: en::TOAST,
     storage: en::STORAGE,
 };

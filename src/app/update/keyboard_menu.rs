@@ -21,14 +21,8 @@ pub(super) fn handles(message: &Message) -> bool {
 impl RelayApp {
     pub(super) fn keyboard_menu_message(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Escape => {
-                self.handle_escape();
-                Task::none()
-            }
-            Message::EscapeKey { widget_handled } => {
-                self.handle_escape_key(widget_handled);
-                Task::none()
-            }
+            Message::Escape => self.handle_escape(),
+            Message::EscapeKey { widget_handled } => self.handle_escape_key(widget_handled),
             Message::MenuMove(delta) => self.handle_menu_move(delta),
             Message::MenuHorizontal(delta) => {
                 self.handle_menu_horizontal(delta);

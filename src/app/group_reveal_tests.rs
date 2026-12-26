@@ -40,6 +40,7 @@ fn toggle_group_animates_body_height_to_zero_and_back() {
         persist: false,
         window_size: (1280.0, 720.0),
         system_mode: Some(Mode::Light),
+        system_integration: false,
     });
 
     let group_id = app

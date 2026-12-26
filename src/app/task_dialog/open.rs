@@ -24,6 +24,11 @@ impl RelayApp {
             )
             || open(OverlayKind::CommandPalette, self.command_palette.is_some())
             || open(OverlayKind::QuickAdd, self.quick_add.is_some())
+            || open(
+                OverlayKind::ImportDialog,
+                self.transfer.pending_import.is_some(),
+            )
+            || open(OverlayKind::BatchDeleteDialog, self.batch.pending_delete)
     }
 
     pub(in crate::app) fn modal_open(&self) -> bool {

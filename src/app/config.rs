@@ -35,6 +35,10 @@ pub struct BootConfig {
     pub window_size: (f32, f32),
     /// Pinned initial OS theme mode (`None` follows the OS and refreshes async).
     pub system_mode: Option<Mode>,
+    /// Enables real OS integration (tray icon, global hotkey, Run-key state).
+    /// Off by default so tests, the gallery, and the screenshot harness never
+    /// touch the system tray or registry.
+    pub system_integration: bool,
 }
 
 impl Default for BootConfig {
@@ -48,13 +52,17 @@ impl Default for BootConfig {
             persist: true,
             window_size: (1280.0, 720.0),
             system_mode: None,
+            system_integration: false,
         }
     }
 }
 
 impl RelayApp {
     pub fn boot() -> (Self, Task<Message>) {
-        Self::boot_with(BootConfig::default())
+        Self::boot_with(BootConfig {
+            system_integration: true,
+            ..BootConfig::default()
+        })
     }
 
     pub fn boot_with(mut config: BootConfig) -> (Self, Task<Message>) {
@@ -171,6 +179,10 @@ impl RelayApp {
             last_reminder_scan_epoch: u64::MAX,
             exit_requested: false,
             window_chrome: Default::default(),
+            platform: Default::default(),
+            transfer: Default::default(),
+            batch: Default::default(),
+            keyboard_modifiers: Default::default(),
         };
 
         if let Some(state) = initial_state {
@@ -180,6 +192,7 @@ impl RelayApp {
                 backup_state: None,
                 needs_writeback: false,
             });
+            app.init_platform();
             return (app, theme_task);
         }
 
@@ -190,6 +203,7 @@ impl RelayApp {
                 backup_state: None,
                 needs_writeback: false,
             });
+            app.init_platform();
             return (app, theme_task);
         }
 
@@ -202,6 +216,7 @@ impl RelayApp {
             fallback_for_load,
             now_ms,
         );
+        app.init_platform();
         (app, Task::batch([load_task, theme_task]))
     }
 }

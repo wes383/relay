@@ -17,6 +17,10 @@ impl RelayApp {
                         | Message::TodayTimer
                         | Message::CalendarNowTick
                         | Message::ImeInput(_)
+                        | Message::TrayOpen
+                        | Message::TrayQuit
+                        | Message::TrayQuickCapture
+                        | Message::GlobalQuickCapture
                 );
         }
         if self.recovery.is_some() || self.close_flush_failed.is_some() {
@@ -49,6 +53,10 @@ impl RelayApp {
                         | Message::RecoveryBackupRestored(_)
                         | Message::RecoveryFreshStarted(_)
                         | Message::RecoveryRawExported(_)
+                        | Message::TrayOpen
+                        | Message::TrayQuit
+                        | Message::TrayQuickCapture
+                        | Message::GlobalQuickCapture
                 );
         }
         true

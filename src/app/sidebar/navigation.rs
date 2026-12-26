@@ -44,6 +44,7 @@ impl RelayApp {
     fn apply_navigation(&mut self, destination: ViewDestination, record_history: bool) {
         self.cancel_board_drag();
         self.cancel_calendar_drag();
+        self.clear_batch_selection();
         self.calendar_day = None;
         self.calendar_unscheduled_open = false;
         self.prepare_task_switch();

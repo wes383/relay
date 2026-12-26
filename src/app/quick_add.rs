@@ -81,6 +81,8 @@ impl RelayApp {
         let Some(state) = self.quick_add.as_ref() else {
             return Task::none();
         };
+        // Opening the full dialog keeps the window visible even for tray capture.
+        self.platform.return_to_tray = false;
         let input = state.input.clone();
         let default_list_id = state.default_list_id.clone();
         let parsed = self.parse_quick_add_input(&input);
@@ -91,10 +93,12 @@ impl RelayApp {
         self.open_create_task_dialog(seed)
     }
 
-    pub(super) fn close_quick_add(&mut self) {
+    pub(super) fn close_quick_add(&mut self) -> Task<Message> {
         if self.quick_add.is_some() && !self.animations.overlay_closing(OverlayKind::QuickAdd) {
             self.animations.close_overlay(OverlayKind::QuickAdd);
+            return self.finish_quick_capture();
         }
+        Task::none()
     }
 
     pub(super) fn on_quick_add_input(&mut self, input: String) -> Task<Message> {
@@ -132,8 +136,7 @@ impl RelayApp {
         let now = self.now_millis();
         create_task_in_place(&mut self.data, new_id("task"), draft, now);
         self.mark_dirty();
-        self.close_quick_add();
-        Task::none()
+        self.close_quick_add()
     }
 
     /// Re-parse the current input after the local day or time context changes.

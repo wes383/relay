@@ -110,7 +110,8 @@ impl RelayApp {
             return self.focus_main_window();
         };
         self.close_command_palette();
-        self.close_quick_add();
+        self.platform.return_to_tray = false;
+        let _ = self.close_quick_add();
         self.close_task_dialog();
         self.close_list_dialog();
         self.pending_delete_task = None;
@@ -139,6 +140,7 @@ impl RelayApp {
             self.select_nav(NavId::MyTasks);
         }
         self.select_task(task_id);
+        self.platform.window_hidden = false;
         self.focus_main_window()
     }
 }

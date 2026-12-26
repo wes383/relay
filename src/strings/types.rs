@@ -19,6 +19,9 @@ pub struct Messages {
     pub recurrence_controls: RecurrenceControlsMessages,
     pub context_menu: ContextMenuMessages,
     pub quick_add: QuickAddMessages,
+    pub batch: BatchMessages,
+    pub transfer: TransferMessages,
+    pub tray: TrayMessages,
     pub toast: ToastMessages,
     pub storage: StorageMessages,
 }
@@ -120,6 +123,13 @@ pub struct SettingsMessages {
     pub startup_list: &'static str,
     pub default_layout: &'static str,
     pub default_layout_options: LayoutOptions,
+    pub close_to_tray: &'static str,
+    pub launch_at_startup: &'static str,
+    pub global_quick_capture: &'static str,
+    pub export_data: &'static str,
+    pub import_data: &'static str,
+    pub export_action: &'static str,
+    pub import_action: &'static str,
 }
 
 #[derive(Debug, Clone, Copy)]

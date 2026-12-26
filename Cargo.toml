@@ -23,7 +23,10 @@ gallery = []
 embed-resource = "3.0.12"
 
 [target.'cfg(windows)'.dependencies]
+global-hotkey = "0.8"
+rfd = { version = "0.16", default-features = false }
 tauri-winrt-notification = "0.9.0"
+tray-icon = { version = "0.27", default-features = false }
 winreg = "0.52"
 
 [patch.crates-io]

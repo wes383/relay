@@ -64,6 +64,7 @@ impl RelayApp {
         self.cancel_calendar_drag();
         self.calendar_day = None;
         self.calendar_unscheduled_open = false;
+        self.clear_batch_selection();
         self.prepare_task_switch();
         self.task_sheet_open = false;
         self.active_tab = tab;
@@ -95,6 +96,7 @@ impl RelayApp {
         self.cancel_board_drag();
         self.group_by = group_by;
         self.toolbar_menu = None;
+        self.clear_batch_selection();
     }
 
     pub(super) fn select_view_mode(&mut self, mode: ViewMode) {
@@ -107,10 +109,12 @@ impl RelayApp {
         self.toolbar_menu = None;
         self.list_menu_open = None;
         self.view_mode = mode;
+        self.clear_batch_selection();
     }
 
     pub(super) fn select_sort(&mut self, next: SortKey) {
         self.toolbar_menu = None;
+        self.clear_batch_selection();
         if self.active_list_id.is_none() && self.active_nav == NavId::Completed {
             self.completed_sort_by = next;
             return;
@@ -144,6 +148,16 @@ impl RelayApp {
         if !self.data.tasks.iter().any(|task| task.id == task_id) {
             return;
         }
+        if self.keyboard_modifiers.control() || self.keyboard_modifiers.command() {
+            self.batch_toggle_task(task_id);
+            return;
+        }
+        if self.keyboard_modifiers.shift() && self.batch.anchor.is_some() {
+            self.batch_select_range(task_id);
+            return;
+        }
+        self.clear_batch_selection();
+        self.batch.anchor = Some(task_id.to_owned());
         self.toolbar_menu = None;
         self.inspector.menu_open = false;
         self.inspector_closing = false;

@@ -225,6 +225,21 @@ fn toast_moved_to_list(label: &str) -> String {
 fn toast_moved_to(label: &str) -> String {
     format!("已移动到「{label}」")
 }
+fn toast_batch_completed(count: usize) -> String {
+    format!("已标记 {count} 项为完成")
+}
+fn toast_batch_reopened(count: usize) -> String {
+    format!("已标记 {count} 项为未完成")
+}
+fn toast_batch_priority(count: usize) -> String {
+    format!("已修改 {count} 项优先级")
+}
+fn toast_batch_moved(count: usize) -> String {
+    format!("已移动 {count} 项任务")
+}
+fn toast_batch_deleted(count: usize) -> String {
+    format!("已删除 {count} 项任务")
+}
 
 pub const TOAST: ToastMessages = ToastMessages {
     undo: "撤销",
@@ -235,4 +250,15 @@ pub const TOAST: ToastMessages = ToastMessages {
     priority_changed: toast_priority_changed,
     moved_to_list: toast_moved_to_list,
     moved_to: toast_moved_to,
+    batch_completed: toast_batch_completed,
+    batch_reopened: toast_batch_reopened,
+    batch_priority: toast_batch_priority,
+    batch_moved: toast_batch_moved,
+    batch_deleted: toast_batch_deleted,
+    exported: "数据已导出",
+    export_failed: "导出失败",
+    imported: "数据已导入",
+    import_failed: "导入失败",
+    hotkey_failed: "无法注册全局快捷键，可能已被其他程序占用",
+    autostart_failed: "无法更新开机自启设置",
 };

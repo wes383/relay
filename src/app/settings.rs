@@ -26,6 +26,7 @@ pub enum SettingsMenu {
 
 impl RelayApp {
     pub(super) fn open_settings(&mut self) {
+        self.clear_batch_selection();
         self.settings_menu = None;
         self.toolbar_menu = None;
         self.list_menu_open = None;
@@ -58,6 +59,7 @@ impl RelayApp {
         let previous = self.settings.locale;
         self.settings.locale = locale;
         self.data = localize_seed_data(&self.data, previous, locale);
+        self.sync_tray_locale();
         self.mark_dirty();
     }
 

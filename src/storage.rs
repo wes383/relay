@@ -9,6 +9,7 @@ mod atomic;
 mod load;
 mod migrate;
 mod sanitize;
+mod transfer;
 mod types;
 
 pub use crate::logic::layout::{
@@ -26,6 +27,7 @@ pub use self::load::{
     encode_state, export_raw_state, load_backup_state, load_state, quarantine_existing,
     reset_with_fresh_state, restore_backup_to_main, save_state, save_state_bytes,
 };
+pub use self::transfer::{export_state_file, parse_import_bytes};
 
 use std::path::PathBuf;
 

@@ -2,6 +2,9 @@
 
 mod accessors;
 mod animation;
+mod batch;
+#[cfg(test)]
+mod batch_tests;
 mod board;
 mod cache;
 mod calendar;
@@ -33,6 +36,9 @@ mod mobile_nav;
 mod navigation_tests;
 mod overlay;
 mod persistence;
+mod platform;
+#[cfg(test)]
+mod platform_tests;
 mod quick_add;
 mod recovery;
 #[cfg(test)]
@@ -49,6 +55,9 @@ mod task_dialog;
 mod time_picker;
 mod toast;
 mod today;
+mod transfer;
+#[cfg(test)]
+mod transfer_tests;
 mod update;
 mod window_chrome;
 
@@ -74,6 +83,7 @@ use crate::logic::workspace_data::{AppData, GroupBy, NavId, SortKey, TabId, View
 use crate::storage::{UserSettings, WorkspaceLayout};
 
 pub use self::animation::OverlayMotion;
+pub use self::batch::BatchMenu;
 pub(crate) use self::calendar::CALENDAR_TIMELINE_ID;
 pub use self::calendar::CalendarHoverRegion;
 pub use self::command_palette::{
@@ -174,4 +184,8 @@ pub struct RelayApp {
     pub(crate) last_reminder_scan_epoch: u64,
     pub(crate) exit_requested: bool,
     pub(crate) window_chrome: WindowChromeState,
+    pub(crate) platform: platform::PlatformState,
+    pub(crate) transfer: transfer::TransferState,
+    pub(crate) batch: batch::BatchState,
+    pub(crate) keyboard_modifiers: iced::keyboard::Modifiers,
 }

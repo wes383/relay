@@ -15,6 +15,8 @@ pub enum OverlayKind {
     DeleteTaskDialog,
     CommandPalette,
     QuickAdd,
+    ImportDialog,
+    BatchDeleteDialog,
 }
 
 impl OverlayKind {
@@ -27,17 +29,21 @@ impl OverlayKind {
             Self::DeleteTaskDialog => 3,
             Self::CommandPalette => 4,
             Self::QuickAdd => 5,
+            Self::ImportDialog => 6,
+            Self::BatchDeleteDialog => 7,
         }
     }
 }
 
-pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 6] = [
+pub(in crate::app::animation) const OVERLAY_KINDS: [OverlayKind; 8] = [
     OverlayKind::ListDialog,
     OverlayKind::DeleteListDialog,
     OverlayKind::TaskDialog,
     OverlayKind::DeleteTaskDialog,
     OverlayKind::CommandPalette,
     OverlayKind::QuickAdd,
+    OverlayKind::ImportDialog,
+    OverlayKind::BatchDeleteDialog,
 ];
 
 pub(in crate::app::animation) const OVERLAY_COUNT: usize = OVERLAY_KINDS.len();

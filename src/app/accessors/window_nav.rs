@@ -50,6 +50,10 @@ impl RelayApp {
         subscriptions.push(iced::event::listen_with(
             crate::app::shortcuts::shortcut_event,
         ));
+        if self.boot_config.system_integration {
+            subscriptions.push(self.tray_subscription());
+            subscriptions.push(self.quick_capture_subscription());
+        }
         subscriptions.push(iced::event::listen_with(crate::app::today::window_event));
         subscriptions.push(iced::time::every(self.midnight_delay).map(|_| Message::TodayTimer));
         subscriptions.push(crate::notifications::activation_subscription());

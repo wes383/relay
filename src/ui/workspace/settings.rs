@@ -34,6 +34,8 @@ mod rows;
 
 mod startup;
 
+mod system;
+
 pub(in crate::ui::workspace::settings) use self::rows::setting_row;
 
 pub(in crate::ui::workspace::settings) use self::rows::divider;
@@ -191,6 +193,7 @@ pub(super) fn settings_panel<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, 
         row_padding_x,
         p,
     ));
+    row_elements.extend(system::system_rows(app, &ms, row_padding_x, p));
     let rows = column(row_elements).width(Length::Fill);
     let palette = *p;
     let card = container(rows)

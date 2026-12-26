@@ -51,6 +51,15 @@ impl RelayApp {
         self.animations.overlay_motion(OverlayKind::QuickAdd)
     }
 
+    pub fn import_dialog_motion(&self) -> OverlayMotion {
+        self.animations.overlay_motion(OverlayKind::ImportDialog)
+    }
+
+    pub fn batch_delete_dialog_motion(&self) -> OverlayMotion {
+        self.animations
+            .overlay_motion(OverlayKind::BatchDeleteDialog)
+    }
+
     pub fn list_menu_open(&self) -> Option<&str> {
         self.list_menu_open.as_deref()
     }

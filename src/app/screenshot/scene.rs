@@ -48,6 +48,7 @@ pub(super) fn build_scene_app(scene: &SceneSpec, today: &str) -> (RelayApp, Task
         persist: false,
         window_size: (scene.width as f32, scene.height as f32),
         system_mode: Some(if scene.dark { Mode::Dark } else { Mode::Light }),
+        system_integration: false,
     });
 
     let target_size = Size::new(scene.width as f32, scene.height as f32);

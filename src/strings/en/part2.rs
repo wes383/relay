@@ -243,6 +243,21 @@ fn toast_moved_to_list(label: &str) -> String {
 fn toast_moved_to(label: &str) -> String {
     format!("Moved to “{label}”")
 }
+fn toast_batch_completed(count: usize) -> String {
+    format!("Marked {count} tasks complete")
+}
+fn toast_batch_reopened(count: usize) -> String {
+    format!("Marked {count} tasks incomplete")
+}
+fn toast_batch_priority(count: usize) -> String {
+    format!("Updated priority for {count} tasks")
+}
+fn toast_batch_moved(count: usize) -> String {
+    format!("Moved {count} tasks")
+}
+fn toast_batch_deleted(count: usize) -> String {
+    format!("Deleted {count} tasks")
+}
 
 pub const TOAST: ToastMessages = ToastMessages {
     undo: "Undo",
@@ -253,4 +268,15 @@ pub const TOAST: ToastMessages = ToastMessages {
     priority_changed: toast_priority_changed,
     moved_to_list: toast_moved_to_list,
     moved_to: toast_moved_to,
+    batch_completed: toast_batch_completed,
+    batch_reopened: toast_batch_reopened,
+    batch_priority: toast_batch_priority,
+    batch_moved: toast_batch_moved,
+    batch_deleted: toast_batch_deleted,
+    exported: "Data exported",
+    export_failed: "Export failed",
+    imported: "Data imported",
+    import_failed: "Import failed",
+    hotkey_failed: "Could not register the global hotkey; it may be in use",
+    autostart_failed: "Could not update launch at startup",
 };

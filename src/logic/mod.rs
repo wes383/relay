@@ -3,6 +3,7 @@
 //! No module in this tree performs IO, reads global state, or depends on Iced.
 
 pub mod animation;
+pub mod batch;
 pub mod calendar;
 pub mod clock;
 pub mod command_palette;
@@ -33,6 +34,7 @@ pub mod task_search;
 pub mod theme;
 pub mod time_format;
 pub mod titlebar;
+pub mod transfer;
 pub mod week_start;
 pub mod workspace_data;
 pub mod workspace_view;

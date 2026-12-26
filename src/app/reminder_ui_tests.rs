@@ -56,6 +56,7 @@ fn boot_with_task(configure: impl FnOnce(&mut Task)) -> RelayApp {
         persist: false,
         window_size: (1280.0, 720.0),
         system_mode: Some(Mode::Light),
+        system_integration: false,
     });
     app
 }

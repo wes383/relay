@@ -124,6 +124,13 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
         board: "看板",
         calendar: "日历",
     },
+    close_to_tray: "关闭窗口时最小化到托盘",
+    launch_at_startup: "开机自动启动",
+    global_quick_capture: "全局快捷键快速记录（Ctrl+Alt+Space）",
+    export_data: "导出数据",
+    import_data: "导入数据",
+    export_action: "导出…",
+    import_action: "导入…",
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {

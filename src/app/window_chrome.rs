@@ -113,12 +113,25 @@ impl RelayApp {
         self.with_main_window(|id| window::is_maximized(id).map(Message::WindowMaximizedChanged))
     }
 
-    /// Brings the main window to the foreground (restoring it if minimized);
-    /// used when a reminder notification is clicked.
-    pub(crate) fn focus_main_window(&self) -> Task<Message> {
+    /// Brings the main window to the foreground (restoring it if minimized or
+    /// hidden in the tray); used by tray activation, quick capture, and
+    /// reminder notification clicks.
+    pub(crate) fn show_main_window(&self) -> Task<Message> {
         self.with_main_window(|id| {
-            Task::batch([window::minimize(id, false), window::gain_focus(id)])
+            Task::batch([
+                window::set_mode(id, window::Mode::Windowed),
+                window::minimize(id, false),
+                window::gain_focus(id),
+            ])
         })
+    }
+
+    pub(crate) fn hide_main_window(&self) -> Task<Message> {
+        self.with_main_window(|id| window::set_mode(id, window::Mode::Hidden))
+    }
+
+    pub(crate) fn focus_main_window(&self) -> Task<Message> {
+        self.show_main_window()
     }
 
     fn with_main_window(

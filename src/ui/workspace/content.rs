@@ -28,7 +28,7 @@ fn content_panel_calendar<'a>(
         .into()
 }
 
-fn content_padding(window_width: f32) -> Padding {
+pub(super) fn content_padding(window_width: f32) -> Padding {
     let horizontal = if window_width >= layout::COMPACT_MIN_WIDTH {
         28.0
     } else if window_width >= layout::CARD_MIN_WIDTH {
@@ -100,11 +100,16 @@ pub(super) fn content_panel<'a>(
         .width(Length::Fill)
         .height(Length::Fill)
         .style(scrollable_style(*p));
-
-    column![
+    let mut sections: Vec<Element<'a, Message>> = vec![
         container(toolbar)
             .width(Length::Fill)
-            .height(Length::Shrink),
+            .height(Length::Shrink)
+            .into(),
+    ];
+    if let Some(batch) = super::batch_bar::batch_bar(app, m, p) {
+        sections.push(batch);
+    }
+    sections.push(
         container(scroll)
             .width(Length::Fill)
             .height(Length::Fill)
@@ -113,8 +118,10 @@ pub(super) fn content_panel<'a>(
                 bottom: 2.0,
                 ..Padding::ZERO
             })
-    ]
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .into()
+            .into(),
+    );
+    column(sections)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
 }
