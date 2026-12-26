@@ -214,6 +214,9 @@ pub fn timeline_scroll_top(focus: i32) -> f32 {
 pub const MONTH_MORE_HEIGHT: f32 = 18.0;
 /// Fixed height of the month view weekday header row.
 pub const MONTH_WEEKDAY_HEADER_HEIGHT: f32 = 27.0;
+/// Bottom padding inside a month day cell. Kept compact so the extra space can
+/// hold another task chip before falling back to the "+N more" row.
+pub const MONTH_CELL_PADDING_BOTTOM: f32 = 3.0;
 /// Minimum month cell height enforced even when the viewport is smaller.
 pub const MONTH_MIN_ROW_HEIGHT: f32 = 104.0;
 const MONTH_VIEW_PADDING_TOP: f32 = 8.0;
@@ -230,11 +233,11 @@ pub fn month_row_height(body_height: f32, row_count: usize) -> f32 {
     (rows_height / row_count).max(MONTH_MIN_ROW_HEIGHT)
 }
 
-/// Month cell capacity from the desktop layout: 6 px cell padding top/bottom,
-/// 20 px date header, 4 px header gap, 20 px chips with 2 px gaps, and an
-/// 18 px "+N more" row.
+/// Month cell capacity from the desktop layout: 6 px cell padding top, 3 px
+/// bottom, 20 px date header, 4 px header gap, 20 px chips with 2 px gaps, and
+/// an 18 px "+N more" row.
 pub fn month_task_limits(cell_height: f32) -> (usize, usize) {
-    const FIXED_HEIGHT: f32 = 36.0;
+    const FIXED_HEIGHT: f32 = 33.0;
     const CHIP_STRIDE: f32 = 22.0;
     const CHIP_GAP: f32 = 2.0;
     // Fractional row heights can leave a sub-pixel shortfall; let content use

@@ -12,8 +12,8 @@ use super::style::date_circle_button;
 use super::{CalendarContext, Message};
 use crate::app::CalendarHoverRegion;
 use crate::logic::calendar::{
-    CalendarDropTarget, MONTH_MORE_HEIGHT, MONTH_WEEKDAY_HEADER_HEIGHT, month_row_height,
-    month_task_limits, month_weeks,
+    CalendarDropTarget, MONTH_CELL_PADDING_BOTTOM, MONTH_MORE_HEIGHT, MONTH_WEEKDAY_HEADER_HEIGHT,
+    month_row_height, month_task_limits, month_weeks,
 };
 use crate::logic::date_format::get_weekday_header_labels;
 use crate::logic::layout;
@@ -175,7 +175,12 @@ fn month_day_cell<'a>(
     let content = column![header, chips]
         .width(Length::Fill)
         .height(Length::Fill)
-        .padding(6.0)
+        .padding(Padding {
+            top: 6.0,
+            bottom: MONTH_CELL_PADDING_BOTTOM,
+            left: 6.0,
+            right: 6.0,
+        })
         .spacing(4.0);
     let press_date = date_key.clone();
     let area = pointer_area(content, ctx.app.calendar_drag_active(), move |_, _, _| {

@@ -13,12 +13,12 @@ pub use drop_target::{
     resolve_calendar_date_drop, resolve_calendar_unscheduled_drop,
 };
 pub use timeline::{
-    MONTH_MIN_ROW_HEIGHT, MONTH_MORE_HEIGHT, MONTH_WEEKDAY_HEADER_HEIGHT, TIMELINE_BLOCK_HEIGHT,
-    TIMELINE_BLOCK_MINUTES, TIMELINE_HEIGHT, TIMELINE_HOUR_HEIGHT, TimelineTask, focus_minutes,
-    focus_minutes_scoped, format_timeline_time, layout_timeline_refs, layout_timeline_tasks,
-    month_row_height, month_task_limits, now_minutes_local, parse_timeline_time,
-    snap_timeline_minutes, sort_calendar_tasks, timeline_scroll_top, timeline_time_from_height,
-    timeline_time_from_y,
+    MONTH_CELL_PADDING_BOTTOM, MONTH_MIN_ROW_HEIGHT, MONTH_MORE_HEIGHT,
+    MONTH_WEEKDAY_HEADER_HEIGHT, TIMELINE_BLOCK_HEIGHT, TIMELINE_BLOCK_MINUTES, TIMELINE_HEIGHT,
+    TIMELINE_HOUR_HEIGHT, TimelineTask, focus_minutes, focus_minutes_scoped, format_timeline_time,
+    layout_timeline_refs, layout_timeline_tasks, month_row_height, month_task_limits,
+    now_minutes_local, parse_timeline_time, snap_timeline_minutes, sort_calendar_tasks,
+    timeline_scroll_top, timeline_time_from_height, timeline_time_from_y,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

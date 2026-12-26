@@ -4,6 +4,14 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 36 — reclaim month cell bottom padding for one more task chip (owner-requested)
+
+- [x] Owner request (2026-12-26): after the month scrollbar fix, a day cell showing three tasks plus `+7 更多` still looks like it has enough blank space for another task; check whether one more fits.
+- [x] Finding: the captured cell is about 139 logical px tall. The existing geometry uses 6 px top padding, a 20 px date header, a 4 px gap, 20 px chips with 2 px gaps, 18 px `+N more`, and 6 px bottom padding, leaving only ~18.5 px after the bottom padding; one additional chip needs a 22 px row, about 3.5 px more than available.
+- [x] Change (`src/logic/calendar/timeline.rs`, `src/logic/calendar.rs`, `src/ui/workspace/calendar/month.rs`, `src/logic/tests/calendar.rs`): added `MONTH_CELL_PADDING_BOTTOM = 3.0`, applied it to the month cell column (top/left/right stay 6 px), and updated `month_task_limits` fixed height from 36 to 33 px. A typical 139 px cell now shows four chips plus the `+N more` row instead of three chips; tests cover 139 px `(4,4)`, 141.5/142 px `(5,4)`, and keep the existing small-height cases.
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`; `cargo test --all-targets` (558 lib + integration) and `cargo test --features gallery --all-targets` (559 lib + integration); `python -B scripts/check_file_lines.py` (447 files, max 299); `python -B scripts/verify_vendor_patches.py --check`; 26 `scripts` unit tests; `cargo build --release`; release screenshot capture vs `docs/baseline/iced/` 8/8 scenes identical (the seeded screenshot scenes have no dense day cell, so the baseline is unchanged).
+- [ ] Owner manual acceptance pending: open a dense day cell and confirm one more task chip appears before `+N more`, with the bottom padding still looking balanced.
+
 ### Hardening slice 35 — fix month calendar vertical scrollbar from missing title bar height (owner report)
 
 - [x] Owner report (2026-12-26): the month view in Calendar shows a vertical scrollbar even at normal window height; explain and fix it.

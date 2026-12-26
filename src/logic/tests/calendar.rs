@@ -174,10 +174,12 @@ fn month_limits_match_desktop_cell_geometry() {
     assert_eq!(month_task_limits(104.0), (3, 2));
     assert_eq!(month_task_limits(126.0), (4, 3));
     assert_eq!(month_task_limits(80.0), (2, 1));
-    // At 142 px four chips plus an 18 px "+N more" row fit exactly.
-    assert_eq!(month_task_limits(142.0), (4, 4));
-    // Fractional row heights (e.g. 707.5 / 5 = 141.5) still show four chips.
-    assert_eq!(month_task_limits(141.5), (4, 4));
+    // The compact 3 px bottom padding lets a typical 139 px cell show four
+    // chips plus an 18 px "+N more" row instead of only three chips.
+    assert_eq!(month_task_limits(139.0), (4, 4));
+    // At 141 px five chips alone fit, and 142 px still leaves room for "+N more".
+    assert_eq!(month_task_limits(141.5), (5, 4));
+    assert_eq!(month_task_limits(142.0), (5, 4));
 }
 
 #[test]
