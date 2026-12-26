@@ -95,6 +95,7 @@ impl AnimationState {
             || self.task_content.is_animating()
             || self.task_backdrop.is_animating()
             || self.lists_section.is_animating()
+            || self.group_reveals.values().any(Transition::is_animating)
             || self.sidebar_panel.is_animating()
             || self.inspector_panel.is_animating()
             || !self.list_shifts.is_empty()

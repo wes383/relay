@@ -1,8 +1,9 @@
 use super::*;
+use crate::logic::animation::ChevronRotation;
 use crate::theme::{
     self, CONTROL_LG, CONTROL_MD, FONT_SM, FONT_XS, ICON_MD, Palette, RADIUS_LG, SPACE_1_5,
 };
-use crate::ui::controls::{menu_scrollbar, scrollable_style};
+use crate::ui::controls::{menu_scrollbar, rotating_chevron, scrollable_style};
 use crate::ui::icons::{Icon, icon};
 use iced::alignment::Vertical;
 use iced::border::Border;
@@ -21,12 +22,14 @@ pub(in crate::ui::overlay::select) const SETTINGS_ITEM_HEIGHT: f32 = 30.0;
 
 pub(in crate::ui::overlay::select) const SETTINGS_ITEM_RADIUS: f32 = 7.0;
 
+#[allow(clippy::too_many_arguments)]
 pub(in crate::ui::overlay::select) fn trigger<'a, Message: Clone + 'a>(
     label: &'a str,
     selected_icon: Option<Icon>,
     has_value: bool,
     width: Length,
     variant: SelectVariant,
+    open: bool,
     on_open: Message,
     p: &Palette,
 ) -> Element<'a, Message> {
@@ -61,7 +64,13 @@ pub(in crate::ui::overlay::select) fn trigger<'a, Message: Clone + 'a>(
     } else {
         palette.muted_foreground
     };
-    parts.push(icon(Icon::ChevronDown, ICON_MD, chevron_color));
+    parts.push(rotating_chevron(
+        ICON_MD,
+        chevron_color,
+        2.0,
+        open,
+        ChevronRotation::Dropdown,
+    ));
     let content = Row::with_children(parts)
         .spacing(SPACE_1_5)
         .align_y(Vertical::Center)

@@ -124,6 +124,7 @@ impl RelayApp {
         self.last_visited = last_visited;
         self.selected_task_id = self.first_view_candidate_id();
         self.collapsed_groups.clear();
+        self.animations.clear_group_reveals();
         self.toolbar_menu = None;
         self.context_menu = None;
         self.command_palette = None;

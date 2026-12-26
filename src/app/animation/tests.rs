@@ -1,7 +1,7 @@
 use super::*;
 use crate::logic::animation::{
-    Curve, MENU_CLOSE_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION, PANEL_CLOSE_DURATION,
-    PANEL_DURATION,
+    Curve, GROUP_REVEAL_DURATION, MENU_CLOSE_DURATION, OVERLAY_CLOSE_DURATION, OVERLAY_DURATION,
+    PANEL_CLOSE_DURATION, PANEL_DURATION,
 };
 use std::time::{Duration, Instant};
 
@@ -194,4 +194,35 @@ fn idle_sync_skips_work_once_inputs_match_settled_state() {
     assert!(!state.is_idle(&opening, later));
     state.sync(opening, later);
     assert!(state.overlays[OverlayKind::CommandPalette.index()].is_animating());
+}
+
+#[test]
+fn group_reveal_transitions_animate_reverse_and_settle() {
+    let start = Instant::now();
+    let mut state = AnimationState::new(true, true);
+    assert_eq!(state.group_reveal_value("g"), None);
+
+    state.set_group_reveal("g", true, false, start);
+    assert_eq!(state.group_reveal_value("g"), Some(1.0));
+    assert!(state.is_animating());
+
+    let mid = start + Duration::from_millis(60);
+    state.set_group_reveal("g", false, false, mid);
+    let mid_value = state.group_reveal_value("g").unwrap();
+    assert!(mid_value < 1.0 && mid_value > 0.0);
+
+    let reverse_at = start + Duration::from_millis(80);
+    state.set_group_reveal("g", false, true, reverse_at);
+    state.advance_group_reveals(reverse_at + Duration::from_millis(16));
+    let reversing = state.group_reveal_value("g").unwrap();
+    assert!(reversing > 0.0 && reversing < 1.0);
+
+    state.advance_group_reveals(reverse_at + GROUP_REVEAL_DURATION);
+    assert_eq!(state.group_reveal_value("g"), Some(1.0));
+    assert!(!state.is_animating());
+
+    state.set_group_reveal_instant("g", false);
+    assert_eq!(state.group_reveal_value("g"), Some(0.0));
+    state.clear_group_reveals();
+    assert_eq!(state.group_reveal_value("g"), None);
 }

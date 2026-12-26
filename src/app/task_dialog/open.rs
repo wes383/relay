@@ -96,6 +96,7 @@ impl RelayApp {
             defaults.priority.unwrap_or(TaskPriority::P4),
         );
         self.collapsed_groups.remove(group_id);
+        self.animations.set_group_reveal_instant(group_id, true);
         self.open_create_task_dialog(seed)
     }
 

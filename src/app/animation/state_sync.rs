@@ -15,6 +15,7 @@ impl AnimationState {
             task_content: Transition::new(0.0),
             task_backdrop: Transition::new(0.0),
             lists_section: Transition::new(1.0),
+            group_reveals: HashMap::new(),
             sidebar_panel: Transition::new(if sidebar_open { 1.0 } else { 0.0 }),
             inspector_panel: Transition::new(if inspector_open { 1.0 } else { 0.0 }),
             inspector_task_id: None,
@@ -61,6 +62,7 @@ impl AnimationState {
         now: Instant,
     ) -> Vec<OverlayKind> {
         self.last_update = now;
+        self.advance_group_reveals(now);
         if self.is_idle(&inputs, now) {
             return Vec::new();
         }

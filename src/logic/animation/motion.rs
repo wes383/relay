@@ -38,6 +38,25 @@ impl MotionValue {
         close_duration: Duration,
         now: Instant,
     ) {
+        self.advance_with_curves(
+            open,
+            open_duration,
+            close_duration,
+            Curve::Menu,
+            Curve::Overlay,
+            now,
+        );
+    }
+
+    pub fn advance_with_curves(
+        &mut self,
+        open: bool,
+        open_duration: Duration,
+        close_duration: Duration,
+        open_curve: Curve,
+        close_curve: Curve,
+        now: Instant,
+    ) {
         if let Some(started) = self.started {
             let t = progress(now.saturating_duration_since(started), self.duration);
             if t >= 1.0 {
@@ -53,7 +72,7 @@ impl MotionValue {
             self.from = self.value;
             self.target = target;
             self.duration = if open { open_duration } else { close_duration };
-            self.curve = if open { Curve::Menu } else { Curve::Overlay };
+            self.curve = if open { open_curve } else { close_curve };
             if (self.from - target).abs() < 1.0e-3 {
                 self.value = target;
                 self.started = None;

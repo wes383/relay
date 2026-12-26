@@ -8,10 +8,12 @@ use iced::{Background, Border, Element, Length, Padding};
 use super::list_actions::{completed_empty_state, empty_state, new_task_row};
 use super::task_row::task_row;
 use crate::app::{Message, RelayApp};
+use crate::logic::animation::ChevronRotation;
 use crate::logic::layout;
 use crate::logic::workspace_view::{TaskGroupView, WorkspaceView};
 use crate::strings::Messages;
 use crate::theme::{self, Palette};
+use crate::ui::controls::{reveal_height, rotating_chevron};
 use crate::ui::icons::{Icon, icon};
 
 pub(super) fn is_empty_view(view: &WorkspaceView<'_>) -> bool {
@@ -104,15 +106,28 @@ fn task_group_section<'a>(
     let collapsible = group.collapsible != Some(false);
     let collapsed = collapsible && app.is_group_collapsed(&group.id);
     let header = group_header(app, group, collapsible, collapsed, p);
-    if collapsed {
-        return column![header].spacing(0.0).width(Length::Fill).into();
+    if !collapsible {
+        let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(group.tasks.len());
+        for task in &group.tasks {
+            rows.push(task_row(app, view, task, today_date, m, p));
+        }
+        return column![header, column(rows).spacing(2.0).width(Length::Fill)]
+            .spacing(6.0)
+            .width(Length::Fill)
+            .into();
     }
 
+    // Keep the body mounted inside the clipped reveal so collapse animates to 0
+    // instead of unmounting rows immediately.
     let mut rows: Vec<Element<'a, Message>> = Vec::with_capacity(group.tasks.len());
     for task in &group.tasks {
         rows.push(task_row(app, view, task, today_date, m, p));
     }
-    column![header, column(rows).spacing(2.0).width(Length::Fill)]
+    let body = reveal_height(
+        column(rows).spacing(2.0).width(Length::Fill),
+        app.group_reveal_progress(&group.id, !collapsed),
+    );
+    column![header, body]
         .spacing(6.0)
         .width(Length::Fill)
         .into()
@@ -174,14 +189,12 @@ fn group_header<'a>(
 
 fn group_toggle_button<'a>(group_id: &str, collapsed: bool, p: &Palette) -> Element<'a, Message> {
     let palette = *p;
-    let glyph = icon(
-        if collapsed {
-            Icon::ChevronRight
-        } else {
-            Icon::ChevronDown
-        },
+    let glyph = rotating_chevron(
         15.0,
         palette.ink.c700,
+        2.0,
+        !collapsed,
+        ChevronRotation::Disclosure,
     );
     iced_button(container(glyph).center(Length::Fill))
         .width(Length::Fixed(24.0))

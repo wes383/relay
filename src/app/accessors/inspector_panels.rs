@@ -94,6 +94,14 @@ impl RelayApp {
         self.animations.lists_section_progress()
     }
 
+    /// Height-reveal progress (0..1) for a list-view group body; untoggled
+    /// groups report their resting state (`expanded`).
+    pub fn group_reveal_progress(&self, group_id: &str, expanded: bool) -> f32 {
+        self.animations
+            .group_reveal_value(group_id)
+            .unwrap_or(if expanded { 1.0 } else { 0.0 })
+    }
+
     pub fn list_row_offset(&self, list_id: &str) -> f32 {
         self.animations.list_row_offset(list_id)
     }

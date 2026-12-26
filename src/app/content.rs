@@ -128,9 +128,16 @@ impl RelayApp {
     }
 
     pub(super) fn toggle_group_collapsed(&mut self, group_id: &str) {
-        if !self.collapsed_groups.remove(group_id) {
+        let was_expanded = !self.collapsed_groups.contains(group_id);
+        let expanded = !was_expanded;
+        if expanded {
+            self.collapsed_groups.remove(group_id);
+        } else {
             self.collapsed_groups.insert(group_id.to_owned());
         }
+        let now = self.boot_config.clock.now_instant();
+        self.animations
+            .set_group_reveal(group_id, was_expanded, expanded, now);
     }
 
     pub(super) fn select_task(&mut self, task_id: &str) {

@@ -17,6 +17,8 @@ mod drag_session;
 mod focus;
 mod frames;
 mod gate;
+#[cfg(test)]
+mod group_reveal_tests;
 mod inspector;
 mod inspector_props;
 mod inspector_state;

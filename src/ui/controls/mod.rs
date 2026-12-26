@@ -4,6 +4,7 @@ mod style;
 
 mod button;
 mod checkbox;
+mod chevron;
 mod cursor_override;
 mod display;
 mod ellipsis_text;
@@ -26,6 +27,7 @@ mod translate;
 
 pub use button::{ButtonSize, ButtonVariant, button, button_content};
 pub use checkbox::{checkbox, checkbox_only};
+pub(crate) use chevron::rotating_chevron;
 pub(crate) use cursor_override::cursor_override;
 pub use display::{AvatarSize, BadgeVariant, avatar, badge, kbd};
 pub use ellipsis_text::ellipsis_text;

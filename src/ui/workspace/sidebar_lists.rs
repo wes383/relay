@@ -10,12 +10,13 @@ use iced::{Border, Element, Length, Padding, Vector};
 
 use super::sidebar_style::icon_button;
 use crate::app::{Message, RelayApp};
+use crate::logic::animation::ChevronRotation;
 use crate::logic::sidebar as sidebar_data;
 use crate::logic::workspace_data::ListMeta;
 use crate::strings::Messages;
 use crate::theme::{self, Palette};
 use crate::ui::controls::{
-    ellipsis_text, hover_area, menu_scrollbar, scrollable_style_with_visibility,
+    ellipsis_text, hover_area, menu_scrollbar, rotating_chevron, scrollable_style_with_visibility,
     sidebar_row_surface, tooltip_with_shortcut, translate,
 };
 use crate::ui::icons::{Icon, icon_inherit};
@@ -27,17 +28,20 @@ pub(super) fn lists_header<'a>(
     p: &Palette,
 ) -> Element<'a, Message> {
     let palette = *p;
-    let chevron = if app.lists_collapsed() {
-        Icon::ChevronRight
-    } else {
-        Icon::ChevronDown
-    };
+    let open = !app.lists_collapsed();
+    let chevron = rotating_chevron(
+        12.0,
+        palette.ink.c700,
+        1.9,
+        open,
+        ChevronRotation::Disclosure,
+    );
     let label = iced_button(
         row![
             text(m.sidebar.lists)
                 .size(10.5)
                 .font(theme::font(Weight::Medium)),
-            icon_inherit(chevron, 12.0, 1.9),
+            chevron,
         ]
         .spacing(4.0)
         .align_y(Vertical::Center),

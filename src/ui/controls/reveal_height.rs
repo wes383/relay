@@ -67,6 +67,9 @@ impl Widget<Message, Theme, iced::Renderer> for RevealHeight<'_> {
         renderer: &iced::Renderer,
         operation: &mut dyn widget::Operation,
     ) {
+        if self.progress <= 0.0 {
+            return;
+        }
         self.content.as_widget_mut().operate(
             &mut tree.children[0],
             layout.child(0),

@@ -72,6 +72,7 @@ pub(in crate::app) struct AnimationState {
     pub(super) task_content: Transition,
     pub(super) task_backdrop: Transition,
     pub(super) lists_section: Transition,
+    pub(super) group_reveals: HashMap<String, Transition>,
     pub(super) sidebar_panel: Transition,
     pub(super) inspector_panel: Transition,
     pub(super) inspector_task_id: Option<String>,

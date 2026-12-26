@@ -2,7 +2,9 @@
 
 use std::time::Duration;
 
+mod chevron;
 mod motion;
+pub use self::chevron::{CHEVRON_DURATION, ChevronRotation};
 pub use self::motion::MotionValue;
 
 /// Shortened from Web's 190 ms FLIP so desktop motion stays responsive.
@@ -11,6 +13,11 @@ pub const LIST_FLIP_DURATION: Duration = Duration::from_millis(110);
 pub const SIDEBAR_SECTION_DURATION: Duration = Duration::from_millis(80);
 /// Sidebar lists collapse/收起 duration.
 pub const SIDEBAR_SECTION_CLOSE_DURATION: Duration = Duration::from_millis(55);
+/// List view task group body expand duration (Web uses 300 ms grid-rows; shortened
+/// slightly for desktop density with the same `Curve::Sidebar` cubic-bezier).
+pub const GROUP_REVEAL_DURATION: Duration = Duration::from_millis(220);
+/// List view task group body collapse duration.
+pub const GROUP_REVEAL_CLOSE_DURATION: Duration = Duration::from_millis(180);
 /// Sheet content slide duration; shortened from Web's 200 ms for desktop.
 pub const SHEET_DURATION: Duration = Duration::from_millis(130);
 /// Sheet content close duration.
@@ -53,6 +60,8 @@ pub enum Curve {
     Sidebar,
     Overlay,
     Menu,
+    /// Tailwind `ease-out` (`transition-transform` default).
+    Chevron,
 }
 
 impl Curve {
@@ -63,6 +72,7 @@ impl Curve {
             Self::Sheet => cubic_bezier(0.4, 0.0, 0.2, 1.0, t),
             Self::Sidebar => cubic_bezier(0.22, 1.0, 0.36, 1.0, t),
             Self::Menu => cubic_bezier(0.2, 0.9, 0.25, 1.0, t),
+            Self::Chevron => cubic_bezier(0.0, 0.0, 0.2, 1.0, t),
             // Tailwind default `ease` used by `tw-animate-css`.
             Self::Overlay => cubic_bezier(0.25, 0.1, 0.25, 1.0, t),
         }

@@ -1,3 +1,4 @@
+mod group_reveal;
 mod relay;
 mod state_query;
 mod state_sync;
