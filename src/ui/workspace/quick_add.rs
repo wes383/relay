@@ -29,10 +29,12 @@ pub(super) fn quick_add_layer<'a>(app: &'a RelayApp, p: &Palette) -> Option<Elem
     let preview = container(quick_add_preview(state, app, m, &palette))
         .padding(Padding::from([0, 6]))
         .width(Length::Fill);
+    // Panel padding (10) plus this inset keeps the rightmost action button the
+    // same distance (12 px) from the panel's bottom and right edges.
     let footer = container(quick_add_footer(state, m, &palette))
         .padding(Padding {
             top: 2.0,
-            right: 4.0,
+            right: 2.0,
             bottom: 2.0,
             left: 6.0,
         })

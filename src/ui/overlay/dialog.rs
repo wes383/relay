@@ -158,10 +158,12 @@ pub fn dialog_layer<'a, Message: Clone + 'a>(
             .width(Length::Fill)
             .height(Length::Fixed(1.0))
             .style(divider_style(palette));
+        // Equal bottom and right insets keep the rightmost button the same
+        // distance from the card's bottom and right edges.
         let footer_bar = container(footer)
             .padding(Padding {
                 top: SPACE_2,
-                right: SPACE_4,
+                right: SPACE_2,
                 bottom: SPACE_2,
                 left: SPACE_4,
             })

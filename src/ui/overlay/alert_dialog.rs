@@ -101,10 +101,12 @@ pub fn alert_dialog_layer<'a, Message: Clone + 'a>(
         ),
     ]
     .spacing(SPACE_2);
+    // Equal bottom and right insets keep the rightmost button the same
+    // distance from the card's bottom and right edges.
     let footer_bar = container(footer_row)
         .padding(Padding {
             top: SPACE_2,
-            right: SPACE_4,
+            right: SPACE_2,
             bottom: SPACE_2,
             left: SPACE_4,
         })
