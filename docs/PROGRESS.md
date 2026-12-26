@@ -4,6 +4,15 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 25 — two-chevron app icon redesign (owner-requested)
+
+- [x] Owner request (2026-12-26): the app icon felt unattractive; redesign it as two greater-than signs (`>>`) with the second sign lighter than the first.
+- [x] `scripts/generate_icon.py`: replaced the single white check polyline with two rounded `>` chevrons (SDF polylines, 4×4 supersampling, same `#18181b` rounded-square tile and 4% transparent margin). First chevron is white `#ffffff`; trailing chevron is a lighter neutral gray `#a1a1aa`; both share identical geometry and stroke weight. Per-sample premultiplied compositing now blends the tile, primary chevron, and secondary chevron separately so the lighter trailing mark keeps clean anti-aliased edges.
+- [x] Regenerated `assets/icon.ico` (6 PNG entries: 16/32/48/64/128/256 px) and `assets/icon_64.rgba` (64×64, 16,384 bytes); the same pixels feed the runtime window/taskbar icon (`theme::window_icon`) and the notification icon (`theme::ICON_PIXELS_RGBA`). Verified the 256 px PNG entry is embedded in `target/release/relay-desktop.exe` after `cargo build --release`.
+- [x] Tests: new `scripts/test_generate_icon.py` (16 px corner transparency + opaque tile, presence of the white leading chevron and lighter gray trailing chevron, ICO directory entries match PNG payloads). `python -B -m unittest discover -s scripts -p "test_*.py"` passes (26 tests).
+- [x] Verification: `cargo build --release` passed; release screenshots recaptured to scratch and compared against `docs/baseline/iced/` — all 8 scenes identical (the app icon sits outside the client-area screenshot harness, so the baseline is unchanged).
+- [ ] Owner manual acceptance pending: check the new `>>` icon on the Windows taskbar/titlebar/Alt+Tab and notification toast at 100%/125%/150% scaling.
+
 ### Hardening slice 24 — per-task due reminders and Windows system notifications
 
 - [x] Owner request (2026-12-26): tasks have due dates/times but nothing reminded the user; add an at-due-time or N-minutes-before reminder per task (no global default) that pops a Windows system toast, and clicking the toast opens the corresponding task with its inspector.

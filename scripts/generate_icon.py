@@ -5,8 +5,10 @@ Outputs:
   assets/icon.ico     Multi-size Windows icon (PNG-compressed 16/32/48/64/128/256 entries)
   assets/icon_64.rgba Raw 64x64 RGBA pixels used for the runtime window icon
 
-The mark is a rounded square in light-mode brand primary (#18181b) with a white
-check stroke. Signed-distance fields plus 4x4 supersampling give clean edges.
+The mark is a rounded square in light-mode brand primary (#18181b) holding two
+right-pointing chevrons (">>"): the leading chevron is white and the trailing
+one is a lighter neutral gray (#a1a1aa). Signed-distance fields plus 4x4
+supersampling give clean edges at every icon size.
 """
 
 from __future__ import annotations
@@ -19,12 +21,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 BG = (0x18, 0x18, 0x1B)
-FG = (0xFF, 0xFF, 0xFF)
+PRIMARY = (0xFF, 0xFF, 0xFF)
+SECONDARY = (0xA1, 0xA1, 0xAA)
 RADIUS_RATIO = 0.22
-# Polyline in normalized [0, 1] coordinates.
-CHECK_POINTS = [(0.27, 0.515), (0.43, 0.675), (0.74, 0.345)]
-CHECK_HALF_WIDTH = 0.056
+# Chevron polylines in inner-square [0, 1] coordinates. The pair is centered
+# horizontally and vertically; both share the same size and stroke weight.
+CHEVRONS = (
+    ((0.2125, 0.255), (0.4475, 0.500), (0.2125, 0.745)),
+    ((0.5525, 0.255), (0.7875, 0.500), (0.5525, 0.745)),
+)
+CHEVRON_HALF_WIDTH = 0.062
 SS = 4  # supersampling factor per axis
+
+
+def clamp01(value: float) -> float:
+    return max(0.0, min(1.0, value))
 
 
 def rounded_box_sdf(x: float, y: float, half: float, radius: float) -> float:
@@ -39,49 +50,69 @@ def segment_distance(px: float, py: float, ax: float, ay: float, bx: float, by: 
     vx, vy = bx - ax, by - ay
     wx, wy = px - ax, py - ay
     length_sq = vx * vx + vy * vy
-    t = max(0.0, min(1.0, (wx * vx + wy * vy) / length_sq)) if length_sq else 0.0
+    t = clamp01((wx * vx + wy * vy) / length_sq) if length_sq else 0.0
     return math.hypot(wx - t * vx, wy - t * vy)
+
+
+def chevron_distance(px: float, py: float, points: tuple[tuple[float, float], ...]) -> float:
+    return min(
+        segment_distance(px, py, *points[i], *points[i + 1])
+        for i in range(len(points) - 1)
+    )
 
 
 def render_rgba(size: int) -> bytes:
     out = bytearray(size * size * 4)
     half = 0.5 - 0.04  # small transparent margin so taskbar rounding never clips
-    radius = RADIUS_RATIO
+    box_radius = RADIUS_RATIO / (2.0 * half)
+    scale = size * 2.0 * half
+    samples = SS * SS
     for y in range(size):
         for x in range(size):
-            bg_acc = 0.0
-            fg_acc = 0.0
+            premul_r = 0.0
+            premul_g = 0.0
+            premul_b = 0.0
+            alpha_acc = 0.0
             for sy in range(SS):
                 py = (y + (sy + 0.5) / SS) / size
                 for sx in range(SS):
                     px = (x + (sx + 0.5) / SS) / size
-                    # Map into inner square [-half, half] centered at 0.5.
+                    # Map into the padded inner square centered at 0.5.
                     u = 0.5 + (px - 0.5) / (2.0 * half)
                     v = 0.5 + (py - 0.5) / (2.0 * half)
-                    d_box = rounded_box_sdf(u, v, 0.5, radius / (2.0 * half))
-                    box_cov = max(0.0, min(1.0, 0.5 - d_box * size * 2.0 * half))
-                    bg_acc += box_cov
-                    # Check stroke coordinates also scaled into inner square space.
-                    pts = [
-                        (0.5 + (ax - 0.5) / (2.0 * half), 0.5 + (ay - 0.5) / (2.0 * half))
-                        for ax, ay in CHECK_POINTS
-                    ]
-                    d_line = min(
-                        segment_distance(u, v, *pts[i], *pts[i + 1])
-                        for i in range(len(pts) - 1)
+                    box_cov = clamp01(0.5 - rounded_box_sdf(u, v, 0.5, box_radius) * scale)
+                    first_cov = clamp01(
+                        0.5
+                        + (CHEVRON_HALF_WIDTH - chevron_distance(u, v, CHEVRONS[0]))
+                        * scale
                     )
-                    hw = CHECK_HALF_WIDTH / (2.0 * half)
-                    line_cov = max(0.0, min(1.0, (hw - d_line) * size * 2.0 * half))
-                    fg_acc += line_cov * box_cov
-            n = SS * SS
-            alpha = bg_acc / n
-            fg = (fg_acc / n) / alpha if alpha > 1e-6 else 0.0
-            a_byte = round(alpha * 255)
-            r = round(BG[0] * (1.0 - fg) + FG[0] * fg)
-            g = round(BG[1] * (1.0 - fg) + FG[1] * fg)
-            b = round(BG[2] * (1.0 - fg) + FG[2] * fg)
+                    second_cov = clamp01(
+                        0.5
+                        + (CHEVRON_HALF_WIDTH - chevron_distance(u, v, CHEVRONS[1]))
+                        * scale
+                    )
+                    first_alpha = first_cov * box_cov
+                    second_alpha = second_cov * box_cov
+                    # Composite premultiplied color: tile, first chevron, second chevron.
+                    r = BG[0] * (box_cov - first_alpha) + PRIMARY[0] * first_alpha
+                    g = BG[1] * (box_cov - first_alpha) + PRIMARY[1] * first_alpha
+                    b = BG[2] * (box_cov - first_alpha) + PRIMARY[2] * first_alpha
+                    r = r * (1.0 - second_alpha) + SECONDARY[0] * second_alpha
+                    g = g * (1.0 - second_alpha) + SECONDARY[1] * second_alpha
+                    b = b * (1.0 - second_alpha) + SECONDARY[2] * second_alpha
+                    premul_r += r
+                    premul_g += g
+                    premul_b += b
+                    alpha_acc += box_cov
+            alpha = alpha_acc / samples
+            if alpha_acc > 1e-9:
+                r = round(premul_r / alpha_acc)
+                g = round(premul_g / alpha_acc)
+                b = round(premul_b / alpha_acc)
+            else:
+                r = g = b = 0
             idx = (y * size + x) * 4
-            out[idx : idx + 4] = bytes((r, g, b, a_byte))
+            out[idx : idx + 4] = bytes((r, g, b, round(alpha * 255)))
     return bytes(out)
 
 
