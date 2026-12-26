@@ -40,8 +40,9 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
 
         let menu_slide = Self::menu_slide_y(tree);
         let sub_slide = Self::submenu_slide_y(tree);
+        let submenu_active = self.built_submenu_key.is_some() && Self::submenu_layout_active(tree);
 
-        if self.built_submenu_key.is_some()
+        if submenu_active
             && let (Some(submenu_tree), Some(submenu_layout)) =
                 (tree.children.get_mut(2), submenu_layout)
         {
@@ -79,7 +80,7 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
         let cursor_position = cursor.position();
         let over_popup = cursor_position.is_some_and(|position| {
             shifted_rect_y(menu_layout.bounds(), menu_slide).contains(position)
-                || (self.built_submenu_key.is_some()
+                || (submenu_active
                     && submenu_layout
                         .is_some_and(|l| shifted_rect_y(l.bounds(), sub_slide).contains(position)))
         });
@@ -128,8 +129,9 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
         };
         let menu_slide = Self::menu_slide_y(tree);
         let sub_slide = Self::submenu_slide_y(tree);
+        let submenu_active = self.built_submenu_key.is_some() && Self::submenu_layout_active(tree);
 
-        if self.built_submenu_key.is_some()
+        if submenu_active
             && let (Some(submenu_tree), Some(submenu_layout)) =
                 (tree.children.get(2), layouts.next())
             && cursor.is_over(shifted_rect_y(submenu_layout.bounds(), sub_slide))

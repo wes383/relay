@@ -14,6 +14,9 @@ pub(super) struct ContextMenuMotion {
     pub submenu: MotionValue,
     pub active_submenu: Option<u8>,
     pub active_submenu_offset: f32,
+    /// Whether the cached layout currently contains a positioned submenu node
+    /// matching `self.submenu` (never a placeholder `space()` node).
+    pub layout_has_submenu: bool,
 }
 
 impl ContextMenuMotion {
@@ -23,6 +26,7 @@ impl ContextMenuMotion {
             submenu: MotionValue::new(0.0),
             active_submenu: submenu_key,
             active_submenu_offset: submenu_offset,
+            layout_has_submenu: false,
         }
     }
 }
@@ -50,6 +54,26 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
         };
         self.sync_elements(tree);
         animating
+    }
+
+    /// Syncs submenu targets and widget content before laying out children so
+    /// the cached layout node always matches the mounted submenu widget.
+    pub(super) fn prepare_layout(&mut self, tree: &mut widget::Tree) -> (Option<u8>, f32) {
+        if let Some(key) = self.submenu_key {
+            let motion = tree.state.downcast_mut::<ContextMenuMotion>();
+            motion.active_submenu = Some(key);
+            motion.active_submenu_offset = self.submenu_offset;
+        }
+        self.sync_elements(tree);
+        let motion = tree.state.downcast_mut::<ContextMenuMotion>();
+        motion.layout_has_submenu = motion.active_submenu.is_some();
+        (motion.active_submenu, motion.active_submenu_offset)
+    }
+
+    pub(super) fn submenu_layout_active(tree: &widget::Tree) -> bool {
+        tree.state
+            .downcast_ref::<ContextMenuMotion>()
+            .layout_has_submenu
     }
 
     pub(super) fn sync_elements(&mut self, tree: &mut widget::Tree) {
@@ -113,5 +137,51 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
             false,
             crate::logic::animation::OVERLAY_SLIDE,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::theme::palette;
+    use iced::Point;
+    use iced::advanced::widget::Widget;
+    use iced::widget::space;
+
+    fn layer_with_submenu(
+        submenu_key: Option<u8>,
+        submenu_offset: f32,
+    ) -> ContextMenuLayer<'static, ()> {
+        ContextMenuLayer {
+            backdrop: space().into(),
+            menu: space().into(),
+            submenu: space().into(),
+            build_menu: Box::new(|_| space().into()),
+            build_submenu: Box::new(|_, _| space().into()),
+            base_palette: palette(false),
+            anchor: Point::new(0.0, 0.0),
+            submenu_key,
+            submenu_offset,
+            built_menu_value: 0.0,
+            built_submenu_value: 0.0,
+            built_submenu_key: submenu_key,
+            open: true,
+        }
+    }
+
+    #[test]
+    fn layout_prep_syncs_submenu_state_before_children_are_laid_out() {
+        let layer_a = layer_with_submenu(None, 0.0);
+        let widget_a: &dyn Widget<(), iced::Theme, iced::Renderer> = &layer_a;
+        let mut tree = widget::Tree::new(widget_a);
+        assert!(!ContextMenuLayer::<()>::submenu_layout_active(&tree));
+
+        let mut layer_b = layer_with_submenu(Some(1), 30.0);
+        layer_b.diff(&mut tree);
+        let (active, offset) = layer_b.prepare_layout(&mut tree);
+        assert_eq!(active, Some(1));
+        assert_eq!(offset, 30.0);
+        assert_eq!(layer_b.built_submenu_key, Some(1));
+        assert!(ContextMenuLayer::<()>::submenu_layout_active(&tree));
     }
 }

@@ -112,7 +112,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLa
         renderer: &Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
-        self.sync_elements(tree);
+        let (active_submenu, active_offset) = self.prepare_layout(tree);
         let bounds = limits.max();
         let child_limits = layout::Limits::new(Size::ZERO, bounds);
         let backdrop_node =
@@ -132,10 +132,6 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLa
         let menu_node = menu_node.translate(Vector::new(position.x, position.y));
         let mut nodes = vec![backdrop_node, menu_node];
 
-        let (active_submenu, active_offset) = {
-            let motion = tree.state.downcast_ref::<ContextMenuMotion>();
-            (motion.active_submenu, motion.active_submenu_offset)
-        };
         let submenu_node =
             self.submenu
                 .as_widget_mut()
@@ -196,6 +192,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLa
         if !self.open {
             return;
         }
+        let submenu_active = self.built_submenu_key.is_some() && Self::submenu_layout_active(tree);
         operation.container(None, layout.bounds());
         operation.traverse(&mut |op| {
             let mut layouts = layout.children();
@@ -212,7 +209,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLa
                     .as_widget_mut()
                     .operate(&mut tree.children[1], menu_layout, renderer, op);
             }
-            if let Some(submenu_layout) = layouts.next() {
+            if submenu_active && let Some(submenu_layout) = layouts.next() {
                 self.submenu.as_widget_mut().operate(
                     &mut tree.children[2],
                     submenu_layout,

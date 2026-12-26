@@ -62,7 +62,8 @@ impl<'a, Message: Clone + 'a> ContextMenuLayer<'a, Message> {
             });
         }
 
-        if self.built_submenu_key.is_some()
+        let submenu_active = self.built_submenu_key.is_some() && Self::submenu_layout_active(tree);
+        if submenu_active
             && let (Some(submenu_tree), Some(submenu_layout)) =
                 (tree.children.get(2), layouts.next())
         {
