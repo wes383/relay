@@ -9,6 +9,7 @@ mod i18n;
 mod ime;
 mod keyboard;
 mod layout;
+mod nlp_input;
 mod overlay;
 mod persistence;
 mod recurrence;
