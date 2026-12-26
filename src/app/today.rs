@@ -13,11 +13,11 @@ use crate::logic::workspace_data::{milliseconds_until_next_midnight, today_key};
 pub(super) fn window_event(
     event: Event,
     _status: event::Status,
-    _window: window::Id,
+    window: window::Id,
 ) -> Option<Message> {
     match event {
         Event::Window(window::Event::Focused) => Some(Message::RefreshToday),
-        Event::Window(window::Event::CloseRequested) => Some(Message::CloseRequested),
+        Event::Window(window::Event::CloseRequested) => Some(Message::WindowCloseRequested(window)),
         _ => None,
     }
 }

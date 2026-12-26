@@ -21,6 +21,8 @@ impl RelayApp {
                         | Message::TrayQuit
                         | Message::TrayQuickCapture
                         | Message::GlobalQuickCapture
+                        | Message::WindowCloseRequested(_)
+                        | Message::WindowClosed(_)
                 );
         }
         if self.recovery.is_some() || self.close_flush_failed.is_some() {
@@ -57,6 +59,13 @@ impl RelayApp {
                         | Message::TrayQuit
                         | Message::TrayQuickCapture
                         | Message::GlobalQuickCapture
+                        | Message::WindowCloseRequested(_)
+                        | Message::WindowClosed(_)
+                        | Message::QuickCaptureInputChanged(_)
+                        | Message::QuickCaptureSubmit
+                        | Message::QuickCaptureClose
+                        | Message::QuickCaptureWindowOpened(_)
+                        | Message::WindowEscape { .. }
                 );
         }
         true

@@ -8,7 +8,7 @@ use super::{Message, RelayApp};
 pub(super) fn shortcut_event(
     event: Event,
     status: event::Status,
-    _window: window::Id,
+    window: window::Id,
 ) -> Option<Message> {
     let ignored = status == event::Status::Ignored;
     match event {
@@ -29,7 +29,8 @@ pub(super) fn shortcut_event(
         Event::Keyboard(KeyboardEvent::KeyPressed {
             key: Key::Named(Named::Escape),
             ..
-        }) => Some(Message::EscapeKey {
+        }) => Some(Message::WindowEscape {
+            window,
             widget_handled: !ignored,
         }),
         Event::Keyboard(KeyboardEvent::KeyPressed {

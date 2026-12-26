@@ -1,9 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 
-use iced::{Size, window};
+#[cfg(feature = "gallery")]
+use iced::window;
 use relay_desktop::app::RelayApp;
-use relay_desktop::logic::layout;
 use relay_desktop::theme;
 
 fn main() -> std::process::ExitCode {
@@ -29,29 +29,16 @@ fn run_workspace() -> iced::Result {
         return run_gallery();
     }
 
-    iced::application(RelayApp::boot, RelayApp::update, RelayApp::view)
-        .title(RelayApp::window_title)
-        .window(window::Settings {
-            decorations: false,
-            icon: theme::window_icon(),
-            min_size: Some(Size::new(layout::CARD_MIN_WIDTH, 480.0)),
-            platform_specific: window::settings::PlatformSpecific {
-                undecorated_shadow: true,
-                ..window::settings::PlatformSpecific::default()
-            },
-            ..window::Settings::default()
-        })
-        .window_size(RelayApp::window_size())
-        .centered()
+    iced::daemon(RelayApp::boot, RelayApp::update, RelayApp::view_for_window)
+        .title(RelayApp::window_title_for)
         .font(theme::INTER_REGULAR)
         .font(theme::INTER_MEDIUM)
         .font(theme::INTER_SEMIBOLD)
         .font(theme::INTER_BOLD)
         .font(theme::RELAY_WORDMARK_MEDIUM)
         .default_font(theme::default_font())
-        .theme(RelayApp::theme)
+        .theme(RelayApp::theme_for_window)
         .subscription(RelayApp::subscription)
-        .exit_on_close_request(false)
         .run()
 }
 

@@ -96,6 +96,7 @@ pub struct ContextMenuMessages {
 
 #[derive(Debug, Clone, Copy)]
 pub struct QuickAddMessages {
+    pub window_title: &'static str,
     pub placeholder: &'static str,
     pub input_aria: &'static str,
     pub preview_label: &'static str,

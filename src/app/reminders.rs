@@ -110,7 +110,6 @@ impl RelayApp {
             return self.focus_main_window();
         };
         self.close_command_palette();
-        self.platform.return_to_tray = false;
         let _ = self.close_quick_add();
         self.close_task_dialog();
         self.close_list_dialog();

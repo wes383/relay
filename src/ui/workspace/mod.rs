@@ -18,6 +18,7 @@ mod list_dialogs;
 mod mobile_nav;
 mod mobile_topbar;
 mod quick_add;
+mod quick_capture_window;
 mod settings;
 mod shell;
 mod sidebar;
@@ -43,6 +44,7 @@ mod toolbar_trigger;
 mod transfer_dialog;
 mod view_switch;
 
+pub(crate) use quick_capture_window::quick_capture_window_view;
 pub use shell::view;
 pub(crate) use storage_recovery::boot_gate_layer;
 pub(crate) use titlebar::window_shell_view;

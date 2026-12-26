@@ -39,6 +39,9 @@ pub struct BootConfig {
     /// Off by default so tests, the gallery, and the screenshot harness never
     /// touch the system tray or registry.
     pub system_integration: bool,
+    /// Opens the main workspace window during boot (production daemon boot).
+    /// Off for tests, the screenshot harness, and embedded use.
+    pub open_main_window: bool,
 }
 
 impl Default for BootConfig {
@@ -53,6 +56,7 @@ impl Default for BootConfig {
             window_size: (1280.0, 720.0),
             system_mode: None,
             system_integration: false,
+            open_main_window: false,
         }
     }
 }
@@ -61,6 +65,7 @@ impl RelayApp {
     pub fn boot() -> (Self, Task<Message>) {
         Self::boot_with(BootConfig {
             system_integration: true,
+            open_main_window: true,
             ..BootConfig::default()
         })
     }
@@ -180,6 +185,7 @@ impl RelayApp {
             exit_requested: false,
             window_chrome: Default::default(),
             platform: Default::default(),
+            quick_capture: Default::default(),
             transfer: Default::default(),
             batch: Default::default(),
             keyboard_modifiers: Default::default(),
@@ -193,7 +199,8 @@ impl RelayApp {
                 needs_writeback: false,
             });
             app.init_platform();
-            return (app, theme_task);
+            let open_task = app.main_window_open_task();
+            return (app, Task::batch([open_task, theme_task]));
         }
 
         if !persist {
@@ -204,7 +211,8 @@ impl RelayApp {
                 needs_writeback: false,
             });
             app.init_platform();
-            return (app, theme_task);
+            let open_task = app.main_window_open_task();
+            return (app, Task::batch([open_task, theme_task]));
         }
 
         if app.boot_config.storage_path.is_none() {
@@ -217,6 +225,39 @@ impl RelayApp {
             now_ms,
         );
         app.init_platform();
-        (app, Task::batch([load_task, theme_task]))
+        let open_task = app.main_window_open_task();
+        (app, Task::batch([load_task, theme_task, open_task]))
+    }
+
+    /// Opens the undecorated main window when running under the multi-window
+    /// daemon (production boot only).
+    fn main_window_open_task(&mut self) -> Task<Message> {
+        if !self.boot_config.open_main_window {
+            return Task::none();
+        }
+        let (id, open_task) = iced::window::open(main_window_settings());
+        self.window_chrome.window_id = Some(id);
+        let query = self.query_window_maximized();
+        open_task
+            .map(move |_| Message::MainWindowIdObserved(id))
+            .chain(query)
+    }
+}
+
+fn main_window_settings() -> iced::window::Settings {
+    iced::window::Settings {
+        size: RelayApp::window_size(),
+        position: iced::window::Position::Centered,
+        decorations: false,
+        icon: crate::theme::window_icon(),
+        min_size: Some(iced::Size::new(crate::logic::layout::CARD_MIN_WIDTH, 480.0)),
+        platform_specific: iced::window::settings::PlatformSpecific {
+            undecorated_shadow: true,
+            ..iced::window::settings::PlatformSpecific::default()
+        },
+        // Close requests are handled by `ClosePhase` / close-to-tray instead
+        // of letting winit destroy the window immediately.
+        exit_on_close_request: false,
+        ..iced::window::Settings::default()
     }
 }

@@ -42,6 +42,9 @@ mod platform;
 #[cfg(test)]
 mod platform_tests;
 mod quick_add;
+mod quick_capture;
+#[cfg(test)]
+mod quick_capture_tests;
 mod recovery;
 #[cfg(test)]
 mod reminder_tests;
@@ -106,6 +109,7 @@ pub use self::keyboard::SidebarFocusTarget;
 pub use self::menu_scope::MenuScope;
 pub use self::message::Message;
 pub use self::quick_add::{QUICK_ADD_INPUT_ID, QuickAddState, quick_add_input_id};
+pub use self::quick_capture::{QUICK_CAPTURE_INPUT_ID, quick_capture_input_id};
 pub use self::recovery::RecoveryState;
 pub use self::settings::SettingsMenu;
 pub use self::sidebar::{LIST_NAME_INPUT_ID, ListDialogMode, ListDialogState};
@@ -187,6 +191,7 @@ pub struct RelayApp {
     pub(crate) exit_requested: bool,
     pub(crate) window_chrome: WindowChromeState,
     pub(crate) platform: platform::PlatformState,
+    pub(crate) quick_capture: quick_capture::QuickCaptureState,
     pub(crate) transfer: transfer::TransferState,
     pub(crate) batch: batch::BatchState,
     pub(crate) keyboard_modifiers: iced::keyboard::Modifiers,

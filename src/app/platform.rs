@@ -2,9 +2,7 @@
 //! launch-at-login state, and hide-to-tray window lifecycle.
 
 use iced::Task;
-use iced::widget::operation;
 
-use super::animation::OverlayKind;
 use super::{Message, RelayApp};
 use crate::logic::i18n::Locale;
 use crate::platform::autostart;
@@ -18,8 +16,6 @@ pub(crate) struct PlatformState {
     hotkey: Option<HotkeyService>,
     /// Window is currently hidden in the tray (`Mode::Hidden`).
     pub window_hidden: bool,
-    /// A quick-capture opened while hidden returns to the tray after closing.
-    pub return_to_tray: bool,
     /// Launch-at-login registration as reported by the Windows `Run` key.
     pub autostart_enabled: bool,
     /// Tray "Quit" bypasses close-to-tray and runs the normal save flush.
@@ -83,34 +79,10 @@ impl RelayApp {
         self.show_main_window()
     }
 
-    /// Brings the window forward and opens the quick-add overlay. When the
-    /// window was hidden in the tray, closing quick-add hides it again.
+    /// Opens (or focuses) the compact always-on-top quick-capture window without
+    /// touching the main window.
     pub(super) fn platform_quick_capture(&mut self) -> Task<Message> {
-        let was_hidden = self.platform.window_hidden;
-        let show = self.show_main_window();
-        self.platform.window_hidden = false;
-        let open = self.open_quick_add();
-        if was_hidden && self.quick_add.is_some() {
-            self.platform.return_to_tray = true;
-        }
-        let focus = if self.quick_add.is_some()
-            && !self.animations.overlay_closing(OverlayKind::QuickAdd)
-        {
-            operation::focus(crate::app::quick_add_input_id())
-        } else {
-            Task::none()
-        };
-        Task::batch([show, open, focus])
-    }
-
-    /// Hides the window again after a tray-triggered quick capture closes.
-    pub(super) fn finish_quick_capture(&mut self) -> Task<Message> {
-        if !self.platform.return_to_tray {
-            return Task::none();
-        }
-        self.platform.return_to_tray = false;
-        self.platform.window_hidden = true;
-        self.hide_main_window()
+        self.open_quick_capture_window()
     }
 
     pub(super) fn tray_quit(&mut self) -> Task<Message> {

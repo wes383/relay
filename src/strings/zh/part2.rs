@@ -201,6 +201,7 @@ pub const CONTEXT_MENU: ContextMenuMessages = ContextMenuMessages {
 };
 
 pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
+    window_title: "快速添加",
     placeholder: "添加任务，试试「明天下午3点 开会 #工作 p1」",
     input_aria: "快速添加任务",
     preview_label: "待创建",

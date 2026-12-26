@@ -77,7 +77,6 @@ impl RelayApp {
         self.list_drag = None;
         self.batch = Default::default();
         self.transfer = Default::default();
-        self.platform.return_to_tray = false;
         self.sync_platform_settings();
 
         let sidebar_open = !self.layout.sidebar_collapsed;

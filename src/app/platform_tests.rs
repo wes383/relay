@@ -57,6 +57,7 @@ fn test_app(close_to_tray: bool) -> RelayApp {
         window_size: (1280.0, 720.0),
         system_mode: Some(Mode::Light),
         system_integration: false,
+        open_main_window: false,
     });
     app
 }
@@ -89,25 +90,37 @@ fn tray_quit_bypasses_close_to_tray_and_flushes_exit() {
 }
 
 #[test]
-fn global_capture_from_hidden_window_returns_to_tray_after_close() {
+fn global_capture_opens_compact_window_without_showing_main_window() {
     let mut app = test_app(true);
     app.platform.window_hidden = true;
     let _ = app.update(Message::GlobalQuickCapture);
-    assert!(!app.platform.window_hidden);
-    assert!(app.quick_add.is_some());
-    assert!(app.platform.return_to_tray);
+    assert!(app.platform.window_hidden, "main window stays hidden");
+    assert!(app.quick_add.is_none(), "main overlay is not used");
+    let window = app.quick_capture_window_id().expect("capture window");
+    assert!(app.quick_capture_add().is_some());
 
-    let _ = app.update(Message::Escape);
+    let _ = app.update(Message::WindowEscape {
+        window,
+        widget_handled: false,
+    });
+    assert!(app.quick_capture_window_id().is_none());
+    assert!(app.quick_capture_add().is_none());
     assert!(app.platform.window_hidden);
-    assert!(!app.platform.return_to_tray);
 }
 
 #[test]
-fn capture_from_visible_window_does_not_return_to_tray() {
+fn tray_capture_opens_compact_window_and_close_request_keeps_app_running() {
     let mut app = test_app(true);
     let _ = app.update(Message::TrayQuickCapture);
-    assert!(app.quick_add.is_some());
-    assert!(!app.platform.return_to_tray);
+    assert!(app.quick_capture_add().is_some());
+    let window = app.quick_capture_window_id().expect("capture window");
+    let _ = app.update(Message::WindowCloseRequested(window));
+    assert!(app.quick_capture_window_id().is_none());
+    assert!(
+        !app.exit_requested(),
+        "closing capture must not exit the app"
+    );
+    assert!(!app.platform.window_hidden);
 }
 
 #[test]

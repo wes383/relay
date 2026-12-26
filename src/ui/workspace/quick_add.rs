@@ -6,7 +6,7 @@ use iced::{Background, Border, Element, Length, Padding, Theme, Vector};
 
 mod preview;
 
-use self::preview::quick_add_preview;
+pub(super) use self::preview::quick_add_preview;
 use crate::app::{Message, QuickAddState, RelayApp, quick_add_input_id};
 use crate::logic::animation::OVERLAY_SLIDE;
 use crate::logic::quick_add::quick_add_geometry;
@@ -190,7 +190,7 @@ fn quick_add_panel_style(p: Palette) -> impl Fn(&Theme) -> container::Style {
     }
 }
 
-fn quick_add_input_style(p: Palette, status: InputStatus) -> text_input::Style {
+pub(super) fn quick_add_input_style(p: Palette, status: InputStatus) -> text_input::Style {
     let border = match status {
         InputStatus::Focused { .. } => p.ink.c500,
         InputStatus::Hovered => theme::alpha(p.input, 0.60),

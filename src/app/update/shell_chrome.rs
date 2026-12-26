@@ -37,15 +37,7 @@ impl RelayApp {
                 Task::none()
             }
             Message::FrameTick => self.handle_frame_tick(),
-            Message::WindowResized(size) => {
-                self.window_width = size.width.max(0.0);
-                self.window_height = size.height.max(0.0);
-                self.enforce_resize_eligibility();
-                if self.tier() != crate::logic::layout::LayoutTier::Narrow {
-                    self.close_mobile_nav();
-                }
-                self.query_window_maximized()
-            }
+            Message::WindowResized(size) => self.apply_main_window_resized(size),
             Message::SidebarHover(hovered) => {
                 self.sidebar_hovered = hovered;
                 if !hovered {

@@ -33,6 +33,7 @@ fn test_app(
         window_size: (1280.0, 720.0),
         system_mode: MODE_LIGHT,
         system_integration: false,
+        open_main_window: false,
     });
     app
 }

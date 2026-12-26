@@ -27,6 +27,7 @@ pub(crate) fn handles(message: &Message) -> bool {
             | Message::WindowToggleMaximize
             | Message::WindowMaximizedChanged(_)
             | Message::MainWindowIdObserved(_)
+            | Message::MainWindowResized(..)
             | Message::WindowResizeEdge(_)
             | Message::WindowTitlePressed
             | Message::WindowTitlePointerMoved(_)
@@ -103,6 +104,16 @@ impl RelayApp {
         titlebar::window_title_for(&label, APP_NAME)
     }
 
+    pub(crate) fn apply_main_window_resized(&mut self, size: iced::Size) -> Task<Message> {
+        self.window_width = size.width.max(0.0);
+        self.window_height = size.height.max(0.0);
+        self.enforce_resize_eligibility();
+        if self.tier() != crate::logic::layout::LayoutTier::Narrow {
+            self.close_mobile_nav();
+        }
+        self.query_window_maximized()
+    }
+
     pub(crate) fn query_window_maximized(&mut self) -> Task<Message> {
         if self.window_chrome.maximized_query_pending {
             self.window_chrome.maximized_query_dirty = true;
@@ -161,10 +172,17 @@ impl RelayApp {
                 Task::none()
             }
             Message::MainWindowIdObserved(id) => {
-                let newly_known = self.window_chrome.window_id.is_none();
+                if self.window_chrome.window_id.is_some() {
+                    // Boot already registered the main window id; ignore events
+                    // from the quick-capture window and duplicate notifications.
+                    return Task::none();
+                }
                 self.window_chrome.window_id = Some(id);
-                if newly_known {
-                    self.query_window_maximized()
+                self.query_window_maximized()
+            }
+            Message::MainWindowResized(id, size) => {
+                if self.window_chrome.window_id == Some(id) {
+                    self.apply_main_window_resized(size)
                 } else {
                     Task::none()
                 }

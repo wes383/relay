@@ -43,6 +43,7 @@ fn test_app(today: &str, hour: u32, minute: u32) -> RelayApp {
         window_size: (1280.0, 720.0),
         system_mode: Some(Mode::Light),
         system_integration: false,
+        open_main_window: false,
     });
     app
 }

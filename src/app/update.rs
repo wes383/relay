@@ -13,6 +13,7 @@ mod palette;
 mod persistence;
 mod platform;
 mod quick_add;
+mod quick_capture;
 mod reminders;
 mod settings_mobile;
 mod shell_chrome;
@@ -80,6 +81,9 @@ impl RelayApp {
         }
         if quick_add::handles(&message) {
             return self.quick_add_message(message);
+        }
+        if quick_capture::handles(&message) {
+            return self.quick_capture_message(message);
         }
         if settings_mobile::handles(&message) {
             return self.settings_mobile_message(message);

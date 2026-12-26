@@ -78,6 +78,7 @@ fn test_app() -> RelayApp {
         window_size: (1280.0, 720.0),
         system_mode: Some(Mode::Light),
         system_integration: false,
+        open_main_window: false,
     });
     app
 }

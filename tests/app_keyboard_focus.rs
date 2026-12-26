@@ -62,6 +62,7 @@ fn boot_app(temp: &TempDir) -> RelayApp {
         window_size: (1440.0, 900.0),
         system_mode: Some(Mode::Light),
         system_integration: false,
+        open_main_window: false,
     };
     let (app, _task) = RelayApp::boot_with(config);
     assert!(app.is_bootstrapped());

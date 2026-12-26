@@ -19,10 +19,37 @@ impl RelayApp {
         workspace::window_shell_view(self, &p, body)
     }
 
+    /// Multi-window daemon view: the small quick-capture window renders its own
+    /// compact panel; every other window renders the main workspace.
+    pub fn view_for_window(&self, window: window::Id) -> Element<'_, Message> {
+        if self.is_quick_capture_window(window) {
+            let p = theme::palette(self.is_dark());
+            workspace::quick_capture_window_view(self, &p)
+        } else {
+            self.view()
+        }
+    }
+
+    pub fn window_title_for(&self, window: window::Id) -> String {
+        if self.is_quick_capture_window(window) {
+            crate::strings::messages(self.settings.locale)
+                .quick_add
+                .window_title
+                .to_owned()
+        } else {
+            self.window_title()
+        }
+    }
+
+    pub fn theme_for_window(&self, _window: window::Id) -> iced::Theme {
+        self.theme()
+    }
+
     pub fn subscription(&self) -> Subscription<Message> {
         let mut subscriptions = vec![
             system::theme_changes().map(Message::SystemTheme),
-            window::resize_events().map(|(_, size)| Message::WindowResized(size)),
+            window::resize_events().map(|(id, size)| Message::MainWindowResized(id, size)),
+            window::close_events().map(Message::WindowClosed),
             crate::app::window_chrome::subscription(self.window_chrome_drag_pressing()),
         ];
         subscriptions.push(frames::subscription());

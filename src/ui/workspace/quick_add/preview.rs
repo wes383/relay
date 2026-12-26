@@ -12,7 +12,7 @@ use crate::strings::Messages;
 use crate::theme::{self, Palette, RADIUS_SM};
 use crate::ui::icons::{Icon, icon};
 
-pub(super) fn quick_add_preview<'a>(
+pub(crate) fn quick_add_preview<'a>(
     state: &'a QuickAddState,
     app: &'a RelayApp,
     m: &'static Messages,

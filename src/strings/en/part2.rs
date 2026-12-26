@@ -219,6 +219,7 @@ pub const CONTEXT_MENU: ContextMenuMessages = ContextMenuMessages {
 };
 
 pub const QUICK_ADD: QuickAddMessages = QuickAddMessages {
+    window_title: "Quick capture",
     placeholder: "Add a task — try “tomorrow 3pm meeting #Work p1”",
     input_aria: "Quick add task",
     preview_label: "New task",

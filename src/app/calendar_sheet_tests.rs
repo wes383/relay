@@ -38,6 +38,7 @@ fn narrow_app() -> RelayApp {
         window_size: (430.0, 932.0),
         system_mode: Some(Mode::Light),
         system_integration: false,
+        open_main_window: false,
     });
     app
 }

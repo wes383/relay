@@ -25,6 +25,18 @@ pub struct QuickAddState {
 }
 
 impl QuickAddState {
+    pub(super) fn new(input: String, parsed: ParsedTaskInput, default_list_id: String) -> Self {
+        Self {
+            input,
+            parsed,
+            default_list_id,
+        }
+    }
+
+    pub(super) fn default_list_id(&self) -> &str {
+        &self.default_list_id
+    }
+
     /// Explicit `#list` wins; otherwise the default list captured on open.
     pub fn resolved_list_id(&self) -> Option<&str> {
         self.parsed
@@ -38,7 +50,7 @@ impl QuickAddState {
 mod tests;
 
 impl RelayApp {
-    fn parse_quick_add_input(&self, input: &str) -> ParsedTaskInput {
+    pub(super) fn parse_quick_add_input(&self, input: &str) -> ParsedTaskInput {
         parse_task_input(
             input,
             &ParseContext {
@@ -81,8 +93,6 @@ impl RelayApp {
         let Some(state) = self.quick_add.as_ref() else {
             return Task::none();
         };
-        // Opening the full dialog keeps the window visible even for tray capture.
-        self.platform.return_to_tray = false;
         let input = state.input.clone();
         let default_list_id = state.default_list_id.clone();
         let parsed = self.parse_quick_add_input(&input);
@@ -96,7 +106,6 @@ impl RelayApp {
     pub(super) fn close_quick_add(&mut self) -> Task<Message> {
         if self.quick_add.is_some() && !self.animations.overlay_closing(OverlayKind::QuickAdd) {
             self.animations.close_overlay(OverlayKind::QuickAdd);
-            return self.finish_quick_capture();
         }
         Task::none()
     }
@@ -141,12 +150,12 @@ impl RelayApp {
 
     /// Re-parse the current input after the local day or time context changes.
     pub(super) fn refresh_quick_add_parse(&mut self) {
-        let Some(input) = self.quick_add.as_ref().map(|state| state.input.clone()) else {
-            return;
-        };
-        let parsed = self.parse_quick_add_input(&input);
-        if let Some(state) = self.quick_add.as_mut() {
-            state.parsed = parsed;
+        if let Some(input) = self.quick_add.as_ref().map(|state| state.input.clone()) {
+            let parsed = self.parse_quick_add_input(&input);
+            if let Some(state) = self.quick_add.as_mut() {
+                state.parsed = parsed;
+            }
         }
+        self.refresh_quick_capture_parse();
     }
 }
