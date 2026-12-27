@@ -1,6 +1,6 @@
 //! Floating capsule batch action bar shown while one or more tasks are selected.
 
-use iced::alignment::Vertical;
+use iced::alignment::{Horizontal, Vertical};
 use iced::font::Weight;
 use iced::widget::{container, row, space, text};
 use iced::{Background, Border, Element, Length, Padding, Point};
@@ -57,7 +57,8 @@ pub(super) fn batch_bar<'a>(
     let more_icon = container(icon(Icon::Ellipsis, 16.0, p.ink.c700))
         .width(Length::Fixed(ACTION_HEIGHT))
         .height(Length::Fixed(ACTION_HEIGHT))
-        .center(Length::Fill);
+        .align_x(Horizontal::Center)
+        .align_y(Vertical::Center);
     let more = press_surface(
         more_icon,
         false,
@@ -87,6 +88,7 @@ pub(super) fn batch_bar<'a>(
     let palette = *p;
     let capsule = container(bar)
         .width(Length::Shrink)
+        .height(Length::Shrink)
         .padding(Padding {
             top: 6.0,
             bottom: 6.0,
