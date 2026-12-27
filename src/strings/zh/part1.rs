@@ -131,6 +131,7 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
     import_data: "导入数据",
     export_action: "导出…",
     import_action: "导入…",
+    version: "版本",
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {

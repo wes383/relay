@@ -133,6 +133,7 @@ pub const SETTINGS: SettingsMessages = SettingsMessages {
     import_data: "Import data",
     export_action: "Export…",
     import_action: "Import…",
+    version: "Version",
 };
 
 pub const SIDEBAR: SidebarMessages = SidebarMessages {

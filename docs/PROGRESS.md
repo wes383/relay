@@ -4,6 +4,14 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 39 — settings footer version label (owner-requested)
+
+- [x] Owner request (2026-12-27): show the app version at the very bottom of the Settings page.
+- [x] Change (`src/ui/workspace/settings.rs`, `src/strings/types.rs`, `src/strings/zh/part1.rs`, `src/strings/en/part1.rs`): the Settings scroll content now appends a centered 12 px muted label (`ink.c600`) below the settings card: `版本 0.3.0` in Chinese and `Version 0.3.0` in English. The number comes from `env!("CARGO_PKG_VERSION")`, so it follows `Cargo.toml` automatically; added the localized `version` label to `SettingsMessages`.
+- [x] Visual baseline (`docs/baseline/iced/preview-settings.png`, `manifest.json`): refreshed from the current release build (footer sits at the end of the scrollable Settings page; the 1440×900 capture changed 1.54% vs the previous baseline, other seven scenes identical), and re-captured against the updated baseline 8/8 identical.
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`; `cargo test --all-targets` (565 lib + 39 integration across 6 binaries) and `cargo test --features gallery --all-targets` (566 lib + 39 integration); `python -B scripts/check_file_lines.py` (449 files, max 299); `python -B scripts/verify_vendor_patches.py --check`; 26 `scripts` unit tests; `cargo build --release`.
+- [ ] Owner manual acceptance pending: open Settings and scroll to the bottom to confirm the muted version label reads the current version (`版本 0.3.0` / `Version 0.3.0`).
+
 ### Hardening slice 38 — undo for batch modifications (owner-requested)
 
 - [x] Owner question (2026-12-27): after a bulk modification there is no way to undo it. Batch delete already had a full-snapshot undo toast; Complete / Mark incomplete, Priority, Move to list, and Reminder only showed plain informational toasts with no action.

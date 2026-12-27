@@ -213,7 +213,14 @@ pub(super) fn settings_panel<'a>(app: &'a RelayApp, p: &Palette) -> Element<'a, 
         .size(22.0)
         .font(theme::font(iced::font::Weight::Semibold))
         .color(p.ink.c950);
-    let content = column![title, card]
+    let version = container(
+        text(format!("{} {}", ms.version, env!("CARGO_PKG_VERSION")))
+            .size(12.0)
+            .color(p.ink.c600),
+    )
+    .width(Length::Fill)
+    .align_x(Horizontal::Center);
+    let content = column![title, card, version]
         .spacing(32.0)
         .width(Length::Fill)
         .max_width(PAGE_MAX_WIDTH);

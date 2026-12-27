@@ -130,6 +130,7 @@ pub struct SettingsMessages {
     pub import_data: &'static str,
     pub export_action: &'static str,
     pub import_action: &'static str,
+    pub version: &'static str,
 }
 
 #[derive(Debug, Clone, Copy)]
