@@ -4,6 +4,14 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 38 — undo for batch modifications (owner-requested)
+
+- [x] Owner question (2026-12-27): after a bulk modification there is no way to undo it. Batch delete already had a full-snapshot undo toast; Complete / Mark incomplete, Priority, Move to list, and Reminder only showed plain informational toasts with no action.
+- [x] Change (`src/app/batch.rs`): `batch_mark_done`, `batch_set_priority`, `batch_move_to_list`, and `batch_set_reminder` now clone `AppData` before mutating and emit `push_snapshot_undo_toast(title, snapshot)` instead of `push_toast(title, None)`. The toast's localized Undo action restores the pre-action data snapshot (including recurring-task advancement, completion timestamps, priority, list membership, reminder lead, and fired-reminder key) and marks storage dirty through the existing `undo_toast` path. Selection stays cleared after the action and is not restored by undo, matching batch delete.
+- [x] Tests (`src/app/batch_undo_tests.rs`, helper visibility in `src/app/batch_tests.rs`): new `batch_modifications_offer_undo_to_restore_previous_data` performs each bulk modification, invokes `Message::ToastUndo` on the newest toast, and asserts the prior task state is restored for done, priority, list, and reminder. Split the undo test into its own file to keep every Rust file under the 300-line limit.
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --all-targets -- -D warnings` and `cargo clippy --features gallery --all-targets -- -D warnings`; `cargo test --all-targets` (565 lib + 39 integration across 6 binaries) and `cargo test --features gallery --all-targets` (566 lib + 39 integration); `python -B scripts/check_file_lines.py` (449 files, max 299); `python -B scripts/verify_vendor_patches.py --check`; 26 `scripts` unit tests; `cargo build --release`.
+- [ ] Owner manual acceptance pending: perform each batch action and click Undo in the toast; confirm the previous values return. Note that undo restores the full data snapshot taken at the action, so edits made to other tasks during the toast's short lifetime are also reverted (same semantics as batch delete undo).
+
 ### Hardening slice 37 — batch selection capsule bar, simplified row highlight, and more menu (owner-requested)
 
 - [x] Owner request (2026-12-27): (1) selected rows should not draw a check glyph inside the left status circle — the existing selected background is enough; (2) move the batch action bar from the top of the list to a floating capsule at the bottom of the screen; (3) replace the inline Priority/Move-to-list selects with a three-dot **more** button whose right-click-styled menu contains Priority, Move to list, and a new batch reminder option.

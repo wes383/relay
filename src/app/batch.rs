@@ -119,6 +119,7 @@ impl RelayApp {
             return;
         }
         let now = self.now_millis();
+        let snapshot = self.data.clone();
         let changed = batch_set_done(&mut self.data, &ids, done, now);
         if changed == 0 {
             return;
@@ -131,7 +132,7 @@ impl RelayApp {
         } else {
             (m.toast.batch_reopened)(changed)
         };
-        self.push_toast(title, None);
+        self.push_snapshot_undo_toast(title, snapshot);
     }
 
     pub(super) fn batch_set_priority(&mut self, priority: TaskPriority) {
@@ -139,6 +140,7 @@ impl RelayApp {
         if ids.is_empty() {
             return;
         }
+        let snapshot = self.data.clone();
         let changed = batch_set_priority(&mut self.data, &ids, priority);
         if changed == 0 {
             return;
@@ -146,7 +148,7 @@ impl RelayApp {
         self.mark_dirty();
         self.clear_batch_selection();
         let title = (messages(self.settings.locale).toast.batch_priority)(changed);
-        self.push_toast(title, None);
+        self.push_snapshot_undo_toast(title, snapshot);
     }
 
     pub(super) fn batch_move_to_list(&mut self, list_id: &str) {
@@ -154,6 +156,7 @@ impl RelayApp {
         if ids.is_empty() {
             return;
         }
+        let snapshot = self.data.clone();
         let changed = batch_move_to_list(&mut self.data, &ids, list_id);
         if changed == 0 {
             return;
@@ -161,7 +164,7 @@ impl RelayApp {
         self.mark_dirty();
         self.clear_batch_selection();
         let title = (messages(self.settings.locale).toast.batch_moved)(changed);
-        self.push_toast(title, None);
+        self.push_snapshot_undo_toast(title, snapshot);
     }
 
     pub(super) fn batch_set_reminder(&mut self, lead_minutes: Option<u32>) {
@@ -169,6 +172,7 @@ impl RelayApp {
         if ids.is_empty() {
             return;
         }
+        let snapshot = self.data.clone();
         let changed = batch_set_reminder(&mut self.data, &ids, lead_minutes);
         if changed == 0 {
             return;
@@ -176,7 +180,7 @@ impl RelayApp {
         self.mark_dirty();
         self.clear_batch_selection();
         let title = (messages(self.settings.locale).toast.batch_reminder)(changed);
-        self.push_toast(title, None);
+        self.push_snapshot_undo_toast(title, snapshot);
     }
 
     pub(super) fn batch_request_delete(&mut self) {

@@ -14,7 +14,7 @@ use crate::logic::animation::OVERLAY_CLOSE_DURATION;
 use crate::logic::workspace_data::{AppData, ListIconKey, ListMeta, Task, TaskPriority};
 use crate::storage::{StoredState, UserSettings};
 
-const TODAY: &str = "2026-12-26";
+pub(super) const TODAY: &str = "2026-12-26";
 const NOW_MS: i64 = 1_767_225_600_000;
 
 thread_local! {
@@ -58,7 +58,7 @@ fn task(id: &str, list_id: &str, done: bool) -> Task {
     }
 }
 
-fn test_app() -> RelayApp {
+pub(super) fn test_app() -> RelayApp {
     FAKE_INSTANT.with(|cell| cell.set(Instant::now()));
     let settings = UserSettings::detect_from_languages(&["en-US"]);
     let mut state = StoredState::fresh_with_clock(TODAY, settings.clone(), NOW_MS);
@@ -86,7 +86,7 @@ fn test_app() -> RelayApp {
     app
 }
 
-fn select_with(app: &mut RelayApp, modifiers: Modifiers, id: &str) {
+pub(super) fn select_with(app: &mut RelayApp, modifiers: Modifiers, id: &str) {
     let _ = app.update(Message::ModifiersChanged(modifiers));
     let _ = app.update(Message::SelectTask(id.to_owned()));
     let _ = app.update(Message::ModifiersChanged(Modifiers::default()));

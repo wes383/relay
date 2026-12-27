@@ -5,6 +5,8 @@ mod animation;
 mod batch;
 #[cfg(test)]
 mod batch_tests;
+#[cfg(test)]
+mod batch_undo_tests;
 mod board;
 mod cache;
 mod calendar;
