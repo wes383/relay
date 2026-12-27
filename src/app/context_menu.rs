@@ -8,10 +8,11 @@ use super::animation::OverlayKind;
 use super::inspector::InspectorState;
 use super::task_dialog::task_dialog_title_id;
 use super::{Message, RelayApp, TaskDialogState};
+use crate::logic::context_menu::MenuPlacement;
 use crate::logic::task_mutations::{
     set_task_list_in_place, set_task_priority_in_place, set_task_reminder_in_place,
 };
-use crate::logic::workspace_data::TaskPriority;
+use crate::logic::workspace_data::{TaskPriority, ViewMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContextSubmenuKind {
@@ -24,12 +25,14 @@ pub enum ContextSubmenuKind {
 pub enum ContextMenuTarget {
     Task(String),
     List(String),
+    Batch,
 }
 
 #[derive(Debug, Clone)]
 pub struct ContextMenuState {
     pub target: ContextMenuTarget,
     pub position: Point,
+    pub placement: MenuPlacement,
     pub open_submenu: Option<ContextSubmenuKind>,
     pub closing: bool,
 }
@@ -44,6 +47,9 @@ pub enum ContextMenuAction {
     DeleteTask(String),
     RenameList(String),
     DeleteList(String),
+    BatchSetPriority(TaskPriority),
+    BatchSetReminder(Option<u32>),
+    BatchMoveToList(String),
 }
 
 impl RelayApp {
@@ -74,6 +80,7 @@ impl RelayApp {
         self.context_menu = Some(ContextMenuState {
             target: ContextMenuTarget::Task(task_id),
             position,
+            placement: MenuPlacement::Pointer,
             open_submenu: None,
             closing: false,
         });
@@ -90,6 +97,28 @@ impl RelayApp {
         self.context_menu = Some(ContextMenuState {
             target: ContextMenuTarget::List(list_id),
             position,
+            placement: MenuPlacement::Pointer,
+            open_submenu: None,
+            closing: false,
+        });
+    }
+
+    pub(super) fn open_batch_context_menu(&mut self, position: Point) {
+        if self.context_menu_blocked()
+            || self.batch.selected.is_empty()
+            || self.settings_open
+            || self.view_mode != ViewMode::List
+        {
+            return;
+        }
+        self.commit_inspector_edits();
+        self.close_competing_popups();
+        self.animations.cancel_context_menu_close();
+        self.menu_nav = Default::default();
+        self.context_menu = Some(ContextMenuState {
+            target: ContextMenuTarget::Batch,
+            position,
+            placement: MenuPlacement::AboveRight,
             open_submenu: None,
             closing: false,
         });
@@ -113,7 +142,10 @@ impl RelayApp {
         let Some(menu) = self.context_menu.as_mut() else {
             return;
         };
-        if !matches!(menu.target, ContextMenuTarget::Task(_)) {
+        if !matches!(
+            menu.target,
+            ContextMenuTarget::Task(_) | ContextMenuTarget::Batch
+        ) {
             return;
         }
         if menu.open_submenu != submenu {
@@ -206,6 +238,18 @@ impl RelayApp {
             ContextMenuAction::RenameList(list_id) => self.start_edit_list(&list_id),
             ContextMenuAction::DeleteList(list_id) => {
                 self.request_delete_list(&list_id);
+                Task::none()
+            }
+            ContextMenuAction::BatchSetPriority(priority) => {
+                self.batch_set_priority(priority);
+                Task::none()
+            }
+            ContextMenuAction::BatchSetReminder(lead_minutes) => {
+                self.batch_set_reminder(lead_minutes);
+                Task::none()
+            }
+            ContextMenuAction::BatchMoveToList(list_id) => {
+                self.batch_move_to_list(&list_id);
                 Task::none()
             }
         }

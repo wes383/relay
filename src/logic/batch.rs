@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use crate::logic::task_mutations::toggle_task_in_place;
+use crate::logic::task_mutations::{set_task_reminder_in_place, toggle_task_in_place};
 use crate::logic::workspace_data::{AppData, TaskPriority};
 use crate::logic::workspace_view::WorkspaceView;
 
@@ -79,6 +79,24 @@ pub fn batch_move_to_list(data: &mut AppData, ids: &[String], list_id: &str) -> 
     for task in &mut data.tasks {
         if ids.contains(task.id.as_str()) && task.list_id != list_id {
             task.list_id = list_id.to_owned();
+            changed += 1;
+        }
+    }
+    changed
+}
+
+/// Applies a reminder lead (`None` = clear) to selected tasks that have both a
+/// due date and a due time; tasks without a due time keep no reminder.
+pub fn batch_set_reminder(data: &mut AppData, ids: &[String], lead_minutes: Option<u32>) -> usize {
+    let targets: Vec<String> = data
+        .tasks
+        .iter()
+        .filter(|task| ids.iter().any(|id| id == &task.id))
+        .map(|task| task.id.clone())
+        .collect();
+    let mut changed = 0;
+    for id in targets {
+        if set_task_reminder_in_place(data, &id, lead_minutes) {
             changed += 1;
         }
     }
@@ -210,5 +228,24 @@ mod tests {
         assert_eq!(batch_delete(&mut data, &["a".to_owned()]), 1);
         assert_eq!(data.tasks.len(), 2);
         assert!(!data.tasks.iter().any(|t| t.id == "a"));
+    }
+
+    #[test]
+    fn batch_set_reminder_updates_due_tasks_and_skips_undated_tasks() {
+        let mut data = data();
+        data.tasks[0].due_date = Some("2026-12-26".to_owned());
+        data.tasks[0].due_time = Some("09:30".to_owned());
+        data.tasks[1].due_date = Some("2026-12-26".to_owned());
+        data.tasks[1].due_time = Some("10:00".to_owned());
+        data.tasks[1].reminder_fired_key = Some("old".to_owned());
+        let ids = vec!["a".to_owned(), "b".to_owned(), "c".to_owned()];
+
+        assert_eq!(batch_set_reminder(&mut data, &ids, Some(15)), 2);
+        assert_eq!(data.tasks[0].reminder_lead_minutes, Some(15));
+        assert_eq!(data.tasks[1].reminder_lead_minutes, Some(15));
+        assert_eq!(data.tasks[1].reminder_fired_key, None);
+        assert_eq!(data.tasks[2].reminder_lead_minutes, None);
+        assert_eq!(batch_set_reminder(&mut data, &ids, Some(15)), 0);
+        assert_eq!(batch_set_reminder(&mut data, &ids, None), 2);
     }
 }

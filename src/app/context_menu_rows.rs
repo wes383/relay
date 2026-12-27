@@ -106,6 +106,27 @@ impl RelayApp {
                 }
                 rows
             }
+            ContextMenuTarget::Batch => {
+                let entries = [
+                    (
+                        m.inspector.priority.to_owned(),
+                        ContextSubmenuKind::Priority,
+                    ),
+                    (m.reminder.label.to_owned(), ContextSubmenuKind::Reminder),
+                    (
+                        m.context_menu.move_to_list.to_owned(),
+                        ContextSubmenuKind::MoveToList,
+                    ),
+                ];
+                let mut rows = MenuRows::empty();
+                for (label, kind) in entries {
+                    rows.enabled.push(true);
+                    rows.labels.push(label);
+                    rows.messages
+                        .push(Some(Message::ContextMenuSubmenu(Some(kind))));
+                }
+                rows
+            }
         }
     }
 
@@ -113,16 +134,67 @@ impl RelayApp {
         let Some(state) = &self.context_menu else {
             return MenuRows::empty();
         };
-        let ContextMenuTarget::Task(task_id) = &state.target else {
-            return MenuRows::empty();
-        };
-        let task = self.data.tasks.iter().find(|task| &task.id == task_id);
         let m = messages(self.settings.locale);
         let mut rows = MenuRows::empty();
         // Index 0 is always the submenu header label (non-selectable).
         rows.enabled.push(false);
         rows.labels.push(String::new());
         rows.messages.push(None);
+        if let ContextMenuTarget::Batch = state.target {
+            match state.open_submenu {
+                Some(ContextSubmenuKind::Priority) => {
+                    for option in get_priority_options(self.settings.locale) {
+                        rows.enabled.push(true);
+                        rows.labels.push(option.label.to_owned());
+                        rows.messages.push(Some(Message::ContextMenuAction(
+                            ContextMenuAction::BatchSetPriority(option.id),
+                        )));
+                    }
+                }
+                Some(ContextSubmenuKind::Reminder) => {
+                    let any_due = self
+                        .data
+                        .tasks
+                        .iter()
+                        .filter(|task| self.batch.selected.contains(&task.id))
+                        .any(task_has_due_time);
+                    if any_due {
+                        for (lead, label) in reminder_menu_choices(self.settings.locale) {
+                            rows.enabled.push(true);
+                            rows.labels.push(label.to_owned());
+                            rows.messages.push(Some(Message::ContextMenuAction(
+                                ContextMenuAction::BatchSetReminder(lead),
+                            )));
+                        }
+                    } else {
+                        rows.enabled.push(false);
+                        rows.labels.push(m.reminder.needs_time.to_owned());
+                        rows.messages.push(None);
+                    }
+                }
+                Some(ContextSubmenuKind::MoveToList) => {
+                    if self.data.lists.is_empty() {
+                        rows.enabled.push(false);
+                        rows.labels.push(String::new());
+                        rows.messages.push(None);
+                    } else {
+                        for list in &self.data.lists {
+                            rows.enabled.push(true);
+                            rows.labels.push(list.name.clone());
+                            rows.messages.push(Some(Message::ContextMenuAction(
+                                ContextMenuAction::BatchMoveToList(list.id.clone()),
+                            )));
+                        }
+                    }
+                }
+                None => {}
+            }
+            return rows;
+        }
+        let ContextMenuTarget::Task(task_id) = &state.target else {
+            return MenuRows::empty();
+        };
+        let task = self.data.tasks.iter().find(|task| &task.id == task_id);
         match state.open_submenu {
             Some(ContextSubmenuKind::Priority) => {
                 for option in get_priority_options(self.settings.locale) {

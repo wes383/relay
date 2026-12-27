@@ -234,6 +234,18 @@ impl RelayApp {
     }
 
     fn submenu_for_main_row(&self, row: Option<usize>) -> Option<super::ContextSubmenuKind> {
+        let is_batch = self
+            .context_menu
+            .as_ref()
+            .is_some_and(|state| state.target == super::ContextMenuTarget::Batch);
+        if is_batch {
+            return match row {
+                Some(0) => Some(super::ContextSubmenuKind::Priority),
+                Some(1) => Some(super::ContextSubmenuKind::Reminder),
+                Some(2) => Some(super::ContextSubmenuKind::MoveToList),
+                _ => None,
+            };
+        }
         match row {
             Some(3) => Some(super::ContextSubmenuKind::Priority),
             Some(4) => Some(super::ContextSubmenuKind::Reminder),

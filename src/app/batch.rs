@@ -4,27 +4,20 @@ use std::collections::BTreeSet;
 
 use iced::keyboard::Modifiers;
 
-use super::RelayApp;
 use super::animation::OverlayKind;
 use super::inspector::InspectorState;
+use super::{ContextMenuTarget, RelayApp};
 use crate::logic::batch::{
-    batch_delete, batch_move_to_list, batch_set_done, batch_set_priority, range_selected,
-    toggle_selected, visible_task_ids,
+    batch_delete, batch_move_to_list, batch_set_done, batch_set_priority, batch_set_reminder,
+    range_selected, toggle_selected, visible_task_ids,
 };
 use crate::logic::workspace_data::{TaskPriority, ViewMode};
 use crate::strings::messages;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BatchMenu {
-    Priority,
-    MoveToList,
-}
 
 #[derive(Default)]
 pub(crate) struct BatchState {
     pub(super) selected: BTreeSet<String>,
     pub(super) anchor: Option<String>,
-    pub menu: Option<BatchMenu>,
     pub pending_delete: bool,
     pub delete_confirmed: bool,
 }
@@ -49,24 +42,31 @@ impl RelayApp {
             })
     }
 
-    pub fn batch_menu(&self) -> Option<BatchMenu> {
-        self.batch.menu
-    }
-
     pub(crate) fn pending_batch_delete(&self) -> bool {
         self.batch.pending_delete
+    }
+
+    pub(super) fn close_batch_context_menu(&mut self) {
+        if self
+            .context_menu
+            .as_ref()
+            .is_some_and(|menu| menu.target == ContextMenuTarget::Batch)
+        {
+            self.context_menu = None;
+            self.animations.cancel_context_menu_close();
+        }
     }
 
     pub(super) fn clear_batch_selection(&mut self) {
         self.batch.selected.clear();
         self.batch.anchor = None;
-        self.batch.menu = None;
+        self.close_batch_context_menu();
     }
 
     pub(super) fn batch_toggle_task(&mut self, task_id: &str) {
         toggle_selected(&mut self.batch.selected, task_id);
         self.batch.anchor = Some(task_id.to_owned());
-        self.batch.menu = None;
+        self.close_batch_context_menu();
     }
 
     pub(super) fn batch_select_range(&mut self, task_id: &str) {
@@ -88,6 +88,7 @@ impl RelayApp {
         let ids = visible_task_ids(&view);
         self.batch.anchor = ids.first().cloned();
         self.batch.selected = ids.into_iter().collect();
+        self.close_batch_context_menu();
     }
 
     pub(super) fn prune_batch_selection(&mut self) {
@@ -108,7 +109,7 @@ impl RelayApp {
         }
         if self.batch.selected.is_empty() {
             self.batch.anchor = None;
-            self.batch.menu = None;
+            self.close_batch_context_menu();
         }
     }
 
@@ -135,7 +136,6 @@ impl RelayApp {
 
     pub(super) fn batch_set_priority(&mut self, priority: TaskPriority) {
         let ids: Vec<String> = self.batch.selected.iter().cloned().collect();
-        self.batch.menu = None;
         if ids.is_empty() {
             return;
         }
@@ -151,7 +151,6 @@ impl RelayApp {
 
     pub(super) fn batch_move_to_list(&mut self, list_id: &str) {
         let ids: Vec<String> = self.batch.selected.iter().cloned().collect();
-        self.batch.menu = None;
         if ids.is_empty() {
             return;
         }
@@ -165,16 +164,19 @@ impl RelayApp {
         self.push_toast(title, None);
     }
 
-    pub(super) fn batch_toggle_menu(&mut self, menu: BatchMenu) {
-        self.batch.menu = if self.batch.menu == Some(menu) {
-            None
-        } else {
-            Some(menu)
-        };
-    }
-
-    pub(super) fn batch_close_menu(&mut self) {
-        self.batch.menu = None;
+    pub(super) fn batch_set_reminder(&mut self, lead_minutes: Option<u32>) {
+        let ids: Vec<String> = self.batch.selected.iter().cloned().collect();
+        if ids.is_empty() {
+            return;
+        }
+        let changed = batch_set_reminder(&mut self.data, &ids, lead_minutes);
+        if changed == 0 {
+            return;
+        }
+        self.mark_dirty();
+        self.clear_batch_selection();
+        let title = (messages(self.settings.locale).toast.batch_reminder)(changed);
+        self.push_toast(title, None);
     }
 
     pub(super) fn batch_request_delete(&mut self) {
@@ -182,7 +184,7 @@ impl RelayApp {
             return;
         }
         self.commit_inspector_edits();
-        self.batch.menu = None;
+        self.close_batch_context_menu();
         self.batch.delete_confirmed = false;
         self.batch.pending_delete = true;
         self.animations

@@ -88,7 +88,6 @@ use crate::logic::workspace_data::{AppData, GroupBy, NavId, SortKey, TabId, View
 use crate::storage::{UserSettings, WorkspaceLayout};
 
 pub use self::animation::OverlayMotion;
-pub use self::batch::BatchMenu;
 pub(crate) use self::calendar::CALENDAR_TIMELINE_ID;
 pub use self::calendar::CalendarHoverRegion;
 pub use self::command_palette::{

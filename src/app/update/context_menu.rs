@@ -6,6 +6,7 @@ pub(super) fn handles(message: &Message) -> bool {
         message,
         Message::ContextMenuOpenTask { .. }
             | Message::ContextMenuOpenList { .. }
+            | Message::ContextMenuOpenBatch { .. }
             | Message::ContextMenuSubmenu(..)
             | Message::ContextMenuAction(..)
             | Message::ContextMenuClose
@@ -21,6 +22,10 @@ impl RelayApp {
             }
             Message::ContextMenuOpenList { list_id, position } => {
                 self.open_list_context_menu(list_id, position);
+                Task::none()
+            }
+            Message::ContextMenuOpenBatch { position } => {
+                self.open_batch_context_menu(position);
                 Task::none()
             }
             Message::ContextMenuSubmenu(submenu) => {

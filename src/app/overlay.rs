@@ -26,10 +26,6 @@ impl RelayApp {
                 return Task::none();
             }
         }
-        if self.batch.menu.is_some() {
-            self.batch_close_menu();
-            return Task::none();
-        }
         if !self.batch.selected.is_empty() {
             self.clear_batch_selection();
             return Task::none();

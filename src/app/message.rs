@@ -4,7 +4,6 @@ use iced::Size;
 use iced::theme::Mode;
 use iced::widget::text_editor;
 
-use super::batch::BatchMenu;
 use super::calendar::CalendarHoverRegion;
 use super::content::ToolbarMenu;
 use super::context_menu::{ContextMenuAction, ContextSubmenuKind};
@@ -77,8 +76,7 @@ pub enum Message {
     BatchMarkIncomplete,
     BatchSetPriority(TaskPriority),
     BatchMoveToList(String),
-    BatchMenuToggle(BatchMenu),
-    BatchMenuClose,
+    BatchSetReminder(Option<u32>),
     BatchRequestDelete,
     BatchConfirmDelete,
     BatchCancelDelete,
@@ -157,6 +155,9 @@ pub enum Message {
     },
     ContextMenuOpenList {
         list_id: String,
+        position: iced::Point,
+    },
+    ContextMenuOpenBatch {
         position: iced::Point,
     },
     ContextMenuSubmenu(Option<ContextSubmenuKind>),

@@ -25,6 +25,13 @@ pub const MOVE_SUBMENU_OFFSET: f32 = REMINDER_SUBMENU_OFFSET + CONTEXT_MENU_ITEM
 pub const PRIORITY_SUBMENU_KEY: u8 = 1;
 pub const LIST_SUBMENU_KEY: u8 = 2;
 pub const REMINDER_SUBMENU_KEY: u8 = 3;
+/// Batch "more" main menu rows: Priority, Reminder, Move to list.
+pub const BATCH_MENU_PRIORITY_OFFSET: f32 = CONTEXT_MENU_PADDING;
+pub const BATCH_MENU_REMINDER_OFFSET: f32 = CONTEXT_MENU_PADDING + CONTEXT_MENU_ITEM_HEIGHT;
+pub const BATCH_MENU_MOVE_OFFSET: f32 = CONTEXT_MENU_PADDING + CONTEXT_MENU_ITEM_HEIGHT * 2.0;
+pub const BATCH_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0 + CONTEXT_MENU_ITEM_HEIGHT * 3.0;
+/// Gap between the floating batch bar trigger and its menu panel.
+pub const CONTEXT_MENU_ANCHOR_GAP: f32 = 8.0;
 /// Pointer dwell before a submenu trigger opens its submenu on hover.
 pub const SUBMENU_OPEN_HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(110);
 /// Pointer dwell before a non-trigger row dismisses an open submenu on hover.
@@ -32,7 +39,7 @@ pub const SUBMENU_OPEN_HOVER_DELAY: std::time::Duration = std::time::Duration::f
 /// not close it prematurely.
 pub const SUBMENU_CLOSE_HOVER_DELAY: std::time::Duration = std::time::Duration::from_millis(140);
 
-/// Vertical offset of the submenu relative to the main panel for a submenu key.
+/// Vertical offset of the submenu relative to the main panel for a context menu key.
 pub fn submenu_offset_for_key(key: u8) -> f32 {
     if key == LIST_SUBMENU_KEY {
         MOVE_SUBMENU_OFFSET
@@ -40,6 +47,17 @@ pub fn submenu_offset_for_key(key: u8) -> f32 {
         REMINDER_SUBMENU_OFFSET
     } else {
         PRIORITY_SUBMENU_OFFSET
+    }
+}
+
+/// Submenu trigger offset for the compact three-row batch "more" menu.
+pub fn batch_submenu_offset_for_key(key: u8) -> f32 {
+    if key == LIST_SUBMENU_KEY {
+        BATCH_MENU_MOVE_OFFSET
+    } else if key == REMINDER_SUBMENU_KEY {
+        BATCH_MENU_REMINDER_OFFSET
+    } else {
+        BATCH_MENU_PRIORITY_OFFSET
     }
 }
 
@@ -62,6 +80,15 @@ pub const TASK_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0
     + CONTEXT_MENU_SEPARATOR_HEIGHT * 2.0;
 pub const LIST_MENU_HEIGHT: f32 = CONTEXT_MENU_PADDING * 2.0 + CONTEXT_MENU_ITEM_HEIGHT * 2.0;
 
+/// How a context menu panel is anchored inside the workspace overlay layer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuPlacement {
+    /// Top-left corner lands on the pointer (right-click menus).
+    Pointer,
+    /// Right edge aligns to the trigger's top-right, panel sits above the trigger.
+    AboveRight,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MenuPoint {
     pub x: f32,
@@ -79,6 +106,21 @@ pub fn context_menu_position(
     MenuPoint {
         x: cursor.0.clamp(CONTEXT_MENU_MARGIN, max_x),
         y: cursor.1.clamp(CONTEXT_MENU_MARGIN, max_y),
+    }
+}
+
+/// Places a menu above and right-aligned to a trigger's top-right corner.
+pub fn context_menu_above_right(
+    anchor_top_right: (f32, f32),
+    menu_size: (f32, f32),
+    viewport: (f32, f32),
+) -> MenuPoint {
+    let max_x = (viewport.0 - menu_size.0 - CONTEXT_MENU_MARGIN).max(CONTEXT_MENU_MARGIN);
+    let max_y = (viewport.1 - menu_size.1 - CONTEXT_MENU_MARGIN).max(CONTEXT_MENU_MARGIN);
+    MenuPoint {
+        x: (anchor_top_right.0 - menu_size.0).clamp(CONTEXT_MENU_MARGIN, max_x),
+        y: (anchor_top_right.1 - CONTEXT_MENU_ANCHOR_GAP - menu_size.1)
+            .clamp(CONTEXT_MENU_MARGIN, max_y),
     }
 }
 

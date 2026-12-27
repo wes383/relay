@@ -24,8 +24,6 @@ pub const BATCH: BatchMessages = BatchMessages {
     selected: batch_selected,
     complete: "完成",
     incomplete: "标记未完成",
-    priority: "优先级",
-    move_to_list: "移动到清单",
     delete: "删除",
     clear: "取消选择",
     delete_title: "删除所选任务",

@@ -256,6 +256,9 @@ fn toast_batch_priority(count: usize) -> String {
 fn toast_batch_moved(count: usize) -> String {
     format!("Moved {count} tasks")
 }
+fn toast_batch_reminder(count: usize) -> String {
+    format!("Updated reminders for {count} tasks")
+}
 fn toast_batch_deleted(count: usize) -> String {
     format!("Deleted {count} tasks")
 }
@@ -273,6 +276,7 @@ pub const TOAST: ToastMessages = ToastMessages {
     batch_reopened: toast_batch_reopened,
     batch_priority: toast_batch_priority,
     batch_moved: toast_batch_moved,
+    batch_reminder: toast_batch_reminder,
     batch_deleted: toast_batch_deleted,
     exported: "Data exported",
     export_failed: "Export failed",

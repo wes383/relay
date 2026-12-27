@@ -1,20 +1,17 @@
-//! List-view batch action bar shown while one or more tasks are selected.
+//! Floating capsule batch action bar shown while one or more tasks are selected.
 
 use iced::alignment::Vertical;
 use iced::font::Weight;
 use iced::widget::{container, row, space, text};
-use iced::{Background, Border, Element, Length, Padding};
+use iced::{Background, Border, Element, Length, Padding, Point};
 
-use crate::app::{BatchMenu, Message, RelayApp};
-use crate::logic::workspace_data::TaskPriority;
+use crate::app::{Message, RelayApp};
 use crate::strings::Messages;
-use crate::theme::{self, Palette};
-use crate::ui::controls::{ButtonSize, ButtonVariant, button};
-use crate::ui::overlay::{AnchorAlign, SelectConfig, SelectEvents, SelectOption, select};
+use crate::theme::{self, Palette, RADIUS_PILL};
+use crate::ui::controls::{ButtonSize, ButtonVariant, button, press_surface};
+use crate::ui::icons::{Icon, icon};
 
-const BAR_RADIUS: f32 = 10.0;
-const PRIORITY_WIDTH: f32 = 104.0;
-const LIST_WIDTH: f32 = 132.0;
+const ACTION_HEIGHT: f32 = 28.0;
 
 pub(super) fn batch_bar<'a>(
     app: &'a RelayApp,
@@ -43,60 +40,6 @@ pub(super) fn batch_bar<'a>(
         Some(toggle_message),
         p,
     );
-
-    let priority_options: Vec<SelectOption<'a, TaskPriority>> = [
-        TaskPriority::P1,
-        TaskPriority::P2,
-        TaskPriority::P3,
-        TaskPriority::P4,
-    ]
-    .into_iter()
-    .map(|priority| SelectOption::new(priority, priority.label()))
-    .collect();
-    let priority_config = SelectConfig::new(
-        app.batch_menu() == Some(BatchMenu::Priority),
-        SelectEvents {
-            on_open: Message::BatchMenuToggle(BatchMenu::Priority),
-            on_dismiss: Message::BatchMenuClose,
-        },
-        Length::Fixed(PRIORITY_WIDTH),
-        PRIORITY_WIDTH,
-    )
-    .align(AnchorAlign::End);
-    let priority = select(
-        m.batch.priority,
-        priority_options,
-        None::<&TaskPriority>,
-        priority_config,
-        Message::BatchSetPriority,
-        p,
-    );
-
-    let list_options: Vec<SelectOption<'a, String>> = app
-        .data
-        .lists
-        .iter()
-        .map(|list| SelectOption::new(list.id.clone(), list.name.as_str()))
-        .collect();
-    let list_config = SelectConfig::new(
-        app.batch_menu() == Some(BatchMenu::MoveToList),
-        SelectEvents {
-            on_open: Message::BatchMenuToggle(BatchMenu::MoveToList),
-            on_dismiss: Message::BatchMenuClose,
-        },
-        Length::Fixed(LIST_WIDTH),
-        LIST_WIDTH,
-    )
-    .align(AnchorAlign::End);
-    let move_to_list = select(
-        m.batch.move_to_list,
-        list_options,
-        None::<&String>,
-        list_config,
-        Message::BatchMoveToList,
-        p,
-    );
-
     let delete = button(
         m.batch.delete,
         ButtonVariant::Destructive,
@@ -111,45 +54,54 @@ pub(super) fn batch_bar<'a>(
         Some(Message::BatchClear),
         p,
     );
-
+    let more_icon = container(icon(Icon::Ellipsis, 16.0, p.ink.c700))
+        .width(Length::Fixed(ACTION_HEIGHT))
+        .height(Length::Fixed(ACTION_HEIGHT))
+        .center(Length::Fill);
+    let more = press_surface(
+        more_icon,
+        false,
+        false,
+        p,
+        false,
+        ACTION_HEIGHT / 2.0,
+        |cursor, local, width| Message::ContextMenuOpenBatch {
+            position: Point::new(cursor.x - local.x + width, cursor.y - local.y),
+        },
+    );
+    let divider_color = p.ink.c200;
+    let divider = container(space())
+        .width(Length::Fixed(1.0))
+        .height(Length::Fixed(16.0))
+        .style(move |_| container::Style {
+            background: Some(Background::Color(divider_color)),
+            ..Default::default()
+        });
     let label = text((m.batch.selected)(count))
         .size(12.5)
         .font(theme::font(Weight::Medium))
         .color(p.ink.c950);
-    let actions = row![toggle, priority, move_to_list, delete, clear]
-        .spacing(8.0)
+    let bar = row![label, divider, toggle, delete, clear, more]
+        .spacing(6.0)
         .align_y(Vertical::Center);
-    let bar = row![label, space().width(Length::Fill), actions]
-        .spacing(10.0)
-        .align_y(Vertical::Center)
-        .width(Length::Fill);
     let palette = *p;
-    let padded = container(bar)
-        .width(Length::Fill)
+    let capsule = container(bar)
+        .width(Length::Shrink)
         .padding(Padding {
-            top: 8.0,
-            bottom: 8.0,
-            left: 12.0,
-            right: 12.0,
+            top: 6.0,
+            bottom: 6.0,
+            left: 14.0,
+            right: 8.0,
         })
         .style(move |_| container::Style {
-            background: Some(Background::Color(palette.ink.c50)),
+            text_color: Some(palette.ink.c900),
+            background: Some(Background::Color(palette.popover)),
             border: Border::default()
-                .color(palette.line_subtle)
+                .color(palette.ink.c200)
                 .width(1.0)
-                .rounded(BAR_RADIUS),
+                .rounded(RADIUS_PILL),
+            shadow: theme::shadow::fade(theme::shadow::floating_panel(palette.dark), palette.fade),
             ..Default::default()
         });
-    let pad_x = super::content::content_padding(app.window_width()).left;
-    Some(
-        container(padded)
-            .width(Length::Fill)
-            .padding(Padding {
-                top: 4.0,
-                bottom: 4.0,
-                left: pad_x,
-                right: pad_x,
-            })
-            .into(),
-    )
+    Some(capsule.into())
 }

@@ -92,24 +92,21 @@ pub(super) fn content_panel<'a>(
         .height(Length::Fill)
         .into();
     }
-    let scroll_content = container(body)
-        .width(Length::Fill)
-        .padding(content_padding(app.window_width()));
+    let mut list_padding = content_padding(app.window_width());
+    if app.batch_selected_count() > 0 {
+        list_padding.bottom += 56.0;
+    }
+    let scroll_content = container(body).width(Length::Fill).padding(list_padding);
     let scroll = scrollable(scroll_content)
         .direction(Direction::Vertical(page_scrollbar()))
         .width(Length::Fill)
         .height(Length::Fill)
         .style(scrollable_style(*p));
-    let mut sections: Vec<Element<'a, Message>> = vec![
+    let sections: Vec<Element<'a, Message>> = vec![
         container(toolbar)
             .width(Length::Fill)
             .height(Length::Shrink)
             .into(),
-    ];
-    if let Some(batch) = super::batch_bar::batch_bar(app, m, p) {
-        sections.push(batch);
-    }
-    sections.push(
         container(scroll)
             .width(Length::Fill)
             .height(Length::Fill)
@@ -119,7 +116,7 @@ pub(super) fn content_panel<'a>(
                 ..Padding::ZERO
             })
             .into(),
-    );
+    ];
     column(sections)
         .width(Length::Fill)
         .height(Length::Fill)

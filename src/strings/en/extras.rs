@@ -24,8 +24,6 @@ pub const BATCH: BatchMessages = BatchMessages {
     selected: batch_selected,
     complete: "Complete",
     incomplete: "Mark incomplete",
-    priority: "Priority",
-    move_to_list: "Move to list",
     delete: "Delete",
     clear: "Clear selection",
     delete_title: "Delete selected tasks",

@@ -160,6 +160,7 @@ mod tests {
             build_submenu: Box::new(|_, _| space().into()),
             base_palette: palette(false),
             anchor: Point::new(0.0, 0.0),
+            placement: crate::logic::context_menu::MenuPlacement::Pointer,
             submenu_key,
             submenu_offset,
             built_menu_value: 0.0,

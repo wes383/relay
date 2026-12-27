@@ -18,7 +18,7 @@ use crate::theme::{self, Palette};
 use crate::ui::controls::ellipsis_text;
 use crate::ui::icons::{Icon, icon};
 
-fn priority_dot_color(priority: TaskPriority, p: &Palette) -> Color {
+pub(super) fn priority_dot_color(priority: TaskPriority, p: &Palette) -> Color {
     match priority {
         TaskPriority::P1 => p.p1,
         TaskPriority::P2 => p.p2,

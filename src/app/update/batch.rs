@@ -12,8 +12,7 @@ pub(super) fn handles(message: &Message) -> bool {
             | Message::BatchMarkIncomplete
             | Message::BatchSetPriority(..)
             | Message::BatchMoveToList(..)
-            | Message::BatchMenuToggle(..)
-            | Message::BatchMenuClose
+            | Message::BatchSetReminder(..)
             | Message::BatchRequestDelete
             | Message::BatchConfirmDelete
             | Message::BatchCancelDelete
@@ -30,8 +29,7 @@ impl RelayApp {
             Message::BatchMarkIncomplete => self.batch_mark_done(false),
             Message::BatchSetPriority(priority) => self.batch_set_priority(priority),
             Message::BatchMoveToList(list_id) => self.batch_move_to_list(&list_id),
-            Message::BatchMenuToggle(menu) => self.batch_toggle_menu(menu),
-            Message::BatchMenuClose => self.batch_close_menu(),
+            Message::BatchSetReminder(lead_minutes) => self.batch_set_reminder(lead_minutes),
             Message::BatchRequestDelete => self.batch_request_delete(),
             Message::BatchConfirmDelete => self.batch_confirm_delete(),
             Message::BatchCancelDelete => self.batch_cancel_delete(),

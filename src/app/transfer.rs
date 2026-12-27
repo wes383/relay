@@ -185,7 +185,6 @@ impl RelayApp {
         self.settings_menu = None;
         self.toolbar_menu = None;
         self.list_menu_open = None;
-        self.batch.menu = None;
         self.inspector.menu_open = false;
         self.inspector.popover = None;
         self.close_context_menu();

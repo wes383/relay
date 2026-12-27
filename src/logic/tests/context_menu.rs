@@ -1,7 +1,10 @@
 use crate::logic::context_menu::{
-    CONTEXT_MENU_MARGIN, LIST_MENU_HEIGHT, LIST_MENU_WIDTH, LIST_SUBMENU_WIDTH,
-    MOVE_SUBMENU_OFFSET, MenuPoint, PRIORITY_SUBMENU_OFFSET, PRIORITY_SUBMENU_WIDTH,
-    REMINDER_SUBMENU_OFFSET, SUBMENU_GAP, TASK_MENU_HEIGHT, TASK_MENU_WIDTH, context_menu_position,
+    BATCH_MENU_HEIGHT, BATCH_MENU_MOVE_OFFSET, BATCH_MENU_PRIORITY_OFFSET,
+    BATCH_MENU_REMINDER_OFFSET, CONTEXT_MENU_ANCHOR_GAP, CONTEXT_MENU_MARGIN, LIST_MENU_HEIGHT,
+    LIST_MENU_WIDTH, LIST_SUBMENU_KEY, LIST_SUBMENU_WIDTH, MOVE_SUBMENU_OFFSET, MenuPoint,
+    PRIORITY_SUBMENU_KEY, PRIORITY_SUBMENU_OFFSET, PRIORITY_SUBMENU_WIDTH, REMINDER_SUBMENU_KEY,
+    REMINDER_SUBMENU_OFFSET, SUBMENU_GAP, TASK_MENU_HEIGHT, TASK_MENU_WIDTH,
+    batch_submenu_offset_for_key, context_menu_above_right, context_menu_position,
     submenu_position,
 };
 use crate::logic::titlebar::{TITLEBAR_HEIGHT, workspace_layer_point};
@@ -113,6 +116,48 @@ fn list_menu_matches_two_items_and_sidebar_width() {
     assert_eq!(TASK_MENU_HEIGHT, 206.0);
     assert_eq!(REMINDER_SUBMENU_OFFSET, PRIORITY_SUBMENU_OFFSET + 30.0);
     assert_eq!(MOVE_SUBMENU_OFFSET, REMINDER_SUBMENU_OFFSET + 30.0);
+}
+
+#[test]
+fn batch_menu_sits_above_and_right_aligned_to_trigger() {
+    let anchor = (640.0, 700.0);
+    let position = context_menu_above_right(
+        anchor,
+        (TASK_MENU_WIDTH, BATCH_MENU_HEIGHT),
+        (1200.0, 760.0),
+    );
+    assert_eq!(position.x, 640.0 - TASK_MENU_WIDTH);
+    assert_eq!(
+        position.y,
+        700.0 - CONTEXT_MENU_ANCHOR_GAP - BATCH_MENU_HEIGHT
+    );
+    assert_eq!(BATCH_MENU_HEIGHT, 98.0);
+}
+
+#[test]
+fn batch_menu_above_right_clamps_inside_small_viewports() {
+    let position = context_menu_above_right((50.0, 40.0), (196.0, 98.0), (180.0, 100.0));
+    assert_eq!(position.x, CONTEXT_MENU_MARGIN);
+    assert_eq!(position.y, CONTEXT_MENU_MARGIN);
+}
+
+#[test]
+fn batch_submenu_keys_point_at_their_three_menu_rows() {
+    assert_eq!(BATCH_MENU_PRIORITY_OFFSET, 4.0);
+    assert_eq!(BATCH_MENU_REMINDER_OFFSET, 34.0);
+    assert_eq!(BATCH_MENU_MOVE_OFFSET, 64.0);
+    assert_eq!(
+        batch_submenu_offset_for_key(PRIORITY_SUBMENU_KEY),
+        BATCH_MENU_PRIORITY_OFFSET
+    );
+    assert_eq!(
+        batch_submenu_offset_for_key(REMINDER_SUBMENU_KEY),
+        BATCH_MENU_REMINDER_OFFSET
+    );
+    assert_eq!(
+        batch_submenu_offset_for_key(LIST_SUBMENU_KEY),
+        BATCH_MENU_MOVE_OFFSET
+    );
 }
 
 #[test]

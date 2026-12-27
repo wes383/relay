@@ -6,7 +6,10 @@ use std::time::{Duration, Instant};
 use iced::keyboard::Modifiers;
 use iced::theme::Mode;
 
-use super::{BootConfig, Clock, Message, RelayApp};
+use super::{
+    BootConfig, Clock, ContextMenuAction, ContextMenuTarget, ContextSubmenuKind, MenuScope,
+    Message, RelayApp,
+};
 use crate::logic::animation::OVERLAY_CLOSE_DURATION;
 use crate::logic::workspace_data::{AppData, ListIconKey, ListMeta, Task, TaskPriority};
 use crate::storage::{StoredState, UserSettings};
@@ -186,6 +189,81 @@ fn batch_delete_confirm_removes_tasks_and_undo_restores_them() {
     let _ = app.update(Message::ToastUndo(toast_id));
     assert_eq!(app.data.tasks.len(), 4);
     assert!(app.data.tasks.iter().any(|t| t.id == "t1"));
+}
+
+#[test]
+fn batch_more_menu_opens_above_bar_and_applies_reminder_to_due_tasks() {
+    let mut app = test_app();
+    let t1 = app
+        .data
+        .tasks
+        .iter_mut()
+        .find(|task| task.id == "t1")
+        .unwrap();
+    t1.due_date = Some(TODAY.to_owned());
+    t1.due_time = Some("09:30".to_owned());
+    select_with(&mut app, Modifiers::CTRL, "t1");
+    select_with(&mut app, Modifiers::CTRL, "t2");
+    let _ = app.update(Message::ContextMenuOpenBatch {
+        position: iced::Point::new(900.0, 680.0),
+    });
+    assert_eq!(
+        app.context_menu().map(|menu| &menu.target),
+        Some(&ContextMenuTarget::Batch)
+    );
+    let main_rows = app.menu_rows(MenuScope::ContextMain);
+    assert_eq!(
+        main_rows.labels,
+        vec!["Priority", "Reminder", "Move to list"]
+    );
+
+    let _ = app.update(Message::ContextMenuSubmenu(Some(
+        ContextSubmenuKind::Reminder,
+    )));
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(rows.labels[1], "No reminder");
+    assert_eq!(rows.labels.len(), 7);
+    let _ = app.update(Message::ContextMenuAction(
+        ContextMenuAction::BatchSetReminder(Some(15)),
+    ));
+    let t1 = app.data.tasks.iter().find(|task| task.id == "t1").unwrap();
+    let t2 = app.data.tasks.iter().find(|task| task.id == "t2").unwrap();
+    assert_eq!(t1.reminder_lead_minutes, Some(15));
+    assert_eq!(t2.reminder_lead_minutes, None);
+    assert_eq!(app.batch_selected_count(), 0);
+    assert!(app.context_menu().is_none());
+    assert!(
+        app.toasts()
+            .last()
+            .is_some_and(|toast| toast.title.contains("1"))
+    );
+}
+
+#[test]
+fn batch_more_menu_disables_reminder_without_any_due_time_and_priority_action_clears_selection() {
+    let mut app = test_app();
+    select_with(&mut app, Modifiers::CTRL, "t1");
+    let _ = app.update(Message::ContextMenuOpenBatch {
+        position: iced::Point::new(900.0, 680.0),
+    });
+    let _ = app.update(Message::ContextMenuSubmenu(Some(
+        ContextSubmenuKind::Reminder,
+    )));
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(rows.labels[1], "Set a due time to add a reminder");
+    assert!(!rows.enabled[1]);
+
+    let _ = app.update(Message::ContextMenuSubmenu(Some(
+        ContextSubmenuKind::Priority,
+    )));
+    let rows = app.menu_rows(MenuScope::ContextSubmenu);
+    assert_eq!(rows.labels[1], "P1");
+    let _ = app.update(Message::ContextMenuAction(
+        ContextMenuAction::BatchSetPriority(TaskPriority::P2),
+    ));
+    assert_eq!(app.data.tasks[0].priority, TaskPriority::P2);
+    assert_eq!(app.batch_selected_count(), 0);
+    assert!(app.context_menu().is_none());
 }
 
 #[test]

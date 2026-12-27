@@ -1,5 +1,6 @@
 //! Right-click triggers and full-window context menu layer assembly.
 
+mod batch_menu;
 mod items;
 mod list_menu;
 mod task_menu;
@@ -10,7 +11,8 @@ use iced::{Element, Point};
 
 use crate::app::{ContextSubmenuKind, Message, RelayApp};
 use crate::logic::context_menu::{
-    LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, REMINDER_SUBMENU_KEY, submenu_offset_for_key,
+    LIST_SUBMENU_KEY, PRIORITY_SUBMENU_KEY, REMINDER_SUBMENU_KEY, batch_submenu_offset_for_key,
+    submenu_offset_for_key,
 };
 use crate::logic::titlebar::workspace_layer_point;
 use crate::strings::messages;
@@ -85,6 +87,7 @@ pub(super) fn context_menu_layer<'a>(
                 submenu_offset,
                 palette: base_palette,
                 anchor,
+                placement: state.placement,
                 on_dismiss: Message::ContextMenuClose,
                 open,
             }))
@@ -109,6 +112,31 @@ pub(super) fn context_menu_layer<'a>(
                 submenu_offset: 0.0,
                 palette: base_palette,
                 anchor,
+                placement: state.placement,
+                on_dismiss: Message::ContextMenuClose,
+                open,
+            }))
+        }
+        crate::app::ContextMenuTarget::Batch => {
+            if app.batch_selected_count() == 0 {
+                return None;
+            }
+            let submenu_key = state.open_submenu.map(|kind| match kind {
+                ContextSubmenuKind::Priority => PRIORITY_SUBMENU_KEY,
+                ContextSubmenuKind::Reminder => REMINDER_SUBMENU_KEY,
+                ContextSubmenuKind::MoveToList => LIST_SUBMENU_KEY,
+            });
+            let submenu_offset = submenu_key.map_or(0.0, batch_submenu_offset_for_key);
+            Some(overlay_context_menu_layer(ContextMenuLayerProps {
+                build_menu: Box::new(move |menu_p| batch_menu::build_main(app, m, menu_p)),
+                submenu_key,
+                build_submenu: Box::new(move |key, sub_p| {
+                    batch_menu::build_submenu(app, m, key, sub_p)
+                }),
+                submenu_offset,
+                palette: base_palette,
+                anchor,
+                placement: state.placement,
                 on_dismiss: Message::ContextMenuClose,
                 open,
             }))

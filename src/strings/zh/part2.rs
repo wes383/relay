@@ -238,6 +238,9 @@ fn toast_batch_priority(count: usize) -> String {
 fn toast_batch_moved(count: usize) -> String {
     format!("已移动 {count} 项任务")
 }
+fn toast_batch_reminder(count: usize) -> String {
+    format!("已更新 {count} 项任务的提醒")
+}
 fn toast_batch_deleted(count: usize) -> String {
     format!("已删除 {count} 项任务")
 }
@@ -255,6 +258,7 @@ pub const TOAST: ToastMessages = ToastMessages {
     batch_reopened: toast_batch_reopened,
     batch_priority: toast_batch_priority,
     batch_moved: toast_batch_moved,
+    batch_reminder: toast_batch_reminder,
     batch_deleted: toast_batch_deleted,
     exported: "数据已导出",
     export_failed: "导出失败",

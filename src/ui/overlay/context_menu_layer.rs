@@ -10,7 +10,9 @@ use iced::widget::{container, mouse_area, space};
 use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector};
 
 use super::{ContextSubmenuBuilder, OverlayContentBuilder};
-use crate::logic::context_menu::{MenuPoint, context_menu_position, submenu_position};
+use crate::logic::context_menu::{
+    MenuPlacement, MenuPoint, context_menu_above_right, context_menu_position, submenu_position,
+};
 use crate::theme::Palette;
 
 mod draw;
@@ -26,6 +28,7 @@ pub(crate) struct ContextMenuLayerProps<'a, Message> {
     pub submenu_offset: f32,
     pub palette: Palette,
     pub anchor: Point,
+    pub placement: MenuPlacement,
     pub on_dismiss: Message,
     pub open: bool,
 }
@@ -38,6 +41,7 @@ pub(crate) struct ContextMenuLayer<'a, Message> {
     build_submenu: ContextSubmenuBuilder<'a, Message>,
     base_palette: Palette,
     anchor: Point,
+    placement: MenuPlacement,
     submenu_key: Option<u8>,
     submenu_offset: f32,
     built_menu_value: f32,
@@ -65,6 +69,7 @@ pub(crate) fn context_menu_layer<'a, Message: Clone + 'a>(
         build_submenu: props.build_submenu,
         base_palette: props.palette,
         anchor: props.anchor,
+        placement: props.placement,
         submenu_key: props.submenu_key,
         submenu_offset: props.submenu_offset,
         built_menu_value: 0.0,
@@ -124,11 +129,19 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenuLa
                 .as_widget_mut()
                 .layout(&mut tree.children[1], renderer, &child_limits);
         let menu_size = menu_node.bounds().size();
-        let position = context_menu_position(
-            (self.anchor.x, self.anchor.y),
-            (menu_size.width, menu_size.height),
-            (bounds.width, bounds.height),
-        );
+        let viewport = (bounds.width, bounds.height);
+        let position = match self.placement {
+            MenuPlacement::Pointer => context_menu_position(
+                (self.anchor.x, self.anchor.y),
+                (menu_size.width, menu_size.height),
+                viewport,
+            ),
+            MenuPlacement::AboveRight => context_menu_above_right(
+                (self.anchor.x, self.anchor.y),
+                (menu_size.width, menu_size.height),
+                viewport,
+            ),
+        };
         let menu_node = menu_node.translate(Vector::new(position.x, position.y));
         let mut nodes = vec![backdrop_node, menu_node];
 

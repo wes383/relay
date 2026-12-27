@@ -1,5 +1,6 @@
 //! Stage 3 workspace shell: sidebar, content card, and docked inspector.
 
+use iced::alignment::{Horizontal, Vertical};
 use iced::widget::{Row, Stack, column, container};
 use iced::{Background, Border, Element, Length, Padding, Shadow};
 
@@ -13,7 +14,9 @@ use super::task_dialogs::{delete_task_dialog_layer, task_form_dialog_layer};
 use crate::app::{Message, RelayApp};
 use crate::logic::layout::{self, LayoutTier};
 use crate::logic::overlay::OverlayLayer;
+use crate::logic::workspace_data::ViewMode;
 use crate::logic::workspace_view::WorkspaceView;
+use crate::strings::messages;
 use crate::theme::{self, Palette, RADIUS_CARD};
 use crate::ui::controls::{RevealAnchor, cursor_override, reveal_width};
 use crate::ui::overlay::toast_layer;
@@ -159,6 +162,28 @@ fn right_panel<'a>(
     };
     let body = if let Some(banner) = super::storage_status::save_banner(app, p) {
         column![banner, body]
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .into()
+    } else {
+        body
+    };
+    let show_batch_bar = app.batch_selected_count() > 0
+        && !app.settings_open()
+        && view.effective_view_mode == ViewMode::List;
+    let body: Element<'a, Message> = if show_batch_bar
+        && let Some(bar) = super::batch_bar::batch_bar(app, messages(app.settings.locale), p)
+    {
+        let bar_layer = container(bar)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .align_x(Horizontal::Center)
+            .align_y(Vertical::Bottom)
+            .padding(Padding {
+                bottom: 20.0,
+                ..Padding::ZERO
+            });
+        Stack::with_children(vec![body, bar_layer.into()])
             .width(Length::Fill)
             .height(Length::Fill)
             .into()

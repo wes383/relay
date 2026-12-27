@@ -15,7 +15,6 @@ use crate::logic::workspace_view::WorkspaceView;
 use crate::strings::Messages;
 use crate::theme::{self, Palette};
 use crate::ui::controls::press_surface;
-use crate::ui::icons::{Icon, icon};
 
 const ROW_RADIUS: f32 = 10.0;
 const TIME_SIZE: f32 = 11.5;
@@ -89,14 +88,7 @@ fn task_row_inner<'a>(
     let done = task.done;
     let priority = task.priority;
     let body = body_cell(task, view, m, p);
-    let lead: Element<'a, Message> = if batch_selected {
-        container(icon(Icon::Check, 14.0, p.ink.c950))
-            .width(Length::Fixed(18.0))
-            .align_x(Horizontal::Center)
-            .into()
-    } else {
-        space().width(Length::Fixed(18.0)).into()
-    };
+    let lead: Element<'a, Message> = space().width(Length::Fixed(18.0)).into();
     let mut cells: Vec<Element<'a, Message>> = vec![lead, body];
     if let Some(time) = time {
         cells.push(time_cell(time));
