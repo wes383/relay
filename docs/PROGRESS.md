@@ -4,6 +4,12 @@ Keep this in sync with the staged task list in `../docs/rewrite-with-ai.md`.
 
 ## Hardening and release readiness (in progress)
 
+### Hardening slice 40 — fix flaky integration-test clock race (CI failure)
+
+- [x] CI symptom: `tests/app_recovery.rs::in_memory_boot_with_fixed_today_respects_clock_on_task_toggle` intermittently failed on GitHub Actions (`completed_at` was `BASE_WALL_MS + 30_000` or `BASE_WALL_MS` instead of the expected value). Root cause: each integration test file serializes tests that share the static `CLOCK_OFFSET_MS` with `CLOCK_LOCK`, but `lock_clock()` reset `CLOCK_OFFSET_MS` to 0 **before** acquiring the mutex. A waiting test thread could therefore zero (or inherit) the offset while the lock-owning test was mid-assertion. Not a product bug.
+- [x] Fix (`tests/app_recovery.rs`, `tests/app_keyboard_focus.rs`, `tests/app_drag_escape.rs`, `tests/app_persistence.rs`): acquire `CLOCK_LOCK` first and only then reset `CLOCK_OFFSET_MS` to 0, so the shared fake clock is cleared only by the thread that owns the serialized test slot.
+- [x] Verification: `cargo fmt --all -- --check`; `cargo clippy --locked --all-targets -- -D warnings`; `cargo test --locked --test app_recovery` repeated 25 times consecutively (all 6 tests passed each run); full `cargo test --locked --all-targets` (565 lib + 39 integration) passed.
+
 ### Hardening slice 39 — settings footer version label (owner-requested)
 
 - [x] Owner request (2026-12-27): show the app version at the very bottom of the Settings page.

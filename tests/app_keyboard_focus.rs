@@ -26,10 +26,11 @@ static CLOCK_OFFSET_MS: AtomicI64 = AtomicI64::new(0);
 static CLOCK_LOCK: Mutex<()> = Mutex::new(());
 
 fn lock_clock() -> MutexGuard<'static, ()> {
-    CLOCK_OFFSET_MS.store(0, Ordering::Relaxed);
-    CLOCK_LOCK
+    let guard = CLOCK_LOCK
         .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
+        .unwrap_or_else(|poison| poison.into_inner());
+    CLOCK_OFFSET_MS.store(0, Ordering::Relaxed);
+    guard
 }
 
 fn test_clock() -> Clock {
